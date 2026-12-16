@@ -1,257 +1,30 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f6f1">
-  <meta name="description" content="Practical IT support skills, career guidance, and encouragement for women building a future in tech.">
-  <title>Women in IT Support — learn, grow, belong</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #202532;
-      --muted: #626b78;
-      --paper: #f8f6f1;
-      --white: #fffefa;
-      --teal: #167b70;
-      --teal-dark: #105f58;
-      --mint: #dcefe7;
-      --coral: #e98772;
-      --line: #e7e3da;
-      --serif: Georgia, 'Times New Roman', serif;
-      --sans: 'DM Sans', 'Segoe UI', sans-serif;
-      --display: 'Manrope', 'Segoe UI', sans-serif;
-      --shadow: 0 18px 55px rgba(36, 49, 56, .09);
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.65 var(--sans); }
-    a { color: inherit; }
-    a:focus-visible, button:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
-    .skip-link { position: absolute; top: -60px; left: 1rem; z-index: 10; padding: .65rem 1rem; background: var(--ink); color: white; border-radius: 8px; }
-    .skip-link:focus { top: 1rem; }
-    .wrap { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
-    .site-header { position: sticky; top: 0; z-index: 5; background: rgba(248,246,241,.92); border-bottom: 1px solid rgba(231,227,218,.8); backdrop-filter: blur(14px); }
-    .nav { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
-    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font: 800 15px/1.15 var(--display); letter-spacing: -.035em; }
-    .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px; background: var(--teal); color: white; font-size: 17px; }
-    .brand small { display: block; margin-top: 4px; color: var(--muted); font: 600 10px/1 var(--sans); letter-spacing: .11em; text-transform: uppercase; }
-    .nav-links { display: flex; align-items: center; gap: 30px; margin: 0; padding: 0; list-style: none; }
-    .nav-links a { color: #535d69; font-size: 14px; font-weight: 600; text-decoration: none; transition: color .2s; }
-    .nav-links a:hover { color: var(--teal); }
-    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 21px; border: 1px solid var(--teal); border-radius: 999px; background: var(--teal); color: white; font: 700 14px var(--sans); text-decoration: none; transition: transform .2s, background .2s; }
-    .button:hover { background: var(--teal-dark); transform: translateY(-2px); }
-    .button.secondary { background: transparent; color: var(--teal-dark); }
-    .button.secondary:hover { background: var(--mint); }
-    .hero { position: relative; overflow: hidden; padding: 82px 0 94px; }
-    .hero::before { content: ''; position: absolute; width: 620px; height: 620px; right: -210px; top: -260px; border-radius: 50%; background: #f0e8db; z-index: -1; }
-    .hero-grid { display: grid; grid-template-columns: 1.04fr .96fr; align-items: center; gap: 64px; }
-    .eyebrow { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 20px; color: var(--teal-dark); font-size: 12px; line-height: 1.4; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
-    .eyebrow::before { content: ''; width: 25px; height: 2px; background: var(--coral); }
-    h1, h2, h3, p { margin-top: 0; }
-    h1, h2 { font-family: var(--display); letter-spacing: -.055em; }
-    h1 { max-width: 620px; margin-bottom: 22px; font-size: clamp(46px, 6vw, 74px); line-height: 1.04; font-weight: 700; }
-    h1 em { color: var(--teal); font-family: var(--serif); font-weight: 400; }
-    .hero-copy { max-width: 505px; color: var(--muted); font-size: 18px; line-height: 1.7; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-    .hero-note { display: flex; align-items: center; gap: 11px; margin-top: 31px; color: #717985; font-size: 12px; }
-    .note-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 5px #f5e4de; }
-    .hero-art { position: relative; min-height: 430px; border-radius: 48% 48% 26px 26px; background: var(--mint); overflow: hidden; box-shadow: var(--shadow); }
-    .hero-art::before { content: ''; position: absolute; width: 330px; height: 330px; left: 50%; top: 45px; transform: translateX(-50%); border-radius: 50%; background: #f5d8c8; }
-    .art-sun { position: absolute; right: 35px; top: 35px; width: 55px; height: 55px; border-radius: 50%; background: #f0bd76; }
-    .art-plant { position: absolute; left: 7%; bottom: 36px; width: 94px; height: 170px; border-bottom: 12px solid #b87963; }
-    .art-plant::before, .art-plant::after { content: ''; position: absolute; bottom: 32px; left: 39px; width: 18px; height: 83px; border-radius: 100% 0 100% 0; background: #4e8c72; transform: rotate(-32deg); transform-origin: bottom; }
-    .art-plant::after { transform: rotate(34deg) scale(.82); }
-    .desk { position: absolute; left: 15%; right: 8%; bottom: 62px; height: 17px; border-radius: 10px; background: #b87963; box-shadow: 0 13px 0 -4px #8f594c; }
-    .laptop { position: absolute; left: 36%; bottom: 79px; width: 145px; height: 101px; padding: 9px 9px 13px; border-radius: 12px 12px 5px 5px; background: #f9f7f1; box-shadow: inset 0 0 0 3px #34444d; transform: rotate(-3deg); }
-    .laptop-screen { display: grid; place-items: center; height: 100%; border-radius: 5px; background: #d5e9e4; color: var(--teal); font: 800 32px var(--display); }
-    .laptop::after { content: ''; position: absolute; left: -9px; right: -9px; bottom: -7px; height: 8px; border-radius: 2px 2px 10px 10px; background: #56636a; }
-    .person { position: absolute; left: 50%; bottom: 77px; width: 167px; height: 268px; transform: translateX(-50%); }
-    .hair { position: absolute; left: 30px; top: 0; width: 112px; height: 124px; border-radius: 58px 58px 38px 38px; background: #463743; }
-    .face { position: absolute; z-index: 1; left: 49px; top: 24px; width: 77px; height: 94px; border-radius: 44% 44% 48% 48%; background: #c97e61; }
-    .face::before { content: ''; position: absolute; top: 45px; left: 16px; width: 7px; height: 5px; border-radius: 50%; background: #30313a; box-shadow: 31px 0 #30313a; }
-    .face::after { content: ''; position: absolute; left: 31px; top: 64px; width: 15px; height: 6px; border-bottom: 2px solid #7d3e43; border-radius: 50%; }
-    .hair-fringe { position: absolute; z-index: 2; left: 40px; top: 9px; width: 93px; height: 47px; border-radius: 60% 40% 45% 12%; background: #463743; transform: rotate(4deg); }
-    .neck { position: absolute; z-index: 0; left: 71px; top: 103px; width: 35px; height: 37px; background: #bd7157; }
-    .body-shape { position: absolute; left: 8px; bottom: 0; width: 151px; height: 142px; border-radius: 74px 74px 17px 17px; background: #167b70; }
-    .body-shape::after { content: ''; position: absolute; top: 13px; left: 64px; width: 24px; height: 44px; background: #f8eee4; clip-path: polygon(0 0,100% 0,50% 100%); }
-    .art-caption { position: absolute; right: 18px; bottom: 18px; padding: 10px 14px; border: 1px solid rgba(32,37,50,.08); border-radius: 12px; background: rgba(255,254,250,.9); color: var(--ink); font-size: 12px; font-weight: 700; box-shadow: 0 8px 24px rgba(32,37,50,.08); }
-    .section { padding: 92px 0; }
-    .section-heading { max-width: 650px; margin: 0 auto 42px; text-align: center; }
-    .section-heading h2 { margin-bottom: 14px; font-size: clamp(33px, 4vw, 48px); line-height: 1.12; }
-    .section-heading p:last-child { margin-bottom: 0; color: var(--muted); }
-    .about { background: var(--white); }
-    .feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 17px; }
-    .feature { padding: 25px 23px 27px; border: 1px solid var(--line); border-radius: 18px; background: #fff; transition: transform .2s, box-shadow .2s; }
-    .feature:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-    .feature-icon { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 21px; border-radius: 14px; background: var(--mint); color: var(--teal-dark); font: 700 20px var(--display); }
-    .feature h3 { margin-bottom: 7px; font: 700 17px var(--display); letter-spacing: -.03em; }
-    .feature p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
-    .projects { background: #eef2ec; }
-    .project-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .project-card { overflow: hidden; border: 1px solid rgba(32,37,50,.07); border-radius: 18px; background: var(--white); box-shadow: 0 8px 24px rgba(32,49,44,.04); }
-    .project-art { position: relative; display: grid; place-items: center; height: 180px; overflow: hidden; background: #dcefe7; }
-    .project-art::before, .project-art::after { content: ''; position: absolute; border: 1px solid rgba(22,123,112,.25); border-radius: 50%; }
-    .project-art::before { width: 190px; height: 190px; }
-    .project-art::after { width: 140px; height: 140px; }
-    .project-art.ticket { background: #f1dfd7; }
-    .project-art.lab { background: #e4e6f1; }
-    .project-art.blog { background: #f4e9c9; }
-    .mini-window { position: relative; z-index: 1; width: 150px; padding: 14px; border-radius: 12px; background: #fffefa; box-shadow: 0 13px 28px rgba(35,50,48,.13); transform: rotate(-4deg); }
-    .mini-window span { display: block; height: 7px; margin: 7px 0; border-radius: 9px; background: #e5e8e3; }
-    .mini-window span:first-child { width: 56%; background: var(--teal); }
-    .mini-window span:nth-child(3) { width: 75%; }
-    .mini-window span:nth-child(4) { width: 62%; }
-    .project-info { padding: 21px 22px 23px; }
-    .project-kicker { margin-bottom: 8px; color: var(--teal); font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
-    .project-info h3 { margin-bottom: 8px; font: 700 18px var(--display); letter-spacing: -.035em; }
-    .project-info p { margin: 0; color: var(--muted); font-size: 14px; }
-    .stories { background: var(--white); }
-    .quote-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .quote { padding: 27px; border: 1px solid var(--line); border-radius: 17px; background: #fff; }
-    .quote-mark { margin-bottom: 11px; color: var(--coral); font: 40px/.7 var(--serif); }
-    .quote blockquote { margin: 0 0 21px; color: #424b57; font: 17px/1.6 var(--serif); }
-    .quote figcaption { color: var(--muted); font-size: 12px; font-weight: 700; }
-    .closing { padding: 70px 0; background: #1e3436; color: white; text-align: center; }
-    .closing .eyebrow { color: #a9d8c7; }
-    .closing h2 { max-width: 660px; margin: 0 auto 16px; font-size: clamp(34px, 4vw, 48px); line-height: 1.12; }
-    .closing p:not(.eyebrow) { max-width: 550px; margin: 0 auto 26px; color: #c3ceca; }
-    .closing .button { border-color: #a9d8c7; background: #a9d8c7; color: #1e3436; }
-    .closing .button:hover { background: #c5e7d9; }
-    .footer { padding: 25px 0; color: #78817f; font-size: 12px; }
-    .footer-inner { display: flex; justify-content: space-between; gap: 20px; }
-    @media (max-width: 920px) {
-      .hero-grid { gap: 32px; }
-      .hero-art { min-height: 385px; }
-      .feature-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 700px) {
-      .wrap { width: min(100% - 36px, 540px); }
-      .nav { min-height: 70px; flex-wrap: wrap; gap: 0; padding: 12px 0; }
-      .nav-links { order: 3; width: 100%; justify-content: space-between; gap: 12px; padding-top: 12px; }
-      .nav-links a { font-size: 12px; }
-      .nav > .button { min-height: 40px; padding: 0 15px; font-size: 12px; }
-      .hero { padding: 55px 0 64px; }
-      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
-      .hero-copy { font-size: 16px; }
-      .hero-art { width: min(100%, 460px); min-height: 360px; margin-inline: auto; }
-      .section { padding: 67px 0; }
-      .project-grid, .quote-grid { grid-template-columns: 1fr; }
-      .project-art { height: 170px; }
-      .footer-inner { flex-direction: column; gap: 4px; }
-    }
-    @media (max-width: 420px) {
-      .feature-grid { grid-template-columns: 1fr; }
-      .hero-actions .button { width: 100%; }
-      .hero-art { min-height: 320px; }
-      .person { transform: translateX(-50%) scale(.88); transform-origin: bottom center; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
-    }
-  </style>
-</head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap nav">
-      <a class="brand" href="#top" aria-label="Women In IT home">
-        <span class="brand-mark" aria-hidden="true">WII</span>
-        <span>Women In IT<small>learn · grow · belong</small></span>
-      </a>
-      <nav aria-label="Main navigation">
-        <ul class="nav-links">
-          <li><a href="#about">Our approach</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#stories">Stories</a></li>
-        </ul>
-      </nav>
-      <a class="button" href="#about">Explore the blog <span aria-hidden="true">↗</span></a>
-    </div>
-  </header>
-
-  <main id="main">
-    <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
-        <div>
-          <p class="eyebrow">A space for women in tech support</p>
-          <h1 id="hero-title">Your next chapter in IT starts <em>here.</em></h1>
-          <p class="hero-copy">Practical skills, honest career guidance, and a little encouragement for every step of your IT support journey.</p>
-          <div class="hero-actions">
-            <a class="button" href="#about">Find your starting point <span aria-hidden="true">→</span></a>
-            <a class="button secondary" href="#projects">See what we’re building</a>
-          </div>
-          <p class="hero-note"><span class="note-dot" aria-hidden="true"></span>Curious beginners and seasoned troubleshooters are welcome.</p>
-        </div>
-        <div class="hero-art" role="img" aria-label="Illustration of a woman working at a laptop">
-          <span class="art-sun" aria-hidden="true"></span>
-          <span class="art-plant" aria-hidden="true"></span>
-          <span class="person" aria-hidden="true"><span class="hair"></span><span class="face"></span><span class="hair-fringe"></span><span class="neck"></span><span class="body-shape"></span></span>
-          <span class="desk" aria-hidden="true"></span>
-          <span class="laptop" aria-hidden="true"><span class="laptop-screen">IT</span></span>
-          <span class="art-caption" aria-hidden="true">You belong in tech.</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="section about" id="about" aria-labelledby="about-title">
-      <div class="wrap">
-        <div class="section-heading">
-          <p class="eyebrow">More than troubleshooting</p>
-          <h2 id="about-title">A place to learn the work—and see what’s possible.</h2>
-          <p>IT support is a people skill as much as a technical one. Find approachable learning, shared experience, and ideas for what comes next.</p>
-        </div>
-        <div class="feature-grid">
-          <article class="feature"><span class="feature-icon" aria-hidden="true">01</span><h3>Learn by doing</h3><p>Break down everyday support concepts into manageable, practical steps.</p></article>
-          <article class="feature"><span class="feature-icon" aria-hidden="true">02</span><h3>Build confidence</h3><p>Get perspective for interviews, certifications, and your next career move.</p></article>
-          <article class="feature"><span class="feature-icon" aria-hidden="true">03</span><h3>Share the journey</h3><p>Make room for honest stories and the lessons we pick up along the way.</p></article>
-          <article class="feature"><span class="feature-icon" aria-hidden="true">04</span><h3>Stay curious</h3><p>Explore labs and small projects that turn new knowledge into real skills.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section projects" id="projects" aria-labelledby="projects-title">
-      <div class="wrap">
-        <div class="section-heading">
-          <p class="eyebrow">Learning in practice</p>
-          <h2 id="projects-title">Small projects. Real-world skills.</h2>
-          <p>A few hands-on ideas that bring support workflows and technical concepts to life.</p>
-        </div>
-        <div class="project-grid">
-          <article class="project-card"><div class="project-art ticket" aria-hidden="true"><div class="mini-window"><span></span><span></span><span></span><span></span></div></div><div class="project-info"><p class="project-kicker">Support workflow</p><h3>Helpdesk ticketing system</h3><p>Explore how a clear request flow can make IT support easier to manage.</p></div></article>
-          <article class="project-card"><div class="project-art lab" aria-hidden="true"><div class="mini-window"><span></span><span></span><span></span><span></span></div></div><div class="project-info"><p class="project-kicker">Home lab</p><h3>Virtual lab setup</h3><p>Practice in a small virtual environment inspired by real workplace systems.</p></div></article>
-          <article class="project-card"><div class="project-art blog" aria-hidden="true"><div class="mini-window"><span></span><span></span><span></span><span></span></div></div><div class="project-info"><p class="project-kicker">Build in public</p><h3>This community blog</h3><p>A simple home for practical guides, project notes, and stories from the field.</p></div></article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section stories" id="stories" aria-labelledby="stories-title">
-      <div class="wrap">
-        <div class="section-heading">
-          <p class="eyebrow">A little encouragement</p>
-          <h2 id="stories-title">There’s more than one way into tech.</h2>
-          <p>Every career path has its own first step. Keep learning, ask questions, and make space for your own version of success.</p>
-        </div>
-        <div class="quote-grid">
-          <figure class="quote"><div class="quote-mark" aria-hidden="true">“</div><blockquote>This blog gave me the confidence to apply for my first IT job.</blockquote><figcaption>— Neha S.</figcaption></figure>
-          <figure class="quote"><div class="quote-mark" aria-hidden="true">“</div><blockquote>The guides are easy to follow and the community is amazing.</blockquote><figcaption>— Aisha K.</figcaption></figure>
-          <figure class="quote"><div class="quote-mark" aria-hidden="true">“</div><blockquote>Finally, a platform made for women in tech support.</blockquote><figcaption>— Julie M.</figcaption></figure>
-        </div>
-      </div>
-    </section>
-    <section class="closing" aria-labelledby="closing-title">
-      <div class="wrap">
-        <p class="eyebrow">Your path, your pace</p>
-        <h2 id="closing-title">There’s a place for you in IT.</h2>
-        <p>Start with one question, one new skill, or one project. Keep going from there.</p>
-        <a class="button" href="#about">Explore where to begin <span aria-hidden="true">→</span></a>
-      </div>
-    </section>
-  </main>
-  <footer class="footer"><div class="wrap footer-inner"><span>Women In IT</span><span>Made for curious minds and generous problem-solvers.</span></div></footer>
-</body>
-</html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Women In IT Support | Learn, grow, belong</title><meta name="description" content="Learn IT support with practical troubleshooting guides, career stories, a ticket simulator and a virtual lab checklist for women in tech.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9f7f2;color:#202330;font:17px/1.55 system-ui,sans-serif;--green:#127569}a{color:var(--green);font-weight:650;text-decoration:none}nav,section,footer{padding:64px max(5%,(100% - 1180px)/2)}nav,footer,.row,.brand{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}nav{padding-block:18px;border-bottom:1px solid #20233015;font-size:15px}nav a{color:inherit}.brand{line-height:1.3;gap:10px}.brand b{background:var(--green);color:white;padding:10px 6px;border-radius:13px}.brand small{display:block;font-size:10px;letter-spacing:1.4px;font-weight:500}
+button,.btn,input,textarea,select{font:inherit;padding:12px 19px;border-radius:26px;border:1px solid var(--green);color:var(--green);background:transparent;max-width:100%}button,.btn{cursor:pointer;font-weight:650;font-size:15px;display:inline-block}.solid,button:hover,.btn:hover{background:var(--green);color:white}.solid:hover{background:#104e48}a:hover{text-decoration:underline}.btn:hover{text-decoration:none}h1,h2,h3{line-height:1.08;letter-spacing:-.05em;margin:18px 0}h1{font-size:clamp(48px,5.7vw,78px);letter-spacing:-.066em}h2{font-size:clamp(34px,4vw,54px)}h3{font-size:25px;letter-spacing:-.03em}p{color:#525963;max-width:57ch;margin:14px 0 24px}strong{color:#14675f;letter-spacing:1.6px;text-transform:uppercase;font-size:12px}#top{display:grid;grid-template-columns:54% 46%;align-items:center;padding-block:66px}#top p{font-size:19px;max-width:47ch}.actions{display:flex;gap:10px;flex-wrap:wrap}em{font:italic 1.1em Georgia;color:var(--green)}svg{width:100%}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:35px}article{border-top:2px solid #92bcb1;padding:22px 0;display:flex;flex-direction:column;align-items:start}article a{margin-top:auto}#about,#stories{background:#e2f1ea}#about .grid{grid-template-columns:repeat(4,1fr)}#about a{font-size:20px}footer{background:#173e39;color:white}footer a{color:white}dialog{border:0;border-radius:22px;width:min(650px,94%);padding:32px;background:#fffefa;color:inherit;overflow-wrap:anywhere}dialog::backdrop{background:#132627a8}body:has(dialog[open]){overflow:hidden}dialog h2{font-size:36px}input,textarea,select{background:white;border-radius:12px;color:inherit}label{display:block;margin:14px 0}label input:not([type=checkbox]),textarea{width:100%}input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}.ticket{padding:18px 0;border-top:1px solid #bbb;white-space:pre-wrap}#query{width:100%}form[role=search]{width:min(100%,315px)}
+@media(max-width:850px){#top,.grid,#about .grid{grid-template-columns:1fr}nav{gap:12px}nav .row{order:3;width:100%;gap:8px}section,#top{padding-block:38px}.grid{gap:12px}svg{max-width:460px;margin:24px auto 0}nav .btn{padding:9px;font-size:14px}.brand small{font-size:8px}dialog{padding:20px}h1{font-size:clamp(40px,9vw,64px)}}
+</style>
+<body><nav><a class="brand" href="#top"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="#about">Our approach</a><a href="#projects">Projects</a><a href="#stories">Stories</a></div><a class="btn solid" href="#blog">Explore the blog</a></nav>
+<main><section id="top"><div><strong>A space for women in tech support</strong><h1>Your next chapter<br>in IT starts <em>here.</em></h1><p>Practical skills, honest career guidance, and a little encouragement for every step of your IT support journey.</p><div class="actions"><a class="btn solid" href="#about">Find your starting point</a><a class="btn" href="#projects">See what we’re building</a></div></div>
+<svg viewBox="0 0 520 440" role="img" aria-label="A support technician wearing a headset working at her laptop">
+<rect x="32" y="12" width="465" height="414" rx="205" fill="#daefe6"/><circle cx="282" cy="205" r="169" fill="#f8d6c4"/>
+<path fill="#402e3c" d="M193 209V143a86 86 0 0 1 172 0v66q0 55-85 53t-87-53"/>
+<path fill="#bb664d" d="M257 183h49v79h-49z"/><path fill="#14796e" d="M153 354q9-131 128-131t126 131"/><path fill="#fff7ed" d="M259 225l23 72 22-72"/>
+<path fill="#d98967" d="M220 129q73 6 103-25l16 34v22a59 59 0 0 1-119 0"/>
+<g fill="none" stroke="#202330" stroke-width="6"><path d="M199 160c-15-131 171-135 159 0"/><path d="M353 159q5 36-42 36" stroke-width="4"/><path stroke-linecap="round" stroke-width="21" d="M204 143v28m147-28v28"/></g>
+<circle cx="255" cy="152" r="4"/><circle cx="304" cy="152" r="4"/><path d="M269 180q12 10 23 0" fill="none" stroke="#853c34" stroke-width="3"/><rect x="301" y="191" width="16" height="8" rx="4"/>
+<rect x="50" y="361" width="423" height="16" rx="8" fill="#ac7055"/>
+<g transform="rotate(-3 278 305)"><rect x="152" y="242" width="251" height="113" rx="10" fill="#d5e9e5" stroke="#344450" stroke-width="5"/><rect x="161" y="251" width="233" height="95" rx="4" fill="none" stroke="#fffaf1" stroke-width="6"/><text x="278" y="311" text-anchor="middle" font-size="32" font-weight="bold" fill="#16796d">IT</text><rect x="140" y="353" width="276" height="9" rx="4" fill="#344450"/></g>
+<path fill="#468870" d="M96 320Q39 290 38 229q49 23 58 91Q90 235 112 213q17 51-16 107Q111 266 145 262q-10 40-49 58"/><path fill="#d98664" d="M67 311h62l-10 50H78z"/>
+<path fill="#fff" d="M408 305h46v55h-46z"/><circle cx="455" cy="330" r="13" stroke="white" stroke-width="6" fill="none"/>
+<rect x="55" y="86" width="92" height="62" rx="20" fill="#15766c"/><path fill="#15766c" d="M112 140l20 24v-24"/><g fill="white"><circle cx="81" cy="117" r="5"/><circle cx="101" cy="117" r="5"/><circle cx="121" cy="117" r="5"/></g></svg></section>
+<section id="about"><strong>Our approach</strong><h2>Where would you like to begin?</h2><div class="grid"><a href="#first">Learn by doing</a><a href="#interview">Build confidence</a><a href="#stories">Share the journey</a><a href="#lab">Try a home lab</a></div></section>
+<section id="projects"><strong>Learning in practice</strong><h2>Small projects. Real-world skills.</h2><div class="grid">
+<article><strong>Support workflow</strong><h3>Helpdesk ticketing system</h3><p>Log a practice incident, set its priority and track it through resolution.</p><a href="#tickets">Open ticket board</a></article>
+<article><strong>Home lab</strong><h3>Virtual lab setup</h3><p>Build a test computer and practise one support task at a time.</p><a href="#lab">Start the checklist</a></article>
+<article><strong>Build in public</strong><h3>This community blog</h3><p>Turn a tricky ticket into a field note that another technician could use.</p><a href="#draft">Write a field note</a></article></div></section>
+<section id="stories"><strong>Career stories · Illustrative scenarios</strong><h2>There’s more than one way into tech.</h2><div class="grid" id="storylist"></div></section>
+<section id="blog"><div class="row"><div><strong>Explore the blog</strong><h2>Helpdesk guides</h2></div><form role="search"><input id="query" type="search" aria-label="Search guides" placeholder="Search guides"></form></div><div id="results" aria-live="polite" class="grid"></div></section></main>
+<footer>Women In IT · Learn, grow, belong<a href="#top">Back to top</a></footer>
+<dialog aria-labelledby="heading"><div class="row"><strong>Women In IT</strong><button id="closePanel">Close</button></div><h2 id="heading"></h2><div id="content"></div></dialog><script src="app.js"></script></body></html>
