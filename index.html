@@ -238,6 +238,41 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
     margin: 0 0 20px;
 }
 </style>
+<style id="wii-dashboard-feature-layout">
+#dashboard #wii-practice-features {
+    padding: 0;
+    margin: 18px 0;
+}
+
+#dashboard .wii-feature-grid {
+    gap: 16px;
+}
+
+#dashboard .wii-feature-card {
+    height: 100%;
+}
+
+#dashboard .wii-sla-details {
+    margin-top: 16px;
+}
+
+#dashboard .wii-sla-details summary {
+    cursor: pointer;
+    color: #173e39;
+    font-size: 15px;
+    font-weight: 650;
+    padding: 4px 0;
+}
+
+#dashboard .wii-sla-details[open] summary {
+    margin-bottom: 12px;
+}
+
+#dashboard .wii-sla-details summary:focus-visible {
+    outline: 2px solid #127569;
+    outline-offset: 4px;
+}
+</style>
 <body><nav><a class="brand" href="#top"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=4"></script>
 <main><section id="top"><div>
 
@@ -379,6 +414,21 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
 }
 </style>
 
+
+
+<section id="dashboard" aria-labelledby="opsTitle">
+<div class="opshead"><h2 id="opsTitle">IT OPERATIONS DASHBOARD</h2>
+<div class="opscontrols"><select id="opsTeam" aria-label="Assigned team"><option value="">All teams</option></select>
+<select id="opsRange" aria-label="Ticket arrival period"><option value="0">All time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div></div>
+<div class="opshead opsinfo"><span id="opsSync"></span><div><a href="/practice">Ticket queue ↗</a><a href="/helpdesk">Helpdesk Workspace ↗</a></div></div>
+<div id="opsEmpty" hidden></div>
+<div class="metrics" id="metrics"></div>
+<div class="opsgrid">
+<div class="panel"><h3>Team workload</h3><p>Each ticket counts once under its current team.</p>
+<div id="workLegend"></div><div id="workChart"></div></div>
+<div class="panel"><h3>SLA performance</h3><p>Target of 95% on time for each measure.</p>
+<div id="gauges"></div><div id="opssummary"></div></div>
+</div>
 <section id="wii-practice-features"
          aria-label="Hands-on IT practice">
 
@@ -518,23 +568,9 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
 
 </div>
 </section>
-
-<section id="dashboard" aria-labelledby="opsTitle">
-<div class="opshead"><h2 id="opsTitle">IT OPERATIONS DASHBOARD</h2>
-<div class="opscontrols"><select id="opsTeam" aria-label="Assigned team"><option value="">All teams</option></select>
-<select id="opsRange" aria-label="Ticket arrival period"><option value="0">All time</option><option value="1">Last 24 hours</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div></div>
-<div class="opshead opsinfo"><span id="opsSync"></span><div><a href="/practice">Ticket queue ↗</a><a href="/helpdesk">Helpdesk Workspace ↗</a></div></div>
-<div id="opsEmpty" hidden></div>
-<div class="metrics" id="metrics"></div>
-<div class="opsgrid">
-<div class="panel"><h3>Team workload</h3><p>Each ticket counts once under its current team.</p>
-<div id="workLegend"></div><div id="workChart"></div></div>
-<div class="panel"><h3>SLA performance</h3><p>Target of 95% on time for each measure.</p>
-<div id="gauges"></div><div id="opssummary"></div></div>
-</div>
-<div class="panel policy"><h3>Response and resolution targets</h3>
+<details class="panel policy wii-sla-details"><summary>Response and resolution targets</summary>
 <p>Clocks run continuously from arrival. Acknowledging a ticket or saving its first status change records the first response. Each result counts completed or overdue checks.</p>
-<div class="scrollops"><table><thead><tr><th>Priority</th><th>Tickets</th><th>Acknowledge within</th><th>Resolve within</th><th>On-time responses</th><th>On-time resolutions</th></tr></thead><tbody id="targets"></tbody></table></div></div>
+<div class="scrollops"><table><thead><tr><th>Priority</th><th>Tickets</th><th>Acknowledge within</th><th>Resolve within</th><th>On-time responses</th><th>On-time resolutions</th></tr></thead><tbody id="targets"></tbody></table></div></details>
 </section>
 
 <section id="helpdesk-roadmap" aria-labelledby="roadmap-title">
