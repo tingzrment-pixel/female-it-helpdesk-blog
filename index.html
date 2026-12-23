@@ -142,23 +142,109 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
     }
 }
 </style>
+<style id="wii-brand-hero">
+#top .brand-title {
+    font-size: clamp(42px, 5.2vw, 78px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -.055em;
+    margin: 24px 0;
+}
+
+#top .brand-title em {
+    color: #127569;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.15em;
+}
+
+#top .brand-promise {
+    color: #127569;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.6;
+    margin: 18px 0 10px;
+}
+
+#top .welcome-description {
+    font-size: 17px;
+    line-height: 1.65;
+    margin: 10px 0 20px;
+    max-width: 55ch;
+}
+
+#top .welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+#top .welcome-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 14px 20px;
+    border-radius: 9px;
+    font-size: 15px;
+    text-decoration: none;
+}
+
+#top .welcome-actions .solid {
+    background: #127569;
+    color: #ffffff;
+}
+
+#top .welcome-secondary {
+    border: 1px solid #b4c9c1;
+    color: #202330;
+}
+
+#top .welcome-secondary:hover {
+    background: #127569;
+    color: #ffffff;
+}
+
+@media (max-width: 850px) {
+    #top .brand-title {
+        font-size: clamp(38px, 8vw, 62px);
+    }
+}
+
+@media (max-width: 480px) {
+    #top .brand-promise {
+        font-size: 14px;
+    }
+
+    #top .welcome-description {
+        font-size: 15px;
+    }
+}
+</style>
 <body><nav><a class="brand" href="#top"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=4"></script>
 <main><section id="top"><div><strong>A space for women in tech</strong>
 
-<h1 class="welcome-title">
-    Build your skills.<br>
-    Find your confidence<br>
-    <em>in IT.</em>
+<h1 class="welcome-title brand-title">
+    Learn IT by<br>
+    <em>doing IT.</em>
 </h1>
 
+<p class="brand-promise">
+    Free to explore. Safe to make mistakes.
+    Built for curious minds.
+</p>
+
 <p class="welcome-description">
-    Learn, troubleshoot and practise.
-    Build real-world IT skills at your own pace.
+    A safe space that encourages you to try,
+    fail, cry, learn and rebuild.
+    Explore interactive IT environments,
+    solve real-world problems, build through
+    failures and silence your what-ifs.
 </p>
 
 <div class="actions welcome-actions">
-    <a class="btn solid" href="/learning">
-        Start learning &rarr;
+    <a class="btn solid" href="/practice">
+        Start practising &rarr;
     </a>
     <a class="btn welcome-secondary" href="/lab">
         Explore virtual lab
