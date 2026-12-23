@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /counts/
+Sitemap: https://womeninitsupport.pages.dev/sitemap.xml

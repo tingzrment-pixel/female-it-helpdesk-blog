@@ -1,0 +1,40 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f9f7f2;color:#202330;font:15px/1.5 "Segoe UI",sans-serif}
+main,body>nav{width:min(1180px,94%);margin:auto}
+nav,.brand,header,.bar,.brief,.controls{display:flex;align-items:center;gap:10px}
+.brand{font:bold 15px Georgia;text-transform:uppercase;color:#202330}
+.brand b{background:#127569;color:white}.brand small{display:block;font-family:system-ui}
+a{color:#0a7065;font-weight:650;text-decoration:none}a:hover{text-decoration:underline}
+header,.bar{justify-content:space-between}header{margin:22px 0 16px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1px}h2{font-size:20px;letter-spacing:-.5px}
+button,select{background:white;border:1px solid #a4c6bf;border-radius:9px;color:#105e56;padding:10px 14px;font:650 14px/1.4 "Segoe UI",sans-serif;cursor:pointer;min-height:42px}
+button:hover,.primary{color:white;background:#127569;border-color:#127569}.primary:hover{background:#09554c}
+:focus-visible{outline:3px solid #da8b32;outline-offset:2px}
+select{display:block;margin-top:4px;color:#202330;width:100%;font-weight:500;padding:9px}
+label,small{font-size:13px;font-weight:650;color:#365854}small{text-transform:uppercase;letter-spacing:1.3px;color:#127569}
+.brief,#clue{background:#e2f1eb;border-radius:14px;padding:14px 18px}.brief div:first-child{flex:1}.brief b{color:#105e56;font-size:16px}#clue{background:#fff1d8;margin-top:8px}
+.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(300px,1fr);gap:16px;margin:16px 0;align-items:start}
+.panel{background:white;border:1px solid #cddfd9;border-radius:18px;overflow:hidden;box-shadow:0 5px 22px #18393405}
+.bar,.controls,.inspector{padding:16px 20px}
+#status{background:#e2f1eb;border-radius:24px;color:#106056;padding:4px 12px;font-weight:650;font-size:13px}
+#status.bad,#log .bad{background:#fff0e8;color:#a43a20}
+#map{position:relative;height:365px;background:radial-gradient(#cbded8 1px,transparent 1px) 0 0/16px 16px,#f4faf8;border-block:1px solid #deebe6}
+#wires,#nodes{position:absolute;inset:0;width:100%;height:100%}
+path.wire{stroke:#8faea9;stroke-width:2.5;vector-effect:non-scaling-stroke;fill:none}
+path.off{stroke-dasharray:5 5;opacity:.48}path.used{stroke:#078377;stroke-width:4}path.stopped{stroke:#c24622}
+#nodes button{position:absolute;transform:translate(-50%,-50%);width:min(28%,132px);padding:7px 2px;display:grid;justify-items:center;gap:3px;line-height:1.2;border-radius:12px;box-shadow:0 3px 6px #1039300a}
+#nodes svg{width:34px;height:34px}
+#nodes [aria-pressed=true]{border-color:#127569;background:#116f65;color:white;box-shadow:0 0 0 4px #12756926}
+#nodes .fault{border:2px solid #be4020}#nodes .fault:after{content:'!';position:absolute;right:-6px;top:-6px;background:#b53418;color:white;border-radius:50%;width:20px;line-height:20px}
+#packet{position:absolute;background:#ffb43c;width:15px;height:15px;border:2px solid #603d00;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#live{position:absolute;left:4%;bottom:3%;width:31%;max-height:30%;overflow:auto;color:#154f48;font-weight:600;line-height:1.35;font-size:13px;background:#f4faf8}
+@media(max-width:560px){#live{font-size:12px;width:32%}.bar{flex-wrap:wrap}#status{font-size:12px}}
+.controls{align-items:end}.controls label{flex:1;min-width:0}
+.inspector p,footer{color:#4a5d68;margin:10px 0 16px}
+.inspector label{display:block;margin:10px 0}.inspector h2{font-size:23px}
+#outcome{padding:0 20px 14px;color:#30534e}
+ol{list-style:none;padding:0;margin:0}
+li{padding:10px 20px;display:grid;grid-template-columns:140px 1fr;gap:8px;border-top:1px solid #e1eae6}
+li b{color:#0c6b61}footer{padding:15px 0;font-size:14px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}#map{height:335px}.inspector{scroll-margin-top:8px}}
+@media(max-width:560px){header,.brief,.controls{flex-wrap:wrap}header label,.brief div:first-child,.controls label{flex-basis:100%}.controls button{flex:1}.brief,.bar,.controls,.inspector{padding:12px}#nodes button{font-size:12px}#nodes svg{width:29px;height:29px}li{grid-template-columns:1fr;padding:10px 14px;gap:2px}#map{height:300px}select{font-size:16px}}

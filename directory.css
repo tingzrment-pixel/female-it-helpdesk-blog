@@ -1,0 +1,16 @@
+#domainExplorer .ad-tools{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
+#screen #domainExplorer button{display:inline-flex;margin:2px 0;font-size:13px;min-height:34px}
+.ad-split{display:grid;grid-template-columns:minmax(140px,32%) minmax(0,1fr);border:1px solid #c9d7df;background:white;min-height:210px}
+.ad-tree{background:#edf3f8;border-right:1px solid #c9d7df;padding:6px;overflow:auto}
+#screen #domainExplorer .ad-tree button,#screen #domainExplorer .ad-row button{background:transparent;border:none;text-align:left;font-weight:600;overflow-wrap:anywhere;white-space:normal}
+#screen #domainExplorer .ad-tree button:before{content:"";width:13px;height:10px;border-radius:2px;background:#eeb849;box-shadow:inset 0 3px #d9a233;flex:none}
+#screen #domainExplorer .ad-tree button[aria-current],#screen #domainExplorer .ad-tree button:hover,#screen #domainExplorer .ad-row button:hover{background:#cfe6f4;color:#123d5a}
+.ad-items{padding:12px;min-width:0}
+.ad-row{border-top:1px solid #e4ebee;margin-top:6px}
+#screen #domainExplorer .ad-row small{display:block;color:#43566b;font-size:12px;margin-left:10px}
+.ad-hint,.ad-rule{background:#e3f3ee;padding:12px;color:#184e49;font-size:13px;border-left:3px solid #127569;margin:10px 0}
+.ad-form{background:white;padding:16px;border:1px solid #c9d7df}
+#screen .ad-form label,#screen .inside label{display:block;margin:10px 0;font-size:13px}
+#screen .ad-form :is(input,select),#screen .inside select{display:block;border:1px solid #94adbd;background:white;color:#233747;padding:9px;width:100%;border-radius:3px;font-size:16px;margin-top:4px}
+#screen .ad-form [role=alert]{color:#a02d19}
+@media(max-width:600px){.ad-split{display:block}.ad-tree{max-height:145px}.ad-form{padding:10px}}

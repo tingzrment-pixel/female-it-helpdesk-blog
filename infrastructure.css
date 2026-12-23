@@ -1,0 +1,38 @@
+#screen.manager{padding:0;background:#f4f7fa;color:#233747;font:14px/1.45 system-ui,sans-serif;border-inline:1px solid #c6d4de}
+.manager svg{width:18px;height:18px;margin:0;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.mgrtop,.brief,.mgrbody,#screen.manager button,.tiles{display:flex;align-items:center;gap:9px}
+.mgrtop{background:#175578;color:white;padding:10px 16px;flex-wrap:wrap}
+.mgrtop span{margin-left:auto;font-size:12px}
+.mgrbody{align-items:stretch;gap:0;min-height:405px}
+.rail{background:#e3ebf1;width:148px;flex:none;padding-top:12px}
+#screen.manager button{display:inline-flex;border:1px solid #b8cbd7;border-radius:4px;background:white;color:#15516d;padding:7px 10px;margin:3px 0;font:600 13px/1.4 system-ui,sans-serif;cursor:pointer;letter-spacing:0;text-align:left}
+#screen.manager .rail button{display:flex;background:transparent;width:100%;border:0;border-left:4px solid transparent;border-radius:0;padding:11px 10px;margin:0;color:#324e63}
+#screen.manager .rail button[aria-pressed=true]{background:white;border-color:#08796d;color:#09695e}
+#screen.manager :is(.brief button,button[type=submit],button[data-act=wizard]){background:#116d65;color:white;border-color:#116d65}
+#screen.manager button:hover,#screen.manager .rail button:hover{background:#185776;color:white}
+.work{min-width:0;flex:1;padding:16px;overflow-wrap:anywhere}
+.crumb,.brief small{color:#506c7a;font-size:11px;letter-spacing:.055em;font-weight:650}
+.work h3{font-size:22px;margin:6px 0 15px;font-weight:600;letter-spacing:-.025em}
+.work h4{font-size:15px;margin:18px 0 8px}
+.work p,.hint{font-size:13px;margin:12px 0;color:#405970}
+.brief{justify-content:space-between;flex-wrap:wrap;background:#e1f2ef;border-left:4px solid #148175;padding:12px;font-size:12px}
+.brief b{display:block;font-size:16px;margin:2px 0}
+.tiles{margin-top:12px;align-items:stretch}
+#screen.manager .tiles button{flex:1;min-width:0;font-size:12px;font-weight:500}
+.tiles b{display:block;font-size:19px}
+.gridview{overflow:auto;margin:0 0 12px;border:1px solid #d2dfe6;background:white}
+.manager table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}
+.manager th,.manager td{padding:8px;border-bottom:1px solid #e0e8ed;vertical-align:middle;min-width:65px}
+.manager th{background:#e8eff4;font-weight:600;white-space:nowrap}
+.manager tr:last-child td{border:0}
+.manager tr:hover td{background:#eef8fa}
+.manager td:first-child{font-weight:600;white-space:nowrap}
+.healthy,.warning{color:#076453;font-weight:600;white-space:nowrap}
+.warning,#validation{color:#9f4613}
+.healthy:before,.warning:before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:5px}
+#setup{padding:16px;background:white;border:1px solid #cbdce5}
+#setup h4{margin-top:0}
+#setup label{display:block;margin:12px 0;font-weight:600}
+#setup input,#setup select{display:block;width:100%;font:inherit;font-weight:400;background:white;color:#213849;border:1px solid #91aaba;border-radius:3px;padding:8px;margin-top:4px}
+@media(max-width:1150px){.bench{grid-template-columns:1fr}#tasks{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.mgrbody{display:block}.rail{display:flex;flex-wrap:wrap;width:auto;padding:3px}#screen.manager .rail button{width:auto;font-size:12px;padding:8px 6px;gap:4px}.work{padding:12px}.tiles{gap:5px}.tiles svg{display:none}#screen.manager .tiles button{padding:6px}.mgrtop span{margin:0}#tasks{display:block}.manager td,.manager th{font-size:12px;padding:6px}.mgrtop{gap:5px}.manager td{overflow-wrap:normal}}
