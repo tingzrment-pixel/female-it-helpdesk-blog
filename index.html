@@ -431,23 +431,452 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
 <div class="scrollops"><table><thead><tr><th>Priority</th><th>Tickets</th><th>Acknowledge within</th><th>Resolve within</th><th>On-time responses</th><th>On-time resolutions</th></tr></thead><tbody id="targets"></tbody></table></div></details>
 </section>
 
-<section id="helpdesk-roadmap" aria-labelledby="roadmap-title">
-<div class="roadmap-heading">
-<div><h2 id="roadmap-title">Helpdesk <span>RoadMap</span></h2>
-<h4>Your First step starts here!</h4></div>
-<h3><a href="/learning">View Learning Path <span aria-hidden="true">→</span></a></h3>
-</div>
-<a class="roadmap-art" href="/learning" aria-label="View Learning Path" tabindex="-1" aria-hidden="true"></a>
-<div class="roadmap-steps">
-<ol>
-<li style="--x:4.7%"><h3>Foundations</h3>Learn hardware basics and troubleshoot network issues.</li>
-<li style="--x:27.5%"><h3>Tier 1 Helpdesk</h3>Log tickets, reset accounts and track response times.</li>
-<li style="--x:50%"><h3>Tier 2 Desktop Support</h3>Diagnose device faults and automate routine fixes.</li>
-<li style="--x:72.8%"><h3>Systems &amp; Cloud</h3>Manage servers, Microsoft 365 and user access.</li>
-<li style="--x:95.5%"><h3>Specialization</h3>Explore cybersecurity, cloud engineering or DevOps.</li>
+<section id="helpdesk-roadmap"
+         aria-labelledby="roadmap-title">
+
+<style>
+#helpdesk-roadmap {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #faf8f3;
+    padding: 36px max(3%, calc((100% - 1180px)/2)) 90px;
+    color: #102e40;
+}
+
+#helpdesk-roadmap * {
+    box-sizing: border-box;
+}
+
+#helpdesk-roadmap .wii-rm-heading {
+    text-align: center;
+    margin-bottom: 48px;
+}
+
+#helpdesk-roadmap #roadmap-title {
+    font-family: Georgia, serif;
+    font-size: clamp(32px, 4.2vw, 58px);
+    font-weight: 750;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    color: #102e40;
+    margin: 0 0 12px;
+}
+
+#helpdesk-roadmap #roadmap-title span {
+    color: #08766c;
+}
+
+#helpdesk-roadmap .wii-rm-heading p {
+    max-width: 740px;
+    margin: 0 auto;
+    font-size: clamp(15px, 1.5vw, 19px);
+    line-height: 1.45;
+}
+
+#helpdesk-roadmap .wii-rm-pin {
+    display: inline-block;
+    width: 58px;
+    height: 42px;
+    margin: 0 0 0 8px;
+    vertical-align: middle;
+}
+
+#helpdesk-roadmap .wii-rm-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 24px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#helpdesk-roadmap .wii-rm-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 24px 17px 20px;
+    background: #faf8f3;
+    border: 1.4px solid #24a99b;
+    border-radius: 18px;
+    box-shadow: 0 4px 7px rgba(15, 100, 90, .12);
+}
+
+#helpdesk-roadmap .wii-rm-number {
+    position: absolute;
+    top: -19px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg,#138c80,#005b55);
+    color: white;
+    border: 1px solid #086b61;
+    border-radius: 50%;
+    font-size: 21px;
+    font-weight: 750;
+}
+
+#helpdesk-roadmap .wii-rm-card:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: -18px;
+    top: 45%;
+    width: 10px;
+    height: 10px;
+    border-top: 4px solid #08766c;
+    border-right: 4px solid #08766c;
+    border-radius: 1px;
+    transform: rotate(45deg);
+}
+
+#helpdesk-roadmap .wii-rm-icon {
+    width: 100%;
+    max-width: 180px;
+    height: auto;
+    aspect-ratio: 180 / 110;
+    display: block;
+    margin: 0 auto 10px;
+}
+
+#helpdesk-roadmap .wii-rm-card h3 {
+    font-family: system-ui, sans-serif;
+    font-size: clamp(16px, 1.6vw, 23px);
+    font-weight: 800;
+    letter-spacing: -.7px;
+    line-height: 1.2;
+    text-align: center;
+    color: #102e40;
+    margin: 0 0 8px;
+}
+
+#helpdesk-roadmap .wii-rm-card p {
+    font-size: clamp(13px, 1.15vw, 16px);
+    line-height: 1.35;
+    margin: 0;
+    color: #102e40;
+}
+
+#helpdesk-roadmap .wii-rm-action {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    margin-top: 34px;
+}
+
+#helpdesk-roadmap .wii-rm-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 15px 36px;
+    border: 1px solid #00635b;
+    border-radius: 50px;
+    background: linear-gradient(110deg,#00675f,#07877b);
+    color: #fff;
+    font-size: clamp(17px, 2vw, 25px);
+    font-weight: 750;
+    text-decoration: none;
+    transition: background .2s, transform .2s;
+}
+
+#helpdesk-roadmap .wii-rm-button:hover {
+    background: #005b53;
+    transform: translateY(-2px);
+}
+
+#helpdesk-roadmap .wii-rm-button:focus-visible {
+    outline: 3px solid #127569;
+    outline-offset: 4px;
+}
+
+#helpdesk-roadmap .wii-rm-button svg {
+    width: 29px;
+    height: 29px;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+#helpdesk-roadmap .wii-rm-tagline {
+    color: #086b61;
+    font-size: 18px;
+    font-weight: 600;
+    font-style: italic;
+    margin: 12px 0 0;
+}
+
+#helpdesk-roadmap .wii-rm-waves {
+    position: absolute;
+    z-index: -1;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: 110px;
+    margin: 0;
+    pointer-events: none;
+}
+
+@media(max-width: 1000px) {
+    #helpdesk-roadmap .wii-rm-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        gap: 38px 22px;
+    }
+
+    #helpdesk-roadmap .wii-rm-card::after {
+        display: none;
+    }
+}
+
+@media(max-width: 650px) {
+    #helpdesk-roadmap {
+        padding: 30px 5% 80px;
+    }
+
+    #helpdesk-roadmap .wii-rm-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 38px 14px;
+    }
+
+    #helpdesk-roadmap .wii-rm-card {
+        padding: 22px 13px 18px;
+    }
+
+    #helpdesk-roadmap .wii-rm-card:last-child {
+        grid-column: 1 / -1;
+        width: calc(50% - 7px);
+        justify-self: center;
+    }
+
+    #helpdesk-roadmap .wii-rm-pin {
+        width: 35px;
+        height: 28px;
+    }
+}
+
+@media(max-width: 380px) {
+    #helpdesk-roadmap .wii-rm-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #helpdesk-roadmap .wii-rm-card:last-child {
+        width: 100%;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    #helpdesk-roadmap .wii-rm-button {
+        transition: none;
+    }
+}
+</style>
+
+<header class="wii-rm-heading">
+    <h2 id="roadmap-title">
+        Helpdesk <span>Roadmap</span>
+        <svg class="wii-rm-pin" viewBox="0 0 80 58"
+             aria-hidden="true">
+            <path d="M3 49 C20 12 34 65 53 35"
+                  fill="none" stroke="#168f81"
+                  stroke-width="2.5" stroke-dasharray="6 5"/>
+            <path d="M64 2a14 14 0 0 0-14 14c0 10 14 26 14 26s14-16 14-26A14 14 0 0 0 64 2Z"
+                  fill="#08766c"/>
+            <circle cx="64" cy="16" r="5" fill="#faf8f3"/>
+        </svg>
+    </h2>
+
+    <p>Your step-by-step learning path to build real IT support skills,<br>
+    from core fundamentals to modern IT operations.</p>
+</header>
+
+<ol class="wii-rm-grid">
+
+    <li class="wii-rm-card">
+        <span class="wii-rm-number" aria-hidden="true">1</span>
+
+        <svg class="wii-rm-icon" viewBox="0 0 180 110"
+             aria-hidden="true">
+            <path d="M24 26Q9 47 19 74T61 99H132Q169 95 169 62T145 25Q130 8 104 16T62 15Q39 10 24 26Z"
+                  fill="#dff3ea"/>
+            <rect x="36" y="17" width="108" height="72" rx="5"
+                  fill="#08766c" stroke="#064d49" stroke-width="3"/>
+            <rect x="43" y="24" width="94" height="58" rx="2"
+                  fill="#e9f7ef"/>
+            <path d="M24 90H156L150 98H30Z"
+                  fill="#08766c" stroke="#064d49" stroke-width="2"/>
+            <g fill="none" stroke="#08766c" stroke-width="8"
+               stroke-linecap="round" stroke-linejoin="round">
+                <path d="M69 38L110 70M70 70L108 34"/>
+                <path d="M61 31L69 39L78 30M103 62L111 71L119 63"/>
+            </g>
+        </svg>
+
+        <h3>IT Fundamentals</h3>
+        <p>Build a strong IT support foundation and understand how IT works in a business environment.</p>
+    </li>
+
+    <li class="wii-rm-card">
+        <span class="wii-rm-number" aria-hidden="true">2</span>
+
+        <svg class="wii-rm-icon" viewBox="0 0 180 110"
+             aria-hidden="true">
+            <ellipse cx="90" cy="55" rx="79" ry="44"
+                     fill="#dff3ea"/>
+            <rect x="26" y="16" width="114" height="73" rx="7"
+                  fill="#08766c" stroke="#064d49" stroke-width="3"/>
+            <rect x="34" y="24" width="98" height="55" rx="2"
+                  fill="#e9f7ef"/>
+            <g fill="#08766c">
+                <rect x="60" y="35" width="19" height="17"/>
+                <rect x="83" y="32" width="22" height="20"/>
+                <rect x="60" y="56" width="19" height="17"/>
+                <rect x="83" y="56" width="22" height="20"/>
+                <rect x="76" y="88" width="14" height="12"/>
+                <rect x="57" y="98" width="52" height="6" rx="3"/>
+            </g>
+            <g transform="translate(141 82)">
+                <g fill="#08766c" stroke="#064d49" stroke-width="1">
+                    <rect x="-6" y="-26" width="12" height="52" rx="2"/>
+                    <rect x="-6" y="-26" width="12" height="52" rx="2" transform="rotate(45)"/>
+                    <rect x="-6" y="-26" width="12" height="52" rx="2" transform="rotate(90)"/>
+                    <rect x="-6" y="-26" width="12" height="52" rx="2" transform="rotate(135)"/>
+                    <circle r="20"/>
+                </g>
+                <circle r="10" fill="#dff3ea"/>
+                <circle r="5" fill="#08766c"/>
+            </g>
+        </svg>
+
+        <h3>System</h3>
+        <p>Manage and troubleshoot end-user systems, applications and user access.</p>
+    </li>
+
+    <li class="wii-rm-card">
+        <span class="wii-rm-number" aria-hidden="true">3</span>
+
+        <svg class="wii-rm-icon" viewBox="0 0 180 110"
+             aria-hidden="true">
+            <ellipse cx="90" cy="56" rx="81" ry="45"
+                     fill="#dff3ea"/>
+            <g fill="none" stroke="#08766c" stroke-width="4"
+               stroke-linecap="round">
+                <path d="M65 17Q90-4 115 17M73 25Q90 10 107 25M82 33Q90 26 98 33"/>
+                <path d="M90 57V70M32 78V70H148V78M90 70V78"/>
+                <path d="M70 45V35M110 45V35"/>
+            </g>
+            <rect x="58" y="43" width="64" height="20" rx="5"
+                  fill="#08766c" stroke="#064d49" stroke-width="2"/>
+            <g fill="#dff3ea">
+                <circle cx="70" cy="53" r="2.5"/>
+                <circle cx="80" cy="53" r="2.5"/>
+                <circle cx="90" cy="53" r="2.5"/>
+            </g>
+            <g fill="#08766c" stroke="#064d49" stroke-width="2">
+                <rect x="13" y="77" width="39" height="25" rx="3"/>
+                <rect x="70" y="77" width="39" height="25" rx="3"/>
+                <rect x="128" y="77" width="39" height="25" rx="3"/>
+            </g>
+            <g fill="#e9f7ef">
+                <rect x="18" y="82" width="29" height="15"/>
+                <rect x="75" y="82" width="29" height="15"/>
+                <rect x="133" y="82" width="29" height="15"/>
+            </g>
+            <g stroke="#08766c" stroke-width="4">
+                <path d="M32 102V107M22 108H42"/>
+                <path d="M90 102V107M80 108H100"/>
+                <path d="M148 102V107M138 108H158"/>
+            </g>
+        </svg>
+
+        <h3>Network</h3>
+        <p>Understand network concepts, connectivity and basic troubleshooting for IT support.</p>
+    </li>
+
+    <li class="wii-rm-card">
+        <span class="wii-rm-number" aria-hidden="true">4</span>
+
+        <svg class="wii-rm-icon" viewBox="0 0 180 110"
+             aria-hidden="true">
+            <ellipse cx="90" cy="55" rx="80" ry="45"
+                     fill="#dff3ea"/>
+            <path d="M90 7Q114 24 141 28V55Q141 86 90 105Q39 86 39 55V28Q66 24 90 7Z"
+                  fill="#08766c" stroke="#064d49" stroke-width="3"/>
+            <path d="M90 17Q110 30 132 35V55Q132 80 90 95Q48 80 48 55V35Q70 30 90 17Z"
+                  fill="#e9f7ef"/>
+            <path d="M77 48V39a13 13 0 0 1 26 0v9"
+                  fill="none" stroke="#08766c" stroke-width="7"/>
+            <rect x="68" y="47" width="44" height="35" rx="5"
+                  fill="#08766c" stroke="#064d49" stroke-width="2"/>
+            <circle cx="90" cy="60" r="5" fill="#e9f7ef"/>
+            <rect x="87" y="61" width="6" height="12" rx="2"
+                  fill="#e9f7ef"/>
+        </svg>
+
+        <h3>Security</h3>
+        <p>Learn essential security practices to protect users, data and IT resources.</p>
+    </li>
+
+    <li class="wii-rm-card">
+        <span class="wii-rm-number" aria-hidden="true">5</span>
+
+        <svg class="wii-rm-icon" viewBox="0 0 180 110"
+             aria-hidden="true">
+            <ellipse cx="90" cy="55" rx="81" ry="44"
+                     fill="#dff3ea"/>
+            <path d="M90 55C70 18 22 18 22 55S70 92 90 55S158 18 158 55S110 92 90 55Z"
+                  fill="none" stroke="#064d49" stroke-width="20"/>
+            <path d="M90 55C70 18 22 18 22 55S70 92 90 55S158 18 158 55S110 92 90 55Z"
+                  fill="none" stroke="#10988b" stroke-width="15"/>
+            <g transform="translate(90 55)">
+                <g fill="#08766c" stroke="#e9f7ef" stroke-width="1.5">
+                    <rect x="-6" y="-25" width="12" height="50" rx="2"/>
+                    <rect x="-6" y="-25" width="12" height="50" rx="2" transform="rotate(45)"/>
+                    <rect x="-6" y="-25" width="12" height="50" rx="2" transform="rotate(90)"/>
+                    <rect x="-6" y="-25" width="12" height="50" rx="2" transform="rotate(135)"/>
+                    <circle r="19"/>
+                </g>
+                <circle r="10" fill="#dff3ea"/>
+                <circle r="5" fill="#08766c"/>
+            </g>
+        </svg>
+
+        <h3>DevOps</h3>
+        <p>Get introduced to IT automation, collaboration and modern operations tools.</p>
+    </li>
+
 </ol>
 
+<div class="wii-rm-action">
+    <a class="wii-rm-button" href="/learning">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M12 20Q12 6 29 3Q30 20 17 24L12 20Z"
+                  fill="#fff"/>
+            <path d="M12 12L5 15L3 22L12 20M20 23L17 29L10 30L12 23"
+                  fill="#fff"/>
+            <circle cx="22" cy="11" r="4" fill="#08766c"/>
+            <path d="M9 24L3 30L5 24Z" fill="#fff"/>
+        </svg>
+        View Learning Path <span aria-hidden="true">&#8594;</span>
+    </a>
+
+    <p class="wii-rm-tagline">Your first step starts here!</p>
 </div>
+
+<svg class="wii-rm-waves"
+     viewBox="0 0 1440 120"
+     preserveAspectRatio="none"
+     aria-hidden="true">
+    <path d="M0 26C300 65 510 140 820 95S1210-10 1440 8V120H0Z"
+          fill="#b2e5db"/>
+    <path d="M0 53C310 85 540 140 820 108S1200 15 1440 42V120H0Z"
+          fill="#53c2b4"/>
+    <path d="M0 78C330 100 540 145 850 112S1210 48 1440 62V120H0Z"
+          fill="#159e91"/>
+</svg>
+
 </section>
 </main>
 <style>
