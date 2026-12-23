@@ -1,5 +1,14 @@
 (()=>{
  const nav=document.querySelector('body>nav'),links=nav.querySelector('.row')
+ if(!links.querySelector('a[href="/mission-vision"]')){
+  const missionLink=document.createElement('a')
+  missionLink.href='/mission-vision'
+  missionLink.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/></svg>Mission &amp; Vision'
+  if(location.pathname.replace(/\.html$/,'').replace(/\/$/,'')==='/mission-vision'){
+   missionLink.setAttribute('aria-current','page')
+  }
+  links.appendChild(missionLink)
+ }
  const toggle=document.createElement('button')
  toggle.type='button'
  toggle.className='menu-toggle'
