@@ -146,7 +146,7 @@ const tools={lab:['Virtual lab setup',lab],tickets:['Helpdesk Ticketing System S
 function route(){
 const key=location.hash.slice(1)
 
-if(['projects','tickets','lab','draft'].includes(key))return location.replace('practice.html'+(key==='projects'?'':location.hash))
+if(['projects','tickets','lab','draft'].includes(key))return location.replace('ticketing.html'+(key==='projects'?'':location.hash))
 if(Object.hasOwn(posts,key)){const [tag,title,...body]=posts[key];$('#heading').textContent=title;content.innerHTML=body.map(p=>'<p>'+p+'</p>').join('')+'<a href="#tickets">Practise on the ticket board</a>'}
 else if(Object.hasOwn(tools,key)){$('#heading').textContent=tools[key][0];tools[key][1]()}
 else{return dialog.close()}

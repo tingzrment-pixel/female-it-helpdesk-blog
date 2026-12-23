@@ -51,7 +51,7 @@ function update(save=false){
  $('next').hidden=!complete(i)
  const next=[1,2,3].map(k=>(k+i)%4).find(n=>!complete(n))
  $('next').textContent=next==null?'Explore more practice →':'Continue to '+lessons[next].name+' →'
- $('next').onclick=()=>{location.href=next==null?'practice.html':'#stage-'+(next+1)}
+ $('next').onclick=()=>{location.href=next==null?'ticketing.html':'#stage-'+(next+1)}
 }
 function filterTools(){
  const selected=$('symptom').value
@@ -75,7 +75,7 @@ function render(focus){
  for(const field of ['title','intro','exercise'])$(field).textContent=l[field]
  $('guide').href='reference.html#KB-'+l.guide
  $('guide').textContent='Read the guide · '+l.read+' ↗'
- $('tool').href=i===2?'lab.html':'practice.html'
+ $('tool').href=i===2?'lab.html':'ticketing.html'
  $('tool').textContent=i===2?'Open virtual lab ↗':'Open ticket simulator ↗'
  $('tried').checked=!!state['task'+i]
  $('tried').onchange=e=>{state['task'+i]=e.target.checked;update(true)}
