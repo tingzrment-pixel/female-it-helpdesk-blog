@@ -69,6 +69,19 @@ a:focus-visible{outline:2px solid #127569;outline-offset:4px}
  .values-grid{grid-template-columns:1fr;gap:22px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* The two statements remain readable as separate sections if scripting is unavailable. */
+.statement-carousel.is-ready .statement-slides{display:grid}
+.statement-carousel.is-ready .statement{grid-area:1/1;margin:0;visibility:hidden}
+.statement-carousel.is-ready .statement.is-active{visibility:visible}
+.carousel-controls[hidden]{display:none}
+.carousel-controls{display:flex;justify-content:center;align-items:center;gap:14px;padding:16px 0 4px}
+.carousel-controls button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #8dbbb2;border-radius:50%;background:transparent;color:#127569;cursor:pointer;transition:background-color .18s,color .18s,border-color .18s}
+.carousel-controls button:is(:hover,:focus-visible){background:#127569;border-color:#127569;color:#fff}
+.carousel-controls button:focus-visible{outline:2px solid #173e39;outline-offset:3px}
+.carousel-controls svg{width:22px;height:22px}
+.carousel-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.carousel-controls button{transition:none}}
 </style>
 </head>
 
@@ -88,6 +101,8 @@ a:focus-visible{outline:2px solid #127569;outline-offset:4px}
     <p>We believe the best way to understand technology is to experience it.</p>
 </header>
 
+<div class="statement-carousel" id="mission-vision" aria-label="Mission and Vision">
+<div class="statement-slides">
 <section id="mission" class="statement" aria-labelledby="mission-title">
 <div class="statement-copy"><svg class="statement-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
         <circle cx="12" cy="12" r="10"/>
@@ -130,8 +145,16 @@ a:focus-visible{outline:2px solid #127569;outline-offset:4px}
 
     <p>Our vision is to become a trusted hands-on learning platform that bridges education and real-world experience, empowering the next generation of IT professionals to become independent thinkers, problem solvers and innovators.</p>
 </div>
-<figure class="statement-art vision-art"><img src="/wii-vision-illustration.jpg" alt="Learners exploring technology with a telescope, cloud infrastructure and steps toward a sunrise, representing opportunity and future growth." width="1579" height="640" decoding="async" loading="lazy"></figure>
+<figure class="statement-art vision-art"><img src="/wii-vision-illustration.jpg" alt="Learners exploring technology with a telescope, cloud infrastructure and steps toward a sunrise, representing opportunity and future growth." width="1579" height="640" decoding="async"></figure>
 </section>
+
+</div>
+<div class="carousel-controls" hidden>
+    <button type="button" data-direction="-1" aria-label="Previous statement" aria-controls="mission vision"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></button>
+    <button type="button" data-direction="1" aria-label="Next statement" aria-controls="mission vision"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg></button>
+    <span class="carousel-status" role="status" aria-live="polite" aria-atomic="true"></span>
+</div>
+</div>
 
 <section class="values" aria-labelledby="values-title">
 
@@ -172,6 +195,53 @@ a:focus-visible{outline:2px solid #127569;outline-offset:4px}
 <footer>
     &copy; 2026 Women in IT Support. All rights reserved.
 </footer>
+
+<script>
+(() => {
+    const carousel = document.querySelector('.statement-carousel');
+    if (!carousel) return;
+    const slides = Array.from(carousel.querySelectorAll('.statement'));
+    const controls = carousel.querySelector('.carousel-controls');
+    const status = carousel.querySelector('.carousel-status');
+    const buttons = Array.from(controls.querySelectorAll('button[data-direction]'));
+    if (slides.length !== 2 || buttons.length !== 2 || !status) return;
+    let current = 0;
+    function show(index, announce = true) {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+            const active = i === current;
+            slide.classList.toggle('is-active', active);
+            slide.setAttribute('aria-hidden', String(!active));
+            slide.toggleAttribute('inert', !active);
+        });
+        if (announce) {
+            status.textContent = slides[current].querySelector('h2').textContent + ', ' + (current + 1) + ' of ' + slides.length;
+        }
+    }
+    function targetFromHash() {
+        return slides.findIndex(slide => '#' + slide.id === location.hash);
+    }
+    buttons.forEach(button => button.addEventListener('click', () => {
+        show(current + Number(button.dataset.direction));
+    }));
+    carousel.addEventListener('keydown', event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        show(current + (event.key === 'ArrowRight' ? 1 : -1));
+    });
+    window.addEventListener('hashchange', () => {
+        const index = targetFromHash();
+        if (index >= 0) show(index);
+    });
+    const initial = targetFromHash();
+    show(initial < 0 ? 0 : initial, false);
+    carousel.setAttribute('role', 'region');
+    carousel.setAttribute('aria-roledescription', 'carousel');
+    carousel.classList.add('is-ready');
+    controls.hidden = false;
+})();
+</script>
 
 <script defer src="/audience.js?v=2"></script>
 
