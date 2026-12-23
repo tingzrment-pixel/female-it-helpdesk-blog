@@ -8,247 +8,78 @@
 <link rel="canonical" href="https://womeninitsupport.pages.dev/mission-vision">
 
 <style>
-* { box-sizing: border-box; }
-
-html { scroll-behavior: smooth; }
-
-body {
-    margin: 0;
-    background: #f9f7f2;
-    color: #202330;
-    font: 17px/1.55 system-ui, sans-serif;
-    --green: #127569;
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#f9f7f2;color:#202330;font:17px/1.55 system-ui,sans-serif;--green:#127569}
+a{color:var(--green);font-weight:650;text-decoration:none}
+a:hover{text-decoration:underline}
+nav,main,footer{padding-inline:max(4%,calc((100% - 1280px)/2))}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px;flex-wrap:wrap;position:relative;background:linear-gradient(#e0efe9,#f9f7f2)}
+.brand{display:flex;align-items:center;gap:10px;color:#173e39;line-height:1.3}
+.brand b{background:#127569;color:white;border-radius:10px;padding:10px 7px}
+.brand small{display:block;font-size:9px;letter-spacing:1.1px;font-weight:600}
+nav .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px}
+nav .row a{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 12px;border-radius:8px;font-size:14px}
+nav .row a:hover{background:#127569;color:white;text-decoration:none}
+nav svg{width:21px;height:21px;flex-shrink:0}
+body>nav.wii-permanent-nav .wii-permanent-links a[aria-current="page"]{color:#173e39!important;font-weight:700!important;box-shadow:inset 0 -3px #127569}
+body>nav.wii-permanent-nav .wii-permanent-links a[aria-current="page"]:is(:hover,:focus-visible){color:white!important}
+main{flex:1;padding-bottom:32px}
+.intro{padding:clamp(38px,5vw,68px) 0 clamp(26px,3vw,40px);text-align:center}
+h1{font-size:clamp(36px,4.7vw,65px);letter-spacing:-.05em;line-height:1.08;margin:0 auto 16px;color:#173e39;max-width:950px}
+h1 em{display:block;color:#127569;font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em}
+.intro p{color:#56645f;max-width:65ch;margin:0 auto;font-size:clamp(15px,1.45vw,18px)}
+.statement{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:clamp(18px,3vw,40px);border:0;border-radius:16px;padding:clamp(24px,3.5vw,44px);margin:0 0 20px;scroll-margin-top:24px;overflow:hidden;background:#d5f1eb}
+.statement-copy{min-width:0}
+.statement h2{color:#173e39;font-size:clamp(27px,3vw,38px);letter-spacing:-.035em;line-height:1.2;margin:12px 0 7px}
+.statement .slogan{color:#11675e;font-size:clamp(16px,1.6vw,19px);font-weight:650;margin-bottom:18px}
+.statement p{color:#243d38;font-size:clamp(15px,1.2vw,16px);line-height:1.68;margin:0 0 15px}
+.statement p:last-child{margin-bottom:0}
+.statement-icon,.value-icon{width:32px;height:32px;color:#127569}
+.statement-art{position:relative;overflow:hidden;min-width:0;margin:0;align-self:center;width:100%;mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
+.statement-art img{position:absolute;display:block;max-width:none;height:auto;pointer-events:none}
+.mission-art{aspect-ratio:670/560}
+.mission-art img{width:229.253731%;left:-120.895522%;top:-11.607143%}
+.vision-art{aspect-ratio:675/555}
+.vision-art img{width:233.925926%;left:-128.148148%;top:-8.468468%}
+.values{padding:20px 0 5px;text-align:center}
+.values h2{color:#173e39;font-size:clamp(24px,2.8vw,30px);letter-spacing:-.025em;margin:0 0 22px}
+.values-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:0 0 10px}
+.value .value-icon{width:28px;height:28px}
+.value h3{color:#173e39;font-size:17px;margin:10px 0 5px;font-weight:600}
+.value p{color:#656d69;font-size:14px;margin:0}
+footer{background:#173e39;color:#fff;text-align:center;font-size:12px;padding-block:21px}
+a:focus-visible{outline:2px solid #127569;outline-offset:4px}
+@media(max-width:900px){
+ .statement{grid-template-columns:1fr;gap:14px}
+ .statement-art{width:min(100%,550px);justify-self:center}
 }
-
-a {
-    color: var(--green);
-    font-weight: 650;
-    text-decoration: none;
+@media(max-width:760px){
+ nav .row{width:100%;justify-content:center;gap:2px}
+ nav .row a{font-size:12px;padding:8px 9px}
+ .values-grid{gap:12px}
+ .value h3{font-size:15px}
+ .value p{font-size:13px}
+ main{padding-bottom:26px}
 }
-
-a:hover { text-decoration: underline; }
-
-nav, main, footer {
-    padding-inline: max(5%, calc((100% - 1180px) / 2));
+@media(max-width:440px){
+ nav,main,footer{padding-inline:4%}
+ h1{font-size:clamp(30px,8.4vw,36px)}
+ .statement{padding:20px 17px;border-radius:13px}
+ .values-grid{grid-template-columns:1fr;gap:22px}
 }
-
-nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding-block: 20px;
-    flex-wrap: wrap;
-    position: relative;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: #173e39;
-}
-
-.brand b {
-    background: #127569;
-    color: white;
-    border-radius: 8px;
-    padding: 9px;
-}
-
-.brand small {
-    display: block;
-    font-size: 9px;
-    letter-spacing: 1px;
-}
-
-.menu-toggle {
-    border: 1px solid #127569;
-    border-radius: 24px;
-    background: transparent;
-    color: #127569;
-    padding: 9px 20px;
-    font: inherit;
-    cursor: pointer;
-}
-
-nav .row {
-    display: none;
-    position: absolute;
-    right: 5%;
-    top: 100%;
-    width: min(520px, 90vw);
-    padding: 14px;
-    background: #fffefa;
-    border: 1px solid #c5d5ce;
-    border-radius: 12px;
-    z-index: 20;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-}
-
-nav .menu-toggle[aria-expanded="true"] + .row {
-    display: grid;
-}
-
-nav .row a {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px;
-    border-radius: 7px;
-    font-size: 13px;
-}
-
-nav .row a:hover,
-nav .row a[aria-current="page"] {
-    background: #127569;
-    color: white;
-    text-decoration: none;
-}
-
-nav svg {
-    width: 21px;
-    height: 21px;
-    flex-shrink: 0;
-}
-
-main { padding-bottom: 60px; }
-
-.intro { padding: 65px 0 36px; }
-
-.eyebrow {
-    color: #127569;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1.6px;
-}
-
-h1 {
-    font-size: clamp(38px, 5vw, 65px);
-    letter-spacing: -.05em;
-    line-height: 1.12;
-    margin: 16px 0;
-    max-width: 850px;
-}
-
-h1 em {
-    color: #127569;
-    font-family: Georgia, serif;
-    font-weight: 400;
-}
-
-.intro p {
-    color: #656d69;
-    max-width: 70ch;
-}
-
-.statement {
-    border: 0;
-    border-radius: 14px;
-    padding: 38px 42px;
-    margin: 0 0 22px;
-    scroll-margin-top: 24px;
-}
-
-#mission { background: #c9eee5; }
-#vision { background: #e5f0e9; }
-
-.statement h2 {
-    color: #173e39;
-    font-size: clamp(28px, 3vw, 38px);
-    letter-spacing: -.035em;
-    margin: 12px 0 6px;
-}
-
-.statement .slogan {
-    color: #127569;
-    font-size: 18px;
-    font-weight: 600;
-    margin-bottom: 22px;
-}
-
-.statement p {
-    color: #315b53;
-    font-size: 16px;
-    line-height: 1.75;
-    max-width: 95ch;
-}
-
-.statement-icon,
-.value-icon {
-    width: 32px;
-    height: 32px;
-    color: #127569;
-}
-
-.values {
-    padding: 30px 0 10px;
-    text-align: center;
-}
-
-.values h2 {
-    color: #173e39;
-    font-size: 28px;
-}
-
-.values-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 30px;
-    padding: 20px 0;
-}
-
-.value h3 {
-    color: #173e39;
-    font-size: 17px;
-    margin: 12px 0 5px;
-}
-
-.value p {
-    color: #656d69;
-    font-size: 14px;
-    margin: 0;
-}
-
-footer {
-    background: #173e39;
-    color: #b9d2ca;
-    text-align: center;
-    font-size: 12px;
-    padding-block: 28px;
-}
-
-a:focus-visible,
-button:focus-visible {
-    outline: 2px solid #127569;
-    outline-offset: 4px;
-}
-
-@media(max-width: 760px) {
-    .intro { padding: 36px 0 24px; }
-    .statement { padding: 24px 20px; }
-    .statement p { font-size: 15px; }
-    .values-grid { grid-template-columns: 1fr; }
-}
-
-@media(prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 
 <body>
 
-<nav><a class="brand" href="/"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="/#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav>
+<nav><a class="brand" href="/"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row" aria-label="Main navigation"><a href="/#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></svg>Dashboard</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="11" width="4" height="7" rx="2"/><rect x="17" y="11" width="4" height="7" rx="2"/><path d="M21 17v2a3 3 0 0 1-3 3h-5"/></svg>Practice</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v6q6 5 12 0v-6M22 9v7"/></svg>Learning Path</a><a href="/mission-vision" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/></svg>Mission &amp; Vision</a></div></nav>
 
 <script src="/navigation.js?v=6"></script>
 
 <main>
 <header class="intro">
-    <div class="eyebrow">
-        THE PURPOSE BEHIND WOMEN IN IT SUPPORT
-    </div>
 
     <h1>Learning without limits.
         <em>Growing without fear.</em>
@@ -258,8 +89,7 @@ button:focus-visible {
 </header>
 
 <section id="mission" class="statement" aria-labelledby="mission-title">
-
-    <svg class="statement-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<div class="statement-copy"><svg class="statement-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
         <circle cx="12" cy="12" r="10"/>
         <circle cx="12" cy="12" r="6"/>
         <circle cx="12" cy="12" r="2"/>
@@ -278,12 +108,12 @@ button:focus-visible {
     <p>Through hands-on simulations, practical troubleshooting and self-directed learning, we aim to turn theoretical knowledge into practical skills, mistakes into meaningful lessons, and curiosity into confidence.</p>
 
     <p>Learning should not be limited by access to expensive technology, professional experience or the fear of getting things wrong.</p>
-
+</div>
+<figure class="statement-art mission-art"><img src="/wii-mission-illustration.jpg" alt="Laptop showing enterprise IT tools, a bridge, compass and target, representing the transition from learning to practical experience." width="1536" height="667" decoding="async"></figure>
 </section>
 
 <section id="vision" class="statement" aria-labelledby="vision-title">
-
-    <svg class="statement-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<div class="statement-copy"><svg class="statement-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
         <circle cx="12" cy="12" r="10"/>
         <path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/>
     </svg>
@@ -299,7 +129,8 @@ button:focus-visible {
     <p>We envision an inclusive and accessible learning community where women and aspiring IT professionals can explore technology freely, develop practical expertise and confidently transition into the world of IT.</p>
 
     <p>Our vision is to become a trusted hands-on learning platform that bridges education and real-world experience, empowering the next generation of IT professionals to become independent thinkers, problem solvers and innovators.</p>
-
+</div>
+<figure class="statement-art vision-art"><img src="/wii-vision-illustration.jpg" alt="Learners exploring technology with a telescope, cloud infrastructure and steps toward a sunrise, representing opportunity and future growth." width="1579" height="640" decoding="async" loading="lazy"></figure>
 </section>
 
 <section class="values" aria-labelledby="values-title">
@@ -310,11 +141,10 @@ button:focus-visible {
 
         <div class="value">
             <svg class="value-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                <rect x="4" y="11" width="16" height="10" rx="2"/>
-                <path d="M8 11V6a4 4 0 0 1 8 0"/>
+                <path d="M3 21h18M6 21V5l8-3v19M14 5h4v16M10 12h.01"/>
             </svg>
             <h3>Freedom to explore</h3>
-            <p>Learn without unnecessary barriers.</p>
+            <p>Learning without barriers.</p>
         </div>
 
         <div class="value">
@@ -323,7 +153,7 @@ button:focus-visible {
                 <path d="m8 12 3 3 5-6"/>
             </svg>
             <h3>Safe to fail</h3>
-            <p>Make mistakes without disrupting real systems.</p>
+            <p>Mistakes are part of learning.</p>
         </div>
 
         <div class="value">
@@ -331,7 +161,7 @@ button:focus-visible {
                 <path d="M12 22V11M12 15C4 15 3 10 3 5c7 0 9 4 9 10ZM12 11c0-6 4-9 9-9 0 6-3 9-9 9Z"/>
             </svg>
             <h3>Growth through practice</h3>
-            <p>Build confidence through experience.</p>
+            <p>Confidence through experience.</p>
         </div>
 
     </div>
