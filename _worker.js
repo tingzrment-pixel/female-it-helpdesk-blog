@@ -1,4 +1,4 @@
-const origin='https://womeninitsupport.pages.dev'
+const allowedOrigins=new Set(['https://womeninitsupport.pages.dev','https://develop.womeninitsupport.pages.dev'])
 const pages={'/active-directory-practice':'AD walkthrough','/helpdesk-ticket-practice':'Triage walkthrough','/dns-dhcp-troubleshooting':'DNS walkthrough','/':'Dashboard','/tools':'Tools','/lab':'VLab','/practice':'Practice','/helpdesk':'Helpdesk','/learning':'Learning Path','/reference':'Reference','/entra':'Entra ID','/network':'Network Simulator','/powershell':'PowerShell','/exam-prep':'Exam Prep'}
 const roles={desk:'IT helpdesk technician',network:'Network administrator',student:'IT student',career:'Career changer',manager:'IT manager',recruiter:'Recruiter',other:'Other'}
 const sources=['Internal','Direct or unknown','LinkedIn','Facebook','Instagram','YouTube','TikTok','Google','Bing','ChatGPT','Reddit','Other sites']
@@ -29,13 +29,13 @@ async function report(request,db,ownerHash){
 export default {async fetch(request,env){
  const {pathname,origin:site}=new URL(request.url)
  if(!pathname.startsWith('/counts/'))return env.ASSETS.fetch(request)
- if(site!==origin||request.method!=='POST')return reply(403,'Private or unavailable.')
+ if(!allowedOrigins.has(site)||request.method!=='POST')return reply(403,'Private or unavailable.')
  if(Number(request.headers.get('content-length')||9999)>256)return reply(413)
  const db=env.AUDIENCE
  if(!db)return reply(503,'Storage unavailable.')
  try{
  if(pathname==='/counts/report')return await report(request,db,env.AUDIENCE_OWNER_HASH)
- if(request.headers.get('origin')!==origin||request.headers.get('content-type')!=='application/json')return reply(403)
+ if(request.headers.get('origin')!==site||request.headers.get('content-type')!=='application/json')return reply(403)
  let data
  try{data=await request.json()}catch{return reply(400)}
  if(!data||typeof data!=='object')return reply(400)
