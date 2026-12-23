@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Microsoft Entra ID Tutorial for Helpdesk Beginners | Women in IT Support</title>
+<meta name="description" content="Follow a simulated sign-in to learn how Microsoft Entra ID, formerly Azure Active Directory, checks identity and controls access to a work app.">
+<link rel="canonical" href="https://womeninitsupport.pages.dev/entra">
+<meta property="og:site_name" content="Women in IT Support">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Microsoft Entra ID Tutorial for Helpdesk Beginners | Women in IT Support">
+<meta property="og:description" content="Follow a simulated sign-in to learn how Microsoft Entra ID, formerly Azure Active Directory, checks identity and controls access to a work app.">
+<meta property="og:url" content="https://womeninitsupport.pages.dev/entra">
+<meta property="og:image" content="https://womeninitsupport.pages.dev/roadmap.png">
+<meta property="og:image:alt" content="Helpdesk career roadmap from IT foundations to specialization">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://womeninitsupport.pages.dev/#website","url":"https://womeninitsupport.pages.dev/","name":"Women in IT Support","inLanguage":"en"},{"@type":"WebPage","@id":"https://womeninitsupport.pages.dev/entra#page","url":"https://womeninitsupport.pages.dev/entra","name":"Microsoft Entra ID Tutorial for Helpdesk Beginners","description":"Follow a simulated sign-in to learn how Microsoft Entra ID, formerly Azure Active Directory, checks identity and controls access to a work app.","inLanguage":"en","isPartOf":{"@id":"https://womeninitsupport.pages.dev/#website"}}]}</script><link rel="icon" type="image/x-icon" href="/favicon.ico?v=4"><link rel="icon" type="image/png" sizes="32x32" href="/wii.png?v=4"><link rel="icon" type="image/png" sizes="16x16" href="/wii-tab.png?v=4"><link rel="icon" type="image/svg+xml" sizes="any" href="/wii-spaced.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@72,650&amp;display=swap"><style>
+*{box-sizing:border-box}body{margin:0;background:#f9f7f2;color:#202330;font:17px/1.55 system-ui,sans-serif;--green:#127569}a{color:var(--green);font-weight:650;text-decoration:none}nav,section,footer{padding:64px max(5%,(100% - 1180px)/2)}nav,footer,.row,.brand{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}nav{padding-block:18px;background:linear-gradient(to bottom,#e0efe9 0%,#f9f7f2 100%);font-size:15px}nav a{color:inherit}nav .row{gap:4px}nav .row a{padding:9px 12px;border-radius:26px}nav .row a:is(:hover,:focus-visible){background:var(--green);color:#fff;text-decoration:none}nav .brand:hover{text-decoration:none}@media(max-width:380px){nav .row a{padding:8px 6px}}.brand{line-height:1.3;gap:10px}.brand b{background:var(--green);color:white;padding:10px 6px;border-radius:13px}.brand small{display:block;font-size:10px;letter-spacing:1.4px;font-weight:500}
+button,.btn,input,textarea,select{font:inherit;padding:12px 19px;border-radius:26px;border:1px solid var(--green);color:var(--green);background:transparent;max-width:100%}button,.btn{cursor:pointer;font-weight:650;font-size:15px;display:inline-block}.solid,button:hover,.btn:hover{background:var(--green);color:white}.solid:hover{background:#104e48}a:hover{text-decoration:underline}.btn:hover{text-decoration:none}h1,h2,h3{line-height:1.08;letter-spacing:-.05em;margin:18px 0}h1{font-size:clamp(48px,5.7vw,78px);letter-spacing:-.066em}h2{font-size:clamp(34px,4vw,54px)}h3{font-size:25px;letter-spacing:-.03em}p{color:#525963;max-width:57ch;margin:14px 0 24px}strong{color:#14675f;letter-spacing:1.6px;text-transform:uppercase;font-size:12px}#top{display:grid;grid-template-columns:54% 46%;align-items:center;padding-block:66px}#top p{font-size:19px;max-width:47ch}.actions{display:flex;gap:10px;flex-wrap:wrap}em{font:italic 1.1em Georgia;color:var(--green)}svg{width:100%}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:35px}article{border-top:2px solid #92bcb1;padding:22px 0;display:flex;flex-direction:column;align-items:start}article a{margin-top:auto}#about{background:#e2f1ea}#about .grid{grid-template-columns:repeat(4,1fr)}#about a{font-size:20px}footer{background:#173e39;color:white}footer a{color:white}dialog{border:0;border-radius:22px;width:min(650px,94%);padding:32px;background:#fffefa;color:inherit;overflow-wrap:anywhere}dialog::backdrop{background:#132627a8}body:has(dialog[open]){overflow:hidden}dialog h2{font-size:36px}input,textarea,select{background:white;border-radius:12px;color:inherit}label{display:block;margin:14px 0}label input:not([type=checkbox]),textarea{width:100%}input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}.ticket{padding:18px 0;border-top:1px solid #bbb;white-space:pre-wrap}
+@media(max-width:850px){#top,.grid,#about .grid{grid-template-columns:1fr}nav{gap:12px}section,#top{padding-block:38px}.grid{gap:12px}svg{max-width:460px;margin:24px auto 0}nav .btn{padding:9px;font-size:14px}.brand small{font-size:8px}dialog{padding:20px}h1{font-size:clamp(40px,9vw,64px)}}
+
+nav{font-family:"Fraunces",Georgia,serif;text-transform:uppercase;letter-spacing:.065em;font-weight:650;font-size:16px}
+nav .brand{letter-spacing:.035em;font-size:17px}
+nav .brand b{letter-spacing:0}
+nav .brand small{font:600 9px/1.6 system-ui,sans-serif;letter-spacing:1.2px}
+nav .row{margin-left:auto;justify-content:flex-end;gap:clamp(6px,1.6vw,26px)}
+nav .row a{padding:10px 16px}
+@media(max-width:620px){nav{padding-block:13px;gap:6px}nav .row{gap:5px;font-size:14px}nav .row a{padding:9px 11px}}
+@media(max-width:510px){nav .row{width:100%;gap:clamp(5px,3vw,20px)}}
+
+nav .row a[aria-current]{background:var(--green);color:white}
+body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
+#projects h1{font-size:clamp(34px,4vw,54px);letter-spacing:-.05em}
+@media(max-width:710px){nav .row{width:100%;gap:3px;font-size:clamp(12px,3.4vw,15px);justify-content:space-between}nav .row a{padding:10px clamp(3px,1.5vw,10px)}}
+
+
+[hidden]{display:none!important}
+</style><style>
+#study,#desktop{margin:28px 0;border-top:1px solid #bad8ce;padding-top:22px;font-size:16px}
+#desktop ol{padding:0 22px 0 38px}
+#desktop li{margin:10px 0}
+#desktop li::marker{color:#127569;font-weight:700}
+#desktop label{display:block;font-weight:650;margin:22px 0 6px}
+#symptom{width:100%;padding:12px;font:inherit;background:white;color:#203c37;border:1px solid #80afa4;border-radius:10px}
+#matches{font-size:14px;color:#12695f;margin-top:8px}
+#desktop .studybody a{display:block;margin-top:10px}
+#desktop .studybody{padding-top:4px;overflow-wrap:anywhere}
+#desktop details[open]>summary{border-radius:13px 13px 0 0}
+#study h3,#desktop h3{font-size:clamp(22px,3vw,28px);letter-spacing:-.035em;margin-bottom:8px}
+#studied,.case summary span{color:#12695f;font-size:14px;font-weight:650}
+#study summary,#desktop summary{cursor:pointer;font-weight:650;padding:13px 16px;line-height:1.45}
+#study summary:hover,#desktop summary:hover{color:#10675a}
+.level{margin-top:10px;background:white;border-radius:14px;border:1px solid #cde1db}
+.level>summary{background:#e2f1ea;border-radius:13px;color:#134f49}
+.level>summary span{display:block;font-size:14px;font-weight:450;margin-left:19px}
+.case{border-top:1px solid #e2eee9}
+.case summary span{margin-right:10px}
+.studybody{padding:0 20px 18px}
+.studybody small{display:block;margin-top:10px}
+.studybody label{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px}
+.studybody input{margin:0;accent-color:#127569}
+.compare{background:#f8f7f2;border-radius:10px;margin:16px 0;font-size:15px}
+#lesson .compare p{padding:0 16px 16px;margin:0}
+
+
+</style><link rel="stylesheet" href="navigation.css?v=8"><style>
+</style><style>
+.course section{padding-block:36px 68px}
+.course h1{font-size:clamp(32px,4vw,48px);margin:24px 0 4px}
+.course .alias{margin:0;color:#16675f;font-weight:600}
+.course .lead{max-width:76ch;margin:16px 0 28px}
+.course h2{font-size:clamp(23px,2.3vw,30px);margin:9px 0 14px;letter-spacing:-.03em;line-height:1.2}
+.course p{font-size:16px;color:#364953;max-width:74ch}
+.course a:hover{text-decoration:underline}
+.example,.layout{display:grid;gap:clamp(22px,4vw,58px);align-items:start}
+.example{grid-template-columns:1fr 1fr;background:#e3f1eb;border:1px solid #bcd6ca;border-radius:20px;padding:clamp(18px,3vw,40px);align-items:stretch}
+.example p{margin:6px 0 16px}
+.example label{display:block;font-size:14px;font-weight:650;margin:10px 0}
+.example select{display:block;width:100%;margin-top:4px;font-size:15px;font-weight:400;padding:10px;background:white;color:#202330;border:1px solid #aac9c1;border-radius:8px}
+.example button{margin-top:6px;padding:9px 15px;border-radius:9px}
+.result{background:white;padding:clamp(16px,2vw,30px);border-radius:14px;border:1px solid #c7ded6}
+.result h3{font-size:24px;margin:10px 0}
+.result dl{display:grid;grid-template-columns:1fr auto;font-size:15px}
+.result dt,.result dd{border-bottom:1px solid #e0eae4;padding:9px 0;margin:0}
+.result dd{font-weight:650;text-align:right}
+.layout{grid-template-columns:27% 1fr;margin-top:48px}
+.course aside{position:sticky;top:20px;display:grid;gap:12px;font-size:15px}
+.chapters>div{scroll-margin-top:20px;border-bottom:1px solid #c5ddd4;margin-bottom:30px;padding-bottom:28px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#12695f;font-size:15px;font-weight:600}
+.flow span{background:#e3f1eb;padding:9px 14px;border-radius:8px}
+.source,.back,.result a{font-size:15px;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:800px){.example,.layout{grid-template-columns:minmax(0,1fr)}.course aside{position:static}.example select{font-size:16px}.result dl{font-size:14px}}</style><body><nav id="path-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=4"></script>
+<main class="course"><section>
+<a class="back" href="/tools#entra">← Tools</a>
+<h1>Microsoft Entra ID</h1>
+<p class="alias">Formerly Azure Active Directory (Azure AD)</p>
+<p class="lead">When Maya tries to open the Expenses app, how does her employer know who she is and what she can do? Follow one sign-in from her work account to the helpdesk ticket.</p>
+<div class="example" id="example">
+<div><strong>Interactive example</strong><h2>Can Maya view the report?</h2>
+<p>Change any condition to see what happens. The work account and password are correct. All data is fictional.</p>
+<form id="conditions">
+<label>Verification<select id="verify"><option value="ok">MFA completed</option><option value="missing">New phone, no available method</option></select></label>
+<label>Device<select id="device"><option value="personal">Personal laptop · noncompliant</option><option value="work">Work laptop · compliant</option></select></label>
+<label>Report access<select id="reader"><option value="yes">Expense Readers member</option><option value="no">No reader access</option></select></label>
+<button type="reset">Reset example</button></form></div>
+<div class="result" aria-live="polite" aria-atomic="true">
+<strong>Sample outcome</strong><h3 id="outcome"></h3>
+<dl><dt>Identity verification</dt><dd id="authentication"></dd><dt>Device requirement</dt><dd id="compliance"></dd><dt>Report permission</dt><dd id="permission"></dd></dl>
+<p id="reason"></p><b>Helpdesk next step</b><p id="action"></p><a id="detail"></a></div>
+</div><div class="layout"><aside><strong>In this guide</strong>
+<a href="#identity">01 &nbsp; Work accounts</a>
+<a href="#mfa">02 &nbsp; Identity verification</a>
+<a href="#policy">03 &nbsp; Conditional Access</a>
+<a href="#groups">04 &nbsp; Groups and permissions</a>
+<a href="#logs">05 &nbsp; Sign-in logs</a>
+</aside><div class="chapters">
+<div id="identity"><strong>01 &nbsp; / &nbsp; The directory</strong>
+<h2>Find the right work account</h2>
+<p>Microsoft Entra ID is a cloud service that manages identities and access to resources. An organization has its own directory, called a <b>tenant</b>. It contains records for users, groups, devices and applications.</p>
+<p>Maya works at Northwind. Her personal email and work account can have the same display name. To check which identity she’s using, ask her to confirm the sign-in address and organization shown in the app.</p>
+<div class="flow"><span>Maya Chen</span> → <span>Northwind tenant</span> → <span>Expenses app</span></div>
+<p><b>Helpdesk tip</b> &nbsp;A Windows Server domain and an Entra tenant are different systems. Some organizations synchronize identities between them. Check which system manages the account before requesting a change.</p>
+<a class="source" href="https://learn.microsoft.com/en-us/entra/fundamentals/identity-fundamental-concepts">Microsoft Learn · Identity and access basics ↗</a></div>
+<div id="mfa"><strong>02 &nbsp; / &nbsp; Authentication</strong>
+<h2>Verify who is signing in</h2>
+<p>Authentication checks a person’s identity. Multifactor authentication (MFA) uses different kinds of evidence, such as something Maya knows and a device she has. In this example, she enters her password and confirms her own sign-in using an authenticator app.</p>
+<p>If Maya changed phones, ask whether she has another registered method. If none is available, follow your organization’s identity verification and recovery procedure. Never ask for a password or verification code. Unexpected prompts should be denied and reported.</p>
+<a class="source" href="https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mfa-howitworks">Microsoft Learn · How MFA works ↗</a></div>
+<div id="policy"><strong>03 &nbsp; / &nbsp; Conditional Access</strong>
+<h2>Check the device and sign-in conditions</h2>
+<p>Conditional Access evaluates signals such as the user, app and device against organization policies. A policy can require an extra verification step, require a compliant device or block access. Passing one check may still leave another requirement unmet.</p>
+<p>Northwind’s fictional policy requires both MFA and a device that meets company security requirements. Maya’s password can be correct even if the policy blocks her personal laptop.</p>
+<a class="source" href="https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview">Microsoft Learn · Conditional Access ↗</a></div>
+<div id="groups"><strong>04 &nbsp; / &nbsp; Authorization</strong>
+<h2>Check what Maya can do</h2>
+<p>Authorization determines what a verified user can access. In this example, the Expenses app uses membership in the <b>Expense Readers</b> security group to allow reports to be viewed. The app checks this after sign-in. Other apps may use different rules.</p>
+<p>If Maya can sign in but cannot view a report, confirm that the report is in scope for her job. Check the group or app role with the owner and follow the approval process. Reading a report does not require administrative rights.</p>
+<a class="source" href="https://learn.microsoft.com/en-us/entra/identity-platform/secure-group-access-control">Microsoft Learn · Group-based access ↗</a></div>
+<div id="logs"><strong>05 &nbsp; / &nbsp; Troubleshooting</strong>
+<h2>Trace the failed attempt</h2>
+<p>Ask for the time and time zone, sign-in address, app, device and exact error. If authorized, find the matching sign-in event and review its status, authentication details and Conditional Access results. Otherwise, send those details to your identity team.</p>
+<p>Compare the event with what Maya saw. A successful sign-in followed by a denied report points to the app’s own permissions in this scenario. The sign-in log alone cannot confirm report access.</p>
+<a class="source" href="https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-in-log-activity-details">Microsoft Learn · Read a sign-in event ↗</a></div>
+</div></div></section></main><footer>Women In IT · Learn, grow, belong<a href="#path-top">Back to top ↑</a></footer><script>(()=>{
+const el=id=>document.getElementById(id)
+function explain(){
+ const verified=el('verify').value==='ok', compliant=el('device').value==='work', reader=el('reader').value==='yes'
+ const result=!verified?['Verification incomplete','Maya can’t finish MFA on her new phone. The app has not received a successful sign-in.','Check for another registered method. If none is available, follow the approved account recovery process.','mfa','How MFA works']:
+ !compliant?['Device blocked','Maya verified her identity, but the laptop does not meet the app’s device policy. A password reset would leave the same block in place.','Try the compliant work laptop. If a managed device still fails, document the event for the device support team.','policy','How Conditional Access works']:
+ !reader?['Signed in, report denied','The sign-in succeeds. The app cannot find the required reader permission.','Confirm the business need and request approved reader access from the app owner.','groups','How group access works']:
+ ['Report available','Maya meets both sign-in requirements and has permission to read the report.','Ask Maya to open the report and confirm she can read it. Record the result before closing the ticket.','logs','How to review sign-in events']
+ el('authentication').textContent=verified?'Passed':'Incomplete'
+ el('compliance').textContent=!verified?'Pending':compliant?'Met':'Not met'
+ el('permission').textContent=!verified||!compliant?'Not checked':reader?'Read allowed':'Denied'
+ el('outcome').textContent=result[0]
+ el('reason').textContent=result[1]
+ el('action').textContent=result[2]
+ el('detail').href='#'+result[3]
+ el('detail').textContent=result[4]+' ↓'
+}
+el('conditions').onchange=explain
+el('conditions').onreset=()=>setTimeout(explain,0)
+window.addEventListener('pageshow',explain)
+explain()
+})()</script><script defer src="/audience.js"></script></body></html>

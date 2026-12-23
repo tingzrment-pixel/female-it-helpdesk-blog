@@ -1,0 +1,7 @@
+TicketId,Priority,Status
+HD-1101,P1,Open
+HD-1102,P2,Open
+HD-1103,P2,In Progress
+HD-1104,P3,Waiting
+HD-1105,P1,Resolved
+HD-1106,P4,Closed

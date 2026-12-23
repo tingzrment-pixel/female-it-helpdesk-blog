@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Network Troubleshooting Simulator | Women in IT Support</title>
+<meta name="description" content="Follow packets through a virtual office network. Try ten troubleshooting scenarios covering Wi-Fi, VLANs, DHCP, DNS, routing, firewalls and VPN access.">
+<link rel="canonical" href="https://womeninitsupport.pages.dev/network">
+<meta property="og:site_name" content="Women in IT Support">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Network Troubleshooting Simulator | Women in IT Support">
+<meta property="og:description" content="Follow packets through a virtual office network. Try ten troubleshooting scenarios covering Wi-Fi, VLANs, DHCP, DNS, routing, firewalls and VPN access.">
+<meta property="og:url" content="https://womeninitsupport.pages.dev/network">
+<meta property="og:image" content="https://womeninitsupport.pages.dev/roadmap.png">
+<meta property="og:image:alt" content="Helpdesk career roadmap from IT foundations to specialization">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://womeninitsupport.pages.dev/#website","url":"https://womeninitsupport.pages.dev/","name":"Women in IT Support","inLanguage":"en"},{"@type":"WebPage","@id":"https://womeninitsupport.pages.dev/network#page","url":"https://womeninitsupport.pages.dev/network","name":"Free Network Troubleshooting Simulator","description":"Follow packets through a virtual office network. Try ten troubleshooting scenarios covering Wi-Fi, VLANs, DHCP, DNS, routing, firewalls and VPN access.","inLanguage":"en","isPartOf":{"@id":"https://womeninitsupport.pages.dev/#website"}}]}</script><link rel="icon" href="wii-tab.png">
+<link rel="stylesheet" href="network.css"><link rel="stylesheet" href="navigation.css?v=8">
+<script src="network-notes.js"></script></head><body>
+<nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=4"></script>
+<main>
+<header><div><a href="/lab">← VLab</a><h1>Network Simulator</h1></div>
+<label>Lab scenario<select id="scenario"></select></label></header><p style="margin:8px 0 16px;font-size:15px;line-height:1.55;color:#364f57">Follow a packet through a simulated office network. <a href="/dns-dhcp-troubleshooting">DNS or DHCP? How to troubleshoot a failed connection</a></p>
+<section class="brief"><div><b id="goal"></b><div id="task"></div></div><button id="hint">Hint</button><button id="reset">Reset lab</button></section>
+<p id="clue" hidden></p>
+<div class="layout">
+<section class="panel">
+<div class="bar"><h2>Office network</h2><span id="status" role="status">Ready</span></div>
+<div id="map"><svg aria-hidden="true" viewBox="0 0 600 420" preserveAspectRatio="none" id="wires"></svg><div id="nodes"></div><i id="packet" hidden></i></div>
+<div class="controls"><label>Connection test<select id="test"><option value="web">Open portal.test · HTTPS</option><option value="dns">Look up portal.test · DNS</option><option value="gateway">Ping gateway · ICMP</option><option value="lease">Renew IP · DHCP</option><option value="vpn">Open private app · VPN</option></select></label><button class="primary" id="run">Run test</button><button id="step">Step</button></div>
+</section>
+<section class="panel inspector"><small>Device settings</small><h2 id="name"></h2><p id="about"></p><div id="fields"></div><div id="reading"></div></section>
+</div>
+<section class="panel trace"><div class="bar"><h2>Packet trace</h2><span id="count"></span></div><p id="outcome" role="status">Select a device to change its settings. Run a test or use Step to follow one event at a time.</p><ol id="log"></ol></section>
+<footer>Practice only. This simplified model uses fictional devices and sends no network traffic. Reset lab restores the selected scenario. <a href="https://www.facebook.com/share/p/1F98U9G8Dq/" target="_blank" rel="noopener noreferrer">Computer Networks Notes · Ez Tech Explains ↗</a></footer>
+</main><script src="network-model.js"></script><script src="network.js"></script><script defer src="/audience.js"></script></body></html>

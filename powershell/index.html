@@ -1,0 +1,205 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="../wii-tab.png"><title>PowerShell Tutorial &amp; Scripts for IT Support | Women in IT Support</title>
+<meta name="description" content="Learn PowerShell with sample helpdesk data. Review read-only scripts for disk space, print services, network settings, event logs and ticket queues.">
+<link rel="canonical" href="https://womeninitsupport.pages.dev/powershell/">
+<meta property="og:site_name" content="Women in IT Support">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PowerShell Tutorial &amp; Scripts for IT Support | Women in IT Support">
+<meta property="og:description" content="Learn PowerShell with sample helpdesk data. Review read-only scripts for disk space, print services, network settings, event logs and ticket queues.">
+<meta property="og:url" content="https://womeninitsupport.pages.dev/powershell/">
+<meta property="og:image" content="https://womeninitsupport.pages.dev/roadmap.png">
+<meta property="og:image:alt" content="Helpdesk career roadmap from IT foundations to specialization">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://womeninitsupport.pages.dev/#website","url":"https://womeninitsupport.pages.dev/","name":"Women in IT Support","inLanguage":"en"},{"@type":"WebPage","@id":"https://womeninitsupport.pages.dev/powershell/#page","url":"https://womeninitsupport.pages.dev/powershell/","name":"PowerShell Tutorial & Scripts for IT Support","description":"Learn PowerShell with sample helpdesk data. Review read-only scripts for disk space, print services, network settings, event logs and ticket queues.","inLanguage":"en","isPartOf":{"@id":"https://womeninitsupport.pages.dev/#website"}}]}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9f7f2;color:#202330;font:1rem/1.6 system-ui,sans-serif}header{background:#e2f1ea}header,main,footer{padding:1.4rem max(5%,(100% - 960px)/2)}a{color:#0c675b;text-underline-offset:.22em}h1{font:clamp(2.5rem,8vw,4.8rem)/1.02 Georgia,serif;letter-spacing:-.04em;margin:.25em 0}.label{color:#0c675b;font-weight:750;text-transform:uppercase;letter-spacing:.12em;font-size:.76rem}h2{margin:1.2em 0 .35em}p{max-width:71ch}details,div.notice{border:1px solid #b5cfc4;border-radius:14px;padding:.95rem 1.1rem;margin:.65rem 0;background:#fffdf8}div.notice{background:#e7f1e9}summary{cursor:pointer;font-weight:750;font-size:1.1rem}pre{padding:1rem;background:#182726;color:#f1f9f7;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font: .9rem/1.6 ui-monospace,monospace}button,a.btn{font:inherit;font-weight:650;padding:.5rem .85rem;border:1px solid #0c675b;border-radius:8px;background:white;color:#0c675b;text-decoration:none;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}button:hover,a.btn:hover,button[aria-pressed=true]{background:#0c675b;color:white}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #087a68;outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin:.45rem 0}.result{min-height:1.5em}.codepanel{background:#f2f7ef}.quick{display:flex;gap:.85rem;flex-wrap:wrap}.check{border-left:3px solid #63ab9d;padding-left:.8rem;margin:1rem 0}.check [role=status]:empty{display:none}footer{font-size:.95rem;color:#4c5b55}[hidden]{display:none!important}
+</style></head><body><script src="../network-notes.js"></script>
+<header><a href="/tools#powershell-practice">← Tools</a><p class="label">Women in IT Support · Tools</p><h1>PowerShell for IT Support</h1><p>Go from one command to a reusable script. Try fictional output here, then run the same workflow on your own Windows lab.</p></header>
+<main><div class="quick"><a href="#tutorial">Tutorial</a><a href="#code-library">Automation library</a><a href="#workflow">Automation checklist</a></div>
+<div class="notice"><strong>Start in a Windows lab.</strong> The website never runs PowerShell. “Show sample output” uses fictional data. The downloadable scripts are read-only: they don't change settings, restart services, or send data. Use an authorized system and redact identifiers and IP addresses before sharing real output.</div>
+<h2 id="tutorial">Start with three short lessons</h2>
+<details open><summary>1. Discover a command</summary><p>Use <code>Get-Command</code> to see what is available and <code>Get-Help</code> to read how a command works. The commands below don't change the machine.</p><pre>Get-Command Get-Service
+Get-Help Get-Service -Examples
+Get-Service -Name Spooler</pre><p><strong>Try it:</strong> Explain the difference between discovering a command and running it.</p></details>
+<details><summary>2. Filter objects in a pipeline</summary><p>The pipeline passes objects. Filter by a property first, then select the fields you need. Leave formatting until after filtering and selection.</p><pre>Get-Service |
+    Where-Object { $_.Status -eq 'Running' } |
+    Select-Object -First 5 -Property Name, Status</pre><p><strong>Try it:</strong> Change <code>Running</code> to <code>Stopped</code>. <code>$_</code> represents the service currently being evaluated.</p></details>
+<details><summary>3. Use parameters and handle a failed check</summary><p>Parameters allow one script to handle different inputs. <code>-ErrorAction Stop</code> turns a non-terminating error from that command into one a <code>catch</code> block can handle.</p><pre>try {
+    Get-Service -Name 'Spooler' -ErrorAction Stop
+} catch {
+    Write-Warning 'The service could not be read. Check the error and permissions.'
+}</pre><p><strong>Try it:</strong> In your lab, use a fictional nonexistent service name to see what the warning looks like.</p></details>
+<h2 id="code-library">Automation library by task</h2>
+<p><a href="PowerShell-Practice.zip" download>Download all five scripts and the sample CSV</a>. Extract the ZIP and review the code before running it. On an authorized lab PC, open PowerShell in the extracted folder containing <code>scripts</code> and <code>samples</code>. Use the example command shown. Most scripts use Windows-only cmdlets. If script execution is restricted, follow your organization’s approved process; don’t weaken local policy.</p>
+<p><a href="samples/tickets.csv" download>Download the fictional ticket CSV</a></p>
+<details class="job" id="task-0"><summary>Ticket queue summary</summary><p class="label">Helpdesk fundamentals</p><p>Count open, waiting and in-progress tickets by priority. The script reads a fictional CSV, not your ticketing system.</p>
+<p><strong>Run on Windows:</strong></p><pre>.\scripts\Get-TicketQueueSummary.ps1 -Path .\samples\tickets.csv</pre>
+<div class="actions"><a class="btn" href="scripts/Get-TicketQueueSummary.ps1" download>Download .ps1</a>
+<button type="button" data-copy="code-0">Copy script</button><button type="button" data-sample="sample-0" aria-controls="sample-0" aria-expanded="false">Show sample output</button></div>
+<pre id="sample-0" hidden>Priority  Active
+P1            1
+P2            2
+P3            1
+P4            0</pre><p class="result" role="status" hidden></p>
+<details class="codepanel"><summary>Read the script</summary><pre id="code-0" tabindex="-1"># Summarize open tickets in a local CSV. No ticket system connection or changes.
+[CmdletBinding()]
+param([Parameter(Mandatory)][ValidateNotNullOrEmpty()][string]$Path)
+
+$rows = @(Import-Csv -LiteralPath $Path -ErrorAction Stop)
+if ($rows.Count -eq 0) { throw &#x27;The CSV has no data rows.&#x27; }
+$columns = @($rows[0].PSObject.Properties.Name)
+foreach ($name in &#x27;TicketId&#x27;, &#x27;Priority&#x27;, &#x27;Status&#x27;) {
+    if ($columns -notcontains $name) { throw &quot;Missing CSV column: $name&quot; }
+}
+$active = @($rows | Where-Object {
+    ([string]$_.Status).Trim() -in @(&#x27;Open&#x27;, &#x27;In Progress&#x27;, &#x27;Waiting&#x27;)
+})
+foreach ($priority in &#x27;P1&#x27;, &#x27;P2&#x27;, &#x27;P3&#x27;, &#x27;P4&#x27;) {
+    $count = @($active | Where-Object { ([string]$_.Priority).Trim() -eq $priority }).Count
+    [pscustomobject]@{ Priority = $priority; Active = $count }
+}
+$unclassified = @($active | Where-Object {
+    ([string]$_.Priority).Trim() -notin @(&#x27;P1&#x27;, &#x27;P2&#x27;, &#x27;P3&#x27;, &#x27;P4&#x27;)
+}).Count
+if ($unclassified -gt 0) {
+    Write-Warning &quot;$unclassified active row(s) have an invalid or missing priority.&quot;
+}
+</pre></details>
+<p><strong>How it works:</strong> Import-Csv turns each row into an object. Where-Object filters the Status property before the count is calculated.</p><p><strong>Try it:</strong> Change one of the open P2 rows to Resolved and rerun. The active P2 count should drop from 2 to 1.</p>
+<div class="check"><p><strong>Quick check:</strong> Does a Resolved P1 contribute to the active count?</p><div class="actions" role="group" aria-label="Quick check answers"><button type="button" aria-pressed="false" data-choice="0">Yes</button><button type="button" aria-pressed="false" data-choice="1">No</button></div><p role="status" data-explain="Resolved tickets are excluded before the script counts each priority."></p></div></details><details class="job" id="task-1"><summary>Print Spooler check</summary><p class="label">Desktop support</p><p>Check the local Windows Print Spooler status before making any changes.</p>
+<p><strong>Run on Windows:</strong></p><pre>.\scripts\Get-PrintSpoolerStatus.ps1</pre>
+<div class="actions"><a class="btn" href="scripts/Get-PrintSpoolerStatus.ps1" download>Download .ps1</a>
+<button type="button" data-copy="code-1">Copy script</button><button type="button" data-sample="sample-1" aria-controls="sample-1" aria-expanded="false">Show sample output</button></div>
+<pre id="sample-1" hidden>Service:     Spooler
+DisplayName: Print Spooler
+Status:      Running
+NextCheck:   Check the queue, printer connection, and scope.</pre><p class="result" role="status" hidden></p>
+<details class="codepanel"><summary>Read the script</summary><pre id="code-1" tabindex="-1"># Read the local Windows Print Spooler status. Does not start or stop anything.
+[CmdletBinding()]
+param()
+
+$service = Get-Service -Name &#x27;Spooler&#x27; -ErrorAction Stop
+[pscustomobject]@{
+    Service     = $service.Name
+    DisplayName = $service.DisplayName
+    Status      = [string]$service.Status
+    NextCheck   = if ($service.Status -eq &#x27;Running&#x27;) {
+        &#x27;Check the queue, printer connection, and whether another user is affected.&#x27;
+    } else {
+        &#x27;Check policy and recent events. Get approval before changing service state.&#x27;
+    }
+}
+</pre></details>
+<p><strong>How it works:</strong> Get-Service returns the service object. The script reads its status and gives a suggested next check. It never restarts anything.</p><p><strong>Try it:</strong> Compare the sample with your lab workstation. If it is running but only one job is stuck, inspect the queue before proposing a restart.</p>
+<div class="check"><p><strong>Quick check:</strong> Does Running prove the printer can print a job?</p><div class="actions" role="group" aria-label="Quick check answers"><button type="button" aria-pressed="false" data-choice="0">Yes</button><button type="button" aria-pressed="false" data-choice="1">No</button></div><p role="status" data-explain="Running confirms the spooler service state, not the queue, printer connection or device health."></p></div></details><details class="job" id="task-2"><summary>Disk space report</summary><p class="label">System administration</p><p>Report free space on fixed local Windows volumes and flag those below a chosen threshold.</p>
+<p><strong>Run on Windows:</strong></p><pre>.\scripts\Get-DiskSpaceReport.ps1 -WarningPercent 15</pre>
+<div class="actions"><a class="btn" href="scripts/Get-DiskSpaceReport.ps1" download>Download .ps1</a>
+<button type="button" data-copy="code-2">Copy script</button><button type="button" data-sample="sample-2" aria-controls="sample-2" aria-expanded="false">Show sample output</button></div>
+<pre id="sample-2" hidden>Drive  SizeGiB  FreeGiB  FreePercent  State
+C:       120.0      8.0          6.7  Review
+D:       200.0    100.0         50.0  OK</pre><p class="result" role="status" hidden></p>
+<details class="codepanel"><summary>Read the script</summary><pre id="code-2" tabindex="-1"># Inspect fixed local Windows volumes. Does not delete or write files.
+[CmdletBinding()]
+param([ValidateRange(1,99)][int]$WarningPercent = 15)
+
+$disks = Get-CimInstance -ClassName Win32_LogicalDisk -Filter &#x27;DriveType = 3&#x27; -ErrorAction Stop
+$disks | Where-Object { $_.Size -gt 0 -and $null -ne $_.FreeSpace } | ForEach-Object {
+    $pct = 100 * [double]$_.FreeSpace / [double]$_.Size
+    [pscustomobject]@{
+        Drive       = $_.DeviceID
+        SizeGiB     = [math]::Round($_.Size / 1GB, 1)
+        FreeGiB     = [math]::Round($_.FreeSpace / 1GB, 1)
+        FreePercent = [math]::Round($pct, 1)
+        State       = if ($pct -lt $WarningPercent) { &#x27;Review&#x27; } else { &#x27;OK&#x27; }
+    }
+}
+</pre></details>
+<p><strong>How it works:</strong> Get-CimInstance reads Windows disk properties. The script compares the unrounded percentage to the threshold, and rounds for display afterward.</p><p><strong>Try it:</strong> Compare the report at 15% and 25%. Only the review threshold changes; the script never touches stored files.</p>
+<div class="check"><p><strong>Quick check:</strong> At exactly 15% free with a 15% threshold, what is the state?</p><div class="actions" role="group" aria-label="Quick check answers"><button type="button" aria-pressed="false" data-choice="0">Review</button><button type="button" aria-pressed="false" data-choice="1">OK</button></div><p role="status" data-explain="The script uses a strict less-than comparison, so exactly 15% is OK."></p></div></details><details class="job" id="task-3"><summary>Local network snapshot</summary><network-note topic="ip"></network-note><p class="label">Networking</p><p>List local adapter IPv4 addresses, gateways and IPv4 DNS servers. No network probe is sent.</p>
+<p><strong>Run on Windows:</strong></p><pre>.\scripts\Get-NetworkSnapshot.ps1</pre>
+<div class="actions"><a class="btn" href="scripts/Get-NetworkSnapshot.ps1" download>Download .ps1</a>
+<button type="button" data-copy="code-3">Copy script</button><button type="button" data-sample="sample-3" aria-controls="sample-3" aria-expanded="false">Show sample output</button></div>
+<pre id="sample-3" hidden>Adapter  IPv4         Gateway      DNS
+Ethernet 192.0.2.10   192.0.2.1    192.0.2.53</pre><p class="result" role="status" hidden></p>
+<details class="codepanel"><summary>Read the script</summary><pre id="code-3" tabindex="-1"># Check local Windows adapters only. No probing, remote targets, or changes.
+[CmdletBinding()]
+param()
+
+Get-NetIPConfiguration -ErrorAction Stop | ForEach-Object {
+    [pscustomobject]@{
+        Adapter = $_.InterfaceAlias
+        IPv4    = (@($_.IPv4Address.IPAddress) -join &#x27;, &#x27;)
+        Gateway = (@($_.IPv4DefaultGateway.NextHop) -join &#x27;, &#x27;)
+        DNS     = (@($_.DNSServer |
+            Where-Object { $_.AddressFamily -eq 2 } |
+            ForEach-Object { $_.ServerAddresses }) -join &#x27;, &#x27;)
+    }
+}
+</pre></details>
+<p><strong>How it works:</strong> Get-NetIPConfiguration reports adapter settings. A gateway is used for off-subnet traffic; a DNS server answers name lookups.</p><p><strong>Try it:</strong> Compare the Gateway and DNS columns. They serve different purposes, even when they happen to have the same IP address.</p>
+<div class="check"><p><strong>Quick check:</strong> Which setting helps resolve a hostname to an IP address?</p><div class="actions" role="group" aria-label="Quick check answers"><button type="button" aria-pressed="false" data-choice="0">Default gateway</button><button type="button" aria-pressed="false" data-choice="1">DNS server</button></div><p role="status" data-explain="DNS resolves names. A default gateway directs traffic outside the local subnet."></p></div></details><details class="job" id="task-4"><summary>System event summary</summary><p class="label">Cloud &amp; cybersecurity · incident triage</p><p>Group recent Windows System warnings, errors and critical events by provider and ID. Raw event messages are not printed.</p>
+<p><strong>Run on Windows:</strong></p><pre>.\scripts\Get-SystemEventSummary.ps1 -Hours 24 -MaxEvents 200</pre>
+<div class="actions"><a class="btn" href="scripts/Get-SystemEventSummary.ps1" download>Download .ps1</a>
+<button type="button" data-copy="code-4">Copy script</button><button type="button" data-sample="sample-4" aria-controls="sample-4" aria-expanded="false">Show sample output</button></div>
+<pre id="sample-4" hidden>Provider      EventId  Count
+ExampleDriver      14      3
+ExampleService   7001      1
+
+Fictional provider names and counts.</pre><p class="result" role="status" hidden></p>
+<details class="codepanel"><summary>Read the script</summary><pre id="code-4" tabindex="-1"># Group recent Windows System critical/errors/warnings without printing event messages.
+[CmdletBinding()]
+param([ValidateRange(1,168)][int]$Hours = 24,
+      [ValidateRange(1,1000)][int]$MaxEvents = 200)
+
+$filter = @{ LogName = &#x27;System&#x27;; StartTime = (Get-Date).AddHours(-$Hours); Level = 1,2,3 }
+try {
+    $recent = @(Get-WinEvent -FilterHashtable $filter -MaxEvents $MaxEvents -ErrorAction Stop)
+} catch {
+    if ($_.FullyQualifiedErrorId -notlike &#x27;NoMatchingEventsFound*&#x27;) { throw }
+    $recent = @()
+}
+if ($recent.Count -eq 0) {
+    Write-Information &#x27;No matching System events in this window.&#x27; -InformationAction Continue
+    return
+}
+if ($recent.Count -eq $MaxEvents) {
+    Write-Warning &quot;Sample capped at $MaxEvents events. Counts describe this sample only.&quot;
+}
+$recent |
+    Group-Object -Property ProviderName, Id |
+    Sort-Object Count -Descending |
+    ForEach-Object {
+        [pscustomobject]@{
+            Provider = $_.Group[0].ProviderName
+            EventId  = $_.Group[0].Id
+            Count    = $_.Count
+        }
+    }
+</pre></details>
+<p><strong>How it works:</strong> Get-WinEvent filters by log, time and severity. Group-Object summarizes only the returned sample, which may be capped.</p><p><strong>Try it:</strong> Use a shorter window and compare the groups to Event Viewer. A frequently occurring event is a clue, not a diagnosis.</p>
+<div class="check"><p><strong>Quick check:</strong> What can you conclude if the sample reaches MaxEvents?</p><div class="actions" role="group" aria-label="Quick check answers"><button type="button" aria-pressed="false" data-choice="1">The sample can omit older matching events</button><button type="button" aria-pressed="false" data-choice="0">The log contains exactly that many events</button></div><p role="status" data-explain="The cap limits the sample. Counts are not totals for the full time window."></p></div></details><h2 id="workflow">Before you automate a recurring task</h2><ol>
+<li>Run it manually with fictional or lab data. Record what normal output and failure look like.</li>
+<li>Keep inputs explicit: a CSV path, a time window, or a warning threshold. Avoid administrator rights unless approved and actually required.</li>
+<li>Decide who reviews exceptions. If a recurring task is approved, use a least-privilege account and record exit errors before scheduling anything.</li>
+</ol><p><a href="https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/00-introduction">PowerShell 101</a> · <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent">Get-WinEvent</a> · <a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-netipconfiguration">Get-NetIPConfiguration</a> · <a href="https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/get-ciminstance">Get-CimInstance</a></p>
+</main><footer>Women in IT Support · Fictional practice data and read-only lab examples.</footer>
+<script>
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ if(b.dataset.sample){
+  const sample=document.getElementById(b.dataset.sample);sample.hidden=!sample.hidden;
+  b.setAttribute('aria-expanded',String(!sample.hidden));
+  b.textContent=sample.hidden?'Show sample output':'Hide sample output';
+ }
+ if(b.dataset.choice!==undefined){
+  const section=b.closest('.check'), note=section.querySelector('[data-explain]');
+  section.querySelectorAll('[data-choice]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  note.textContent=(b.dataset.choice==='1'?'Correct. ':'Not quite. ')+note.dataset.explain;
+ }
+ if(b.dataset.copy){
+  const code=document.getElementById(b.dataset.copy), notice=b.closest('.job').querySelector('.result');notice.hidden=false;
+  try{await navigator.clipboard.writeText(code.textContent);notice.textContent='Script copied.'}
+  catch{code.closest('details').open=true;const range=document.createRange();range.selectNodeContents(code);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);notice.textContent='Script selected. Press Ctrl+C or Command+C to copy it.'}
+ }
+});
+</script><script defer src="/audience.js"></script></body></html>
