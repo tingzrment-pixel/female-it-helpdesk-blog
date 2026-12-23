@@ -10,6 +10,13 @@ async function init(db){
  if(!ready){await db.prepare(schema).run();ready=true}
 }
 async function report(request,db,ownerHash){
+ console.log('WII analytics configuration', {
+  secretPresent: ownerHash !== undefined && ownerHash !== null,
+  secretType: typeof ownerHash,
+  secretLength: typeof ownerHash === 'string' ? ownerHash.length : null,
+  secretFormatValid: typeof ownerHash === 'string' && /^[a-f0-9]{64}$/.test(ownerHash),
+  databasePresent: Boolean(db)
+ })
  if(!ownerHash||!/^[a-f0-9]{64}$/.test(ownerHash))return reply(503,'Private report not configured.')
  const key=new URLSearchParams(await request.text()).get('access')
  if(!key||key.length!==64)return reply(403,'Private report. Use the owner launcher.')
