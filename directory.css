@@ -1,16 +1,32 @@
-#domainExplorer .ad-tools{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
-#screen #domainExplorer button{display:inline-flex;margin:2px 0;font-size:13px;min-height:34px}
-.ad-split{display:grid;grid-template-columns:minmax(140px,32%) minmax(0,1fr);border:1px solid #c9d7df;background:white;min-height:210px}
-.ad-tree{background:#edf3f8;border-right:1px solid #c9d7df;padding:6px;overflow:auto}
-#screen #domainExplorer .ad-tree button,#screen #domainExplorer .ad-row button{background:transparent;border:none;text-align:left;font-weight:600;overflow-wrap:anywhere;white-space:normal}
-#screen #domainExplorer .ad-tree button:before{content:"";width:13px;height:10px;border-radius:2px;background:#eeb849;box-shadow:inset 0 3px #d9a233;flex:none}
-#screen #domainExplorer .ad-tree button[aria-current],#screen #domainExplorer .ad-tree button:hover,#screen #domainExplorer .ad-row button:hover{background:#cfe6f4;color:#123d5a}
+/* Original WII directory console — distinct from proprietary MMC designs. */
+#domainExplorer{color:#203b35}
+.ad-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#173e39;color:white;border-radius:10px;padding:12px;margin-bottom:12px}
+.ad-heading strong{font-size:17px}.ad-heading small{color:#d2eae1;margin-top:2px}.ad-live{font-size:11px;font-weight:700;background:#d1efe1;color:#125a43;border-radius:12px;padding:3px 8px}
+#domainExplorer .ad-tools,.ad-filters{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 12px}
+#screen #domainExplorer button{display:inline-flex;margin:2px 0;font-size:13px;min-height:36px;border-radius:7px}
+#screen #domainExplorer .ad-tools button[type=submit]{background:#127569;border-color:#127569;color:white}
+#screen #domainExplorer .ad-danger{color:#9c332a;border-color:#d8b4ab}
+#screen #domainExplorer .ad-danger:hover{background:#9c332a;color:white}
+.ad-search{display:flex;flex:1;min-width:min(160px,100%);align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#45645c;font-weight:600}
+.ad-search input{flex:1;min-width:100px;width:100%;padding:7px 9px;border:1px solid #a3c8bb;border-radius:7px;background:white;color:#203b35;font-size:14px}
+.ad-split{display:grid;grid-template-columns:minmax(125px,34%) minmax(0,1fr);border:1px solid #c1d9ce;border-radius:10px;overflow:hidden;background:white;min-height:230px}
+.ad-tree{background:#e5f1e9;border-right:1px solid #c1d9ce;padding:8px;overflow:auto}
+.ad-branch{padding-left:calc(var(--depth)*10px)}
+#screen #domainExplorer .ad-tree button,#screen #domainExplorer .ad-object{background:transparent;border:none;text-align:left;font-weight:650;overflow-wrap:anywhere;white-space:normal;color:#153d34;padding:7px}
+#screen #domainExplorer .ad-tree button{width:100%}
+#screen #domainExplorer .ad-tree button:before{content:"";width:12px;height:12px;flex:none;border:1.5px solid #127569;border-radius:3px;background:#c5e6d5}
+#screen #domainExplorer .ad-tree button[aria-current],#screen #domainExplorer .ad-tree button:hover,#screen #domainExplorer .ad-object:hover,.ad-filters button[aria-current]{background:#c5e6d5;color:#0d5145}
 .ad-items{padding:12px;min-width:0}
-.ad-row{border-top:1px solid #e4ebee;margin-top:6px}
-#screen #domainExplorer .ad-row small{display:block;color:#43566b;font-size:12px;margin-left:10px}
-.ad-hint,.ad-rule{background:#e3f3ee;padding:12px;color:#184e49;font-size:13px;border-left:3px solid #127569;margin:10px 0}
-.ad-form{background:white;padding:16px;border:1px solid #c9d7df}
+.ad-row{display:flex;align-items:center;justify-content:space-between;gap:7px;border-top:1px solid #e0ece6;margin-top:6px;padding:4px 0;min-width:0;overflow-wrap:anywhere}
+.ad-row>div{min-width:0;flex:1}
+#screen #domainExplorer .ad-row small{display:block;color:#536b62;font-size:12px;margin-left:7px;overflow-wrap:anywhere}
+.ad-state{font-size:11px;font-weight:650;color:#09665a;background:#e0f3e9;padding:4px 7px;border-radius:12px;white-space:nowrap}
+.ad-state.locked{background:#fff0d5;color:#8a5314}.ad-state.disabled{background:#f8dfda;color:#9a2f2a}
+.ad-mission{background:#edf5ee;border:1px solid #c4dfd0;border-radius:10px;padding:11px;margin:10px 0}
+.ad-mission summary{cursor:pointer;font-weight:650;color:#125d50}.ad-mission ol{padding-left:22px;margin:9px 0}.ad-mission li{margin:7px 0;font-size:13px}
+.ad-rule{background:#e3f3ee;padding:12px;color:#184e49;font-size:13px;border-left:3px solid #127569;margin:10px 0}
+.ad-form{background:white;padding:16px;border:1px solid #c1d9ce;border-radius:10px}
 #screen .ad-form label,#screen .inside label{display:block;margin:10px 0;font-size:13px}
-#screen .ad-form :is(input,select),#screen .inside select{display:block;border:1px solid #94adbd;background:white;color:#233747;padding:9px;width:100%;border-radius:3px;font-size:16px;margin-top:4px}
+#screen .ad-form :is(input,select),#screen .inside select{display:block;border:1px solid #94b9ac;background:white;color:#233747;padding:9px;width:100%;border-radius:7px;font-size:16px;margin-top:4px}
 #screen .ad-form [role=alert]{color:#a02d19}
-@media(max-width:600px){.ad-split{display:block}.ad-tree{max-height:145px}.ad-form{padding:10px}}
+@media(max-width:600px){.ad-split{display:block}.ad-tree{max-height:200px;border-right:0;border-bottom:1px solid #c1d9ce}.ad-form{padding:10px}}
