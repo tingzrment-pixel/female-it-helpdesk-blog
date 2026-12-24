@@ -15,6 +15,23 @@ const get=(d,id)=>d.objects.find(o=>o.id===id);
 const user=(d,account)=>d.objects.find(o=>o.type==='User'&&o.account===account);
 const isFolder=o=>o&&['OU','Container'].includes(o.type);
 const protectedObject=o=>o&&o.id<=6;
+// Public, fictional starter password. Custom lab passwords are hashed with a session-only salt.
+// These are training credentials, not a production authentication or password storage system.
+const defaultPracticePassword='WII-Lab-2026!';
+const hex=bytes=>Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+async function practiceDigest(salt,password){
+ if(!globalThis.crypto?.subtle)throw Error('Password simulation requires a secure browser context (HTTPS).');
+ return hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+'\u0000'+password)));
+}
+async function makePracticeCredential(password){
+ if(typeof password!=='string'||!password.startsWith('WII-Lab-')||password.length<12||password.length>64)throw Error('Use a fictional practice password starting with WII-Lab- (12 to 64 characters).');
+ const salt=hex(crypto.getRandomValues(new Uint8Array(16)));
+ return {salt,digest:await practiceDigest(salt,password)};
+}
+async function passwordMatches(o,password){
+ if(!o.practiceCredential)return password===defaultPracticePassword;
+ return await practiceDigest(o.practiceCredential.salt,password)===o.practiceCredential.digest;
+}
 const accountStatus=o=>!o?'Missing':o.disabled?'Disabled':o.locked?'Locked':'Enabled';
 const allowed=o=>o&&o.type==='User'&&o.id!==4&&!o.disabled&&!o.locked;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -53,8 +70,20 @@ function saveObject(d,type,data,id=null){
 }
 function deleteObject(d,id){const o=get(d,id);if(!o||protectedObject(o)||o.type==='Computer'&&o.name==='PC01')throw Error('This lab object is protected.');if(d.objects.some(x=>x.parent===id))throw Error('Move or delete the objects inside this OU first.');d.objects=d.objects.filter(x=>x.id!==id);d.objects.filter(x=>x.type==='Group').forEach(g=>g.members=(g.members||[]).filter(n=>n!==id));if(d.folder===id)d.folder=o.parent;return o}
 function setMember(d,groupId,userId,add){const g=get(d,groupId),u=get(d,userId);if(g?.type!=='Group'||u?.type!=='User'||u.id===4)throw Error('Choose a group and a non-administrator user.');g.members=[...new Set(g.members||[])].filter(x=>x!==u.id);if(add)g.members.push(u.id);return g}
-function accountAction(d,id,action){const o=get(d,id);if(o?.type!=='User'||protectedObject(o))throw Error('Choose an editable lab user.');if(action==='unlock'){o.locked=false;o.failed=0}else if(action==='reset'){o.resetCount=(o.resetCount||0)+1}else if(action==='lock'){o.locked=true;o.failed=3}else throw Error('Unknown account action.');return o}
-function attemptSignIn(d,account,wrong=false){const o=user(d,account);if(!o||o.id===4)return {ok:false,message:'Select a fictional employee account.'};if(o.disabled)return {ok:false,message:'Sign-in denied: account disabled.'};if(o.locked)return {ok:false,message:'Sign-in denied: account locked. Unlock it in DC01.'};if(wrong){o.failed=(o.failed||0)+1;if(o.failed>=3){o.locked=true;return {ok:false,message:'Third failed attempt: account locked. Investigate and unlock on DC01.'}}return {ok:false,message:'Simulated incorrect password. '+o.failed+' of 3 failed attempts.'}}o.failed=0;return {ok:true,message:'Signed in as '+o.account+'@lab.test.'}}
+function accountAction(d,id,action,credential){const o=get(d,id);if(o?.type!=='User'||protectedObject(o))throw Error('Choose an editable lab user.');if(action==='unlock'){o.locked=false;o.failed=0}else if(action==='reset'){if(!credential?.salt||!credential?.digest)throw Error('Set a new fictional practice password first.');o.practiceCredential=credential;o.resetCount=(o.resetCount||0)+1}else if(action==='lock'){o.locked=true;o.failed=3}else throw Error('Unknown account action.');return o}
+async function attemptSignIn(d,account,password){
+ const o=user(d,account);if(!o||o.id===4)return {ok:false,message:'Select a fictional employee account.'};
+ if(o.disabled)return {ok:false,message:'Sign-in denied: account disabled.'};
+ if(o.locked)return {ok:false,message:'Sign-in denied: account locked. Unlock it in DC01.'};
+ if(typeof password!=='string'||!password.length)return {ok:false,message:'Enter a fictional practice password.'};
+ const originalCredential=o.practiceCredential;
+ const correct=await passwordMatches(o,password);
+ if(user(d,account)!==o||o.practiceCredential!==originalCredential)return {ok:false,message:'Account changed. Try again.'};
+ if(o.disabled)return {ok:false,message:'Sign-in denied: account disabled.'};
+ if(o.locked)return {ok:false,message:'Sign-in denied: account locked. Unlock it in DC01.'};
+ if(!correct){o.failed=(o.failed||0)+1;if(o.failed>=3){o.locked=true;return {ok:false,message:'Third failed attempt: account locked. Investigate and unlock on DC01.'}}return {ok:false,message:'Incorrect practice password. '+o.failed+' of 3 failed attempts.'}}
+ o.failed=0;return {ok:true,message:'Signed in as '+o.account+'@lab.test.'}
+}
 function shareRead(s,account=s.who){const o=user(s.ad,account);if(!s.share||!allowed(o))return false;const p=get(s.ad,s.sharePrincipal);return p?.type==='User'?p.id===o.id:p?.type==='Group'&&p.groupType==='Security'&&(p.members||[]).includes(o.id)}
 function syncLab(s){s.user=!!allowed(user(s.ad,'maya'));if(s.login&&!allowed(user(s.ad,s.who)))s.login=false;if(!s.login||!shareRead(s))s.file=false}
 function mount(el,s,render,say){
@@ -81,12 +110,13 @@ function mount(el,s,render,say){
   el.innerHTML='<form class="ad-form"><strong>'+esc(editing?o.name+' · '+type:typeLabel[type])+'</strong>'+
    '<label>'+({User:'Display name',Computer:'Computer name',OU:'Organizational unit name',Group:'Group name',GPO:'Group Policy Object name'}[type]||'Name')+'<input name="title" value="'+esc(o?.name||'')+'" required maxlength="48" '+(locked?'disabled':'')+'></label>'+
    (u||group?'<label>'+(u?'Sign-in name · @lab.test':'Group account name')+'<input name="account" value="'+esc(o?.account||'')+'" required maxlength="29" '+(locked?'disabled':'')+'></label>':'')+
+   (u&&!editing?'<div class="ad-rule">Fictional practice password only. Leave both fields empty to use the public starter password <b>WII-Lab-2026!</b>. To choose your own, start with WII-Lab- and use 12 to 64 characters. Never enter a real password.</div><label>Practice password (optional)<input type="password" id="adNewPassword" autocomplete="new-password" maxlength="64"></label><label>Confirm practice password<input type="password" id="adConfirmPassword" autocomplete="new-password" maxlength="64"></label>':'')+
    (locked?'<p>Protected lab object · '+esc(path(d,o.parent))+'</p>':selector(parent,type,o))+
    (group?'<label>Group type<select name="groupType">'+opt(['Security','Distribution'])+'</select></label><p>Only Security groups can grant TeamDocs access. Distribution groups model mailing lists.</p>':'')+
    (policy?'<label>Configuration<select name="scope"><option>User</option><option>Computer</option></select></label><label>Setting<select name="setting"></select></label><label>Value<select name="value"></select></label><p>Policies apply immediately. Closest OU takes precedence; newest link wins at the same location.</p>':'')+
    ((u&&!locked)||policy?'<label>'+(u?'Account enabled state':'Policy link')+'<select name="state">'+opt(['Enabled','Disabled'])+'</select></label>':'')+
    (editing&&u?'<div class="ad-rule"><b>Account status · '+accountStatus(o)+'</b><br>Failed sign-ins: '+(o.failed||0)+' · Simulated resets: '+(o.resetCount||0)+'</div>':'')+
-   (editing&&u&&!locked?'<div class="ad-tools">'+button('Unlock account','unlock',o.id)+button('Reset password (simulated)','reset',o.id)+button('Simulate lockout','lock',o.id)+'</div><small>Reset records an event only; unlocking is a separate action. No password is entered or stored.</small>':'')+
+   (editing&&u&&!locked?'<div class="ad-tools">'+button('Unlock account','unlock',o.id)+button('Simulate lockout','lock',o.id)+'</div><details class="ad-mission"><summary>Reset practice password</summary><p>Enter a new fictional password starting with WII-Lab- (12 to 64 characters). Reset changes the password; unlocking is a separate action.</p><label>New practice password<input type="password" id="adNewPassword" autocomplete="new-password" maxlength="64"></label><label>Confirm practice password<input type="password" id="adConfirmPassword" autocomplete="new-password" maxlength="64"></label>'+button('Set new practice password','reset',o.id)+'</details>':'')+
    (editing&&group?'<h4>Group members</h4>'+((o.members||[]).map(id=>{const m=get(d,id);return m?'<div class="ad-row"><span>'+esc(m.name)+'</span>'+button('Remove','removeMember',id)+'</div>':''}).join('')||'<p>No members yet.</p>')+'<label>Add direct user member<select id="adMember"><option value="">Select user</option>'+d.objects.filter(x=>x.type==='User'&&x.id!==4&&!(o.members||[]).includes(x.id)).map(x=>'<option value="'+x.id+'">'+esc(x.name+' · '+x.account)+'</option>').join('')+'</select></label>'+button('Add member','addMember',o.id):'')+
    (editing&&u?'<h4>Member of</h4><p>'+esc(d.objects.filter(g=>g.type==='Group'&&(g.members||[]).includes(o.id)).map(g=>g.name+' ('+g.groupType+')').join(', ')||'No direct group memberships')+'</p>':'')+
    (editing&&patterns[type]?'<h4>Resultant policy</h4>'+result(d,o):'')+
@@ -95,13 +125,42 @@ function mount(el,s,render,say){
   if(c.state)c.state.value=o?.disabled?'Disabled':'Enabled';
   if(c.groupType)c.groupType.value=o?.groupType||'Security';
   if(policy){c.scope.value=patterns.Computer.includes(o?.setting)?'Computer':'User';c.setting.onchange=()=>c.value.innerHTML=opt(choices[c.setting.value]);c.scope.onchange=()=>{c.setting.innerHTML=opt(patterns[c.scope.value]);c.setting.onchange()};c.scope.onchange();if(o){c.setting.value=o.setting;c.setting.onchange();c.value.value=o.value}}
-  f.onsubmit=e=>{e.preventDefault();try{const x=saveObject(d,type,Object.fromEntries(new FormData(f)),o?.id);if(o?.account===s.who&&x.account!==s.who)s.login=false;finish((editing?'Updated ':'Created ')+type+' · '+x.name,x.parent)}catch(err){error(err.message)}};
-  f.onclick=e=>{const b=e.target.closest('[data-do]');if(!b||b.dataset.do==='back')return;e.stopPropagation();const a=b.dataset.do,id=+b.dataset.id;try{
+  let busy=false;
+  async function customCredential(required=false){
+   const p=f.querySelector('#adNewPassword'),q=f.querySelector('#adConfirmPassword');
+   const value=p?.value||'',confirmed=q?.value||'';
+   if(!required&&!value&&!confirmed)return null;
+   if(value!==confirmed)throw Error('Practice passwords do not match.');
+   if(!value)throw Error('Enter and confirm a new practice password.');
+   const credential=await makePracticeCredential(value);
+   if(p)p.value='';if(q)q.value='';
+   return credential;
+  }
+  f.onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{
+   const data=Object.fromEntries(new FormData(f));
+   const credential=u&&!editing?await customCredential():null;
+   if(!f.isConnected)return;
+   const priorAccount=o?.account;
+   const x=saveObject(d,type,data,o?.id);
+   if(credential)x.practiceCredential=credential;
+   if(priorAccount===s.who&&x.account!==s.who)s.login=false;
+   finish((editing?'Updated ':'Created ')+type+' · '+x.name,x.parent)
+  }catch(err){if(f.isConnected)error(err.message)}finally{busy=false}};
+  // Enter in a reset field activates the password-reset action, not Save changes.
+  if(editing&&u)for(const field of f.querySelectorAll('#adNewPassword,#adConfirmPassword')){
+   field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();f.querySelector('[data-do="reset"]')?.click()}})
+  }
+  f.onclick=async e=>{const b=e.target.closest('[data-do]');if(!b||b.dataset.do==='back')return;e.stopPropagation();if(busy)return;busy=true;const a=b.dataset.do,id=+b.dataset.id;try{
    if(a==='delete'){if(confirm('Delete this fictional object?')){deleteObject(d,id);finish('Deleted '+o.name,o.parent)}}
    else if(a==='addMember'){const n=Number(el.querySelector('#adMember').value);if(!n)throw Error('Select a user to add.');setMember(d,o.id,n,true);finish('Added group member · '+get(d,n).name,o.parent)}
    else if(a==='removeMember'){setMember(d,o.id,id,false);finish('Removed group member · '+get(d,id).name,o.parent)}
-   else if(['lock','unlock','reset'].includes(a)){accountAction(d,id,a);finish((a==='reset'?'Simulated password reset':a==='unlock'?'Unlocked account':'Simulated account lockout')+' · '+o.account,o.parent)}
-  }catch(err){error(err.message)}};
+   else if(['lock','unlock','reset'].includes(a)){
+    const credential=a==='reset'?await customCredential(true):null;
+    if(!f.isConnected)return;
+    accountAction(d,id,a,credential);
+    finish((a==='reset'?'Practice password changed':a==='unlock'?'Unlocked account':'Simulated account lockout')+' · '+o.account,o.parent)
+   }
+  }catch(err){if(f.isConnected)error(err.message)}finally{busy=false}};
  }
  el.onclick=e=>{const b=e.target.closest('[data-do]');if(!b)return;const id=+b.dataset.id,a=b.dataset.do;
   if(a==='folder'){d.folder=id;mode='folder';query='';list()}
@@ -112,5 +171,5 @@ function mount(el,s,render,say){
  };
  list();
 }
-return {init,mount,join,result,settings,saveObject,deleteObject,setMember,accountAction,attemptSignIn,shareRead,syncLab,accountStatus,user,get,allowed};
+return {init,mount,join,result,settings,saveObject,deleteObject,setMember,accountAction,attemptSignIn,shareRead,syncLab,accountStatus,user,get,allowed,makePracticeCredential,defaultPracticePassword};
 })();

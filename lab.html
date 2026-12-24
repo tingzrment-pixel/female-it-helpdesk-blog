@@ -141,10 +141,10 @@ body:has(#labConsole.expanded){overflow:hidden}
  #directoryPane{border-left:0;border-top:3px solid #c6d4de}
  #directoryBar{flex-wrap:wrap}
 }
-</style><script src="directory.js?v=ad-admin1"></script><script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("wii-lab-embed")</script><style>
+</style><script src="directory.js?v=ad-password1"></script><script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("wii-lab-embed")</script><style>
 /* Hide only the nested site navigation, even after the shared nav script applies its styles. */
 #screen #domainExplorer .ad-heading strong{color:#fff}
-#screen .pc-auth-notice{margin:12px 0;padding:12px 14px;border:1px solid #b7d6c9;border-left:4px solid #127569;border-radius:8px;background:#e1f2ea;color:#173e39}
+#screen .pc-password-input{display:block;width:100%;padding:10px 12px;border:1px solid #9ac1b4;border-radius:8px;background:white;color:#183d38;font:inherit;margin:5px 0 12px}#screen .pc-auth-notice{margin:12px 0;padding:12px 14px;border:1px solid #b7d6c9;border-left:4px solid #127569;border-radius:8px;background:#e1f2ea;color:#173e39}
 #screen .pc-auth-notice strong{display:block;color:inherit;font-size:15px;letter-spacing:normal;text-transform:none;line-height:1.35;margin:0 0 4px}
 #screen .pc-auth-notice p{color:inherit;font-size:13px;line-height:1.5;margin:0}
 #screen .pc-auth-notice[data-state="warning"]{background:#fff3dd;border-color:#e6c995;border-left-color:#a65f0b;color:#74440b}
@@ -224,6 +224,8 @@ function updatePCAccountFeedback(){
  const selected=$('domainAccount'),notice=$('pcAuthNotice')
  if(!selected||!notice)return
  const feedback=pcAuthFeedback(LabDirectory.user(s.ad,selected.value),up(0)&&up(2))
+ const hint=$('pcPracticeHint'),account=LabDirectory.user(s.ad,selected.value)
+ if(hint)hint.textContent=account?.practiceCredential?'Use the practice password set for this account in DC01.':'Public starting practice password: '+LabDirectory.defaultPracticePassword
  notice.dataset.state=feedback.state
  $('pcAuthTitle').textContent=feedback.title
  $('pcAuthDetail').textContent=feedback.detail
@@ -256,7 +258,7 @@ function render(){
   const pc=s.ad.objects.find(o=>o.name==='PC01'&&o.type==='Computer')
   const settings=LabDirectory.settings(s.ad,pc)
   if(!s.login&&settings['Sign-in banner'])body+='<div class="ad-rule">'+settings['Sign-in banner']+'</div>'
-  if(!s.login)body+=users.length?'<label>Work account<select id="domainAccount">'+users.map(o=>'<option value="'+o.account+'" '+(o.account===s.who?'selected':'')+'>'+o.account+'@lab.test · '+LabDirectory.accountStatus(o)+'</option>').join('')+'</select></label>'+btn('login','Simulate sign-in','solid')+btn('badlogin','Simulate wrong password')+'<div id="pcAuthNotice" class="pc-auth-notice" role="status" aria-live="polite" aria-atomic="true"><strong id="pcAuthTitle">Account status</strong><p id="pcAuthDetail"></p></div><p>Choose a fictional account. Three wrong attempts trigger the lab lockout rule. No real password is required.</p>':'<p>Create a fictional user in DC01 → Directory first.</p>'
+  if(!s.login)body+=users.length?'<label>Work account<select id="domainAccount">'+users.map(o=>'<option value="'+o.account+'" '+(o.account===s.who?'selected':'')+'>'+o.account+'@lab.test · '+LabDirectory.accountStatus(o)+'</option>').join('')+'</select></label>'+'<label>Practice password<input type="password" id="pcPassword" class="pc-password-input" autocomplete="off" maxlength="64" placeholder="Enter fictional practice password"></label><p id="pcPracticeHint"></p>'+btn('login','Sign in','solid')+'<div id="pcAuthNotice" class="pc-auth-notice" role="status" aria-live="polite" aria-atomic="true"><strong id="pcAuthTitle">Account status</strong><p id="pcAuthDetail"></p></div><p>Use only fictional practice passwords. Never enter personal or work credentials. Three incorrect attempts trigger this lab’s lockout rule. Passwords are checked locally in this browser session.</p>':'<p>Create a fictional user in DC01 → Directory first.</p>'
   else{
    const user=users.find(o=>o.account===s.who)
    body+='<div class="pc-auth-notice" data-state="ready" role="status"><strong>Sign-in successful</strong><p>Domain authentication completed in this simulation.</p></div>'+tile('Signed in as',s.who+'@lab.test')+btn('open','Open TeamDocs','solid')+(s.file&&up(1)&&up(2)&&LabDirectory.shareRead(s)?'<p>Welcome.txt · Welcome to the team!</p>':'')+btn('logout','Sign out')+'<p>TeamDocs access follows the configured user or security-group membership in this lab.</p>'
@@ -270,7 +272,8 @@ function render(){
  screen.innerHTML='<div class="window"><div class="titlebar">'+title+'</div><div class="inside">'+body+'</div></div>'
  const accountSelect=$('domainAccount')
  if(accountSelect){
-  accountSelect.addEventListener('change',updatePCAccountFeedback)
+  accountSelect.addEventListener('change',()=>{const p=$('pcPassword');if(p)p.value='';updatePCAccountFeedback()})
+  $('pcPassword')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();authenticatePC()}})
   updatePCAccountFeedback()
  }
 }
@@ -379,6 +382,33 @@ function run(input){
  s.lines=c==='clear'?[]:[...s.lines,'maya@lin01:~$ '+input,result].slice(-30)
  render();$('cmd').focus({preventScroll:true});say('LIN01 · '+(c==='clear'?'Terminal cleared':result.split('\n')[0]))
 }
+let pcAuthBusy=false;
+async function authenticatePC(){
+ if(pcAuthBusy||vm!==2||!s.joined||s.login)return;
+ const select=$('domainAccount'),field=$('pcPassword'),button=$('screen').querySelector('button[data-act="login"]');
+ if(!select||!field||!button)return;
+ if(!up(0)||!up(2)){updatePCAccountFeedback();return say('Domain unavailable. Reconnect PC01 and DC01.')}
+ const account=select.value,password=field.value,session=s;
+ if(!password){
+  $('pcAuthNotice').dataset.state='warning';
+  $('pcAuthTitle').textContent='Practice password required';
+  $('pcAuthDetail').textContent='Enter your fictional practice password to sign in.';
+  field.focus();return
+ }
+ field.value='';pcAuthBusy=true;button.disabled=true;select.disabled=true;field.disabled=true;
+ try{
+  const attempt=await LabDirectory.attemptSignIn(session.ad,account,password);
+  if(s!==session||vm!==2)return;
+  if(!up(0)||!up(2)){updatePCAccountFeedback();return say('Domain unavailable. Reconnect PC01 and DC01.')}
+  s.who=account;s.login=attempt.ok;s.file=false;LabDirectory.syncLab(s);render();say(attempt.message)
+  if(!attempt.ok)$('pcPassword')?.focus({preventScroll:true})
+ }catch(err){
+  if(s===session&&vm===2&&$('pcAuthNotice')){
+   $('pcAuthNotice').dataset.state='danger';$('pcAuthTitle').textContent='Sign-in could not be checked';
+   $('pcAuthDetail').textContent='Use the HTTPS development lab and try again.';say('Practice password verification unavailable.')
+  }
+ }finally{pcAuthBusy=false;button.disabled=false;select.disabled=false;field.disabled=false}
+}
 function act(a){
  const name=machines[vm][0]
  if(a.startsWith('view')){
@@ -422,13 +452,7 @@ function act(a){
  if(a==='logout'){s.login=false;s.file=false;render();return say('Signed out of PC01.')}
  if(a!=='user'&&!up(0))return say('DC01 is unreachable. Check its power and network adapter.')
  if(a==='join'){LabDirectory.join(s.ad);s.joined=true;render();return say('Simulated restart complete. PC01 joined LAB.TEST.')}
- if(a==='login'||a==='badlogin'){
-  const account=$('domainAccount')?.value;s.who=account||'';
-  const attempt=LabDirectory.attemptSignIn(s.ad,account,a==='badlogin');
-  s.login=attempt.ok;s.file=false;LabDirectory.syncLab(s);render();say(attempt.message)
-  if(!attempt.ok)$('screen').querySelector('button[data-act="'+a+'"]')?.focus({preventScroll:true})
-  return
- }
+ if(a==='login')return authenticatePC()
  if(a==='unshare'){s.share=false;s.sharePrincipal=null;s.file=false;s.wizard=false;render();return say('TeamDocs share removed.')}
  if(a==='open'){
   if(!up(1))return say('SRV01 is unreachable. Check its power and network adapter.');
