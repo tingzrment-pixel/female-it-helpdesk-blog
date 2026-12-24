@@ -93,9 +93,9 @@ async function attemptSignIn(d,account,password){
 }
 function shareRead(s,account=s.who){const o=user(s.ad,account);if(!s.share||!allowed(o))return false;const p=get(s.ad,s.sharePrincipal);return p?.type==='User'?p.id===o.id:p?.type==='Group'&&p.groupType==='Security'&&(p.members||[]).includes(o.id)}
 function syncLab(s){s.user=!!allowed(user(s.ad,'maya'));if(s.login&&!allowed(user(s.ad,s.who)))s.login=false;if(!s.login||!shareRead(s))s.file=false}
-function mount(el,s,render,say){
+function mount(el,s,render,say,initialMode="folder"){
  const d=s.ad,button=(label,a,id=0,cl='')=>'<button type="button" class="'+cl+'" data-do="'+a+'" data-id="'+id+'">'+esc(label)+'</button>';
- let mode='folder',query='';
+ let mode=['users','groups','policies','requests'].includes(initialMode)?initialMode:'folder',query='';
  const folders=()=>d.objects.filter(isFolder);
  function selector(id,type,object){const candidates=[{id:0},...folders().filter(f=>!['OU','GPO'].includes(type)||f.type==='OU')].filter(f=>!object||!descendant(d,f.id,object.id));return '<label>Location<select name="parent">'+candidates.map(o=>'<option value="'+o.id+'" '+(o.id===id?'selected':'')+'>'+esc(path(d,o.id))+'</option>').join('')+'</select></label>'}
  function tree(id=0,n=0){return folders().filter(o=>o.parent===id).map(o=>'<div class="ad-branch" style="--depth:'+Math.min(n,6)+'">'+button(o.name,'folder',o.id)+'</div>'+tree(o.id,n+1)).join('')}

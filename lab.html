@@ -118,30 +118,30 @@ body:has(#labConsole.expanded){overflow:hidden}
 @media(max-width:680px){#labConsole.expanded #toolbar{position:static}#toolbar .controls button{font-size:12px;padding:7px 9px}#toolbar .controls{gap:6px}}
 </style><link rel="stylesheet" href="navigation.css?v=8"><link rel="stylesheet" href="infrastructure.css"><link rel="stylesheet" href="directory.css?v=ad-admin1">
 <style>
-#screen.manager.paired{display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);grid-template-rows:auto 1fr}
-.paired .mgrbody,.paired .mgrtop{min-width:0}
-#directoryPane{grid-column:2;grid-row:1/3;border-left:3px solid #c6d4de;background:#f4f7fa;min-width:0;overflow-wrap:anywhere}
-#directoryBar{display:flex;align-items:center;gap:8px;background:#10685f;color:white;padding:7px 13px;min-height:41px}
+/* Dedicated server tools and directory workspaces. */
+#screen.manager.directory-view{display:block;min-height:450px}
+#directoryPane{background:#f4f7fa;min-width:0;overflow-wrap:anywhere}
+#directoryBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#10685f;color:white;padding:10px 16px}
 #directoryBar b{margin-right:auto}
-#screen.manager #directoryBar button{padding:3px 8px;background:transparent;color:white;border-color:#ffffff80;margin:0;font-size:12px}
-#screen.manager #directoryBar button:hover{background:#fff;color:#10685f}
-#directoryPane #domainExplorer{padding:14px}
+#screen.manager #directoryBar button,#screen.manager .mgrtop button{padding:7px 12px;background:transparent;color:white;border-color:#ffffff80;margin:0;font-size:13px}
+#screen.manager #directoryBar button:hover,#screen.manager .mgrtop button:hover{background:#fff;color:#10685f}
+#directoryPane #domainExplorer{padding:clamp(12px,2vw,20px)}
 #directoryPane .ad-tools{gap:5px}
-#directoryPane .ad-tree{max-height:330px}
-#directoryPane .ad-items{overflow:auto;max-height:330px}
+#directoryPane .ad-tree,#directoryPane .ad-items{max-height:min(520px,65vh);overflow:auto}
 #directoryPane p{font-size:13px;margin:12px 0}
 #directoryPane .ad-hint{margin-bottom:0}
-#screen.manager.adOnly{display:block}
-.adOnly .mgrtop,.adOnly .mgrbody{display:none}
-.adOnly #directoryPane{border:0}
-.paired .tiles{flex-wrap:wrap}
-#screen.paired .tiles button{min-width:100px}
-@media(max-width:1100px){
- #screen.manager.paired{display:block}
- #directoryPane{border-left:0;border-top:3px solid #c6d4de}
- #directoryBar{flex-wrap:wrap}
-}
-</style><script src="directory.js?v=ad-endpoints1"></script><script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("wii-lab-embed")</script><style>
+#screen.manager .server-work{padding:clamp(14px,2vw,24px);width:100%}
+#screen.manager .server-launchers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin-top:16px}
+#screen.manager .server-launchers button{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:start;gap:10px;width:100%;min-height:88px;margin:0;padding:14px;background:white;border:1px solid #c1d9ce;border-radius:11px;color:#174c45}
+#screen.manager .server-launchers button:hover,#screen.manager .server-launchers button:focus-visible{background:#e1f2ef;border-color:#127569;color:#174c45}
+#screen.manager .server-launchers svg{width:25px;height:25px;margin-top:2px;color:#127569}
+#screen.manager .server-launchers b{display:block;font-size:15px;font-weight:700}
+#screen.manager .server-launchers small{display:block;font-size:12px;color:#526e66;margin-top:5px;line-height:1.4}
+#screen.manager .server-identity{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#e1f2ef;border:1px solid #c4ddd3;padding:14px 16px;border-radius:10px}
+#screen.manager .server-identity b{font-size:16px;display:block;margin-bottom:4px}
+#screen.manager .server-identity small{color:#42655c}
+@media(max-width:600px){#directoryPane .ad-tree{max-height:200px}#directoryPane .ad-items{max-height:420px}}
+</style><script src="directory.js?v=ad-server-start2"></script><script>if(new URLSearchParams(location.search).get("embed")==="1"||location.protocol==="file:")document.documentElement.classList.add("wii-lab-embed")</script><style>
 /* Hide only the nested site navigation, even after the shared nav script applies its styles. */
 #screen #domainExplorer .ad-heading strong{color:#fff}
 /* Original WII enterprise access surface — not an operating-system replica. */
@@ -185,7 +185,67 @@ body:has(#labConsole.expanded){overflow:hidden}
 #screen .pc-auth-notice p{color:inherit;font-size:13px;line-height:1.5;margin:0}
 #screen .pc-auth-notice[data-state="warning"]{background:#fff3dd;border-color:#e6c995;border-left-color:#a65f0b;color:#74440b}
 #screen .pc-auth-notice[data-state="danger"]{background:#fce8e6;border-color:#e2b7b2;border-left-color:#b92d27;color:#882721}
-html.wii-lab-embed body>nav.wii-permanent-nav,.wii-lab-embed body>nav,.wii-lab-embed .history,.wii-lab-embed .lab-legal{display:none!important}.wii-lab-embed main{max-width:none;margin:0;padding:10px}.wii-lab-embed .topology{padding:10px}.wii-lab-embed #nodes{gap:6px}.wii-lab-embed #nodes button{min-width:0;padding:8px}.wii-lab-embed .bench{margin:10px 0}.wii-lab-embed #directoryPane .ad-items,.wii-lab-embed #directoryPane .ad-tree,.adOnly #directoryPane .ad-items,.adOnly #directoryPane .ad-tree{max-height:none}.wii-lab-embed #directoryPane #domainExplorer{padding:10px}.wii-lab-embed .notice{font-size:12px;margin-bottom:8px}.wii-lab-embed #screen.manager.adOnly{min-height:420px}</style><body><nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=6"></script><main><header><div><h1 style="font-size:12px;line-height:1.5;letter-spacing:normal;margin:0 0 8px"><strong>Virtual Lab</strong></h1></div><div class="actions"><button id="saveLab">Take snapshot</button><button id="restore" disabled>Restore</button><button id="resetLab">Reset lab</button></div></header>
+html.wii-lab-embed body>nav.wii-permanent-nav,.wii-lab-embed body>nav,.wii-lab-embed .history,.wii-lab-embed .lab-legal{display:none!important}.wii-lab-embed main{max-width:none;margin:0;padding:10px}.wii-lab-embed .topology{padding:10px}.wii-lab-embed #nodes{gap:6px}.wii-lab-embed #nodes button{min-width:0;padding:8px}.wii-lab-embed .bench{margin:10px 0}.wii-lab-embed #directoryPane .ad-items{max-height:440px}.wii-lab-embed #directoryPane #domainExplorer{padding:10px}.wii-lab-embed .notice{font-size:12px;margin-bottom:8px}.wii-lab-embed #screen.manager.directory-view{min-height:420px}/* WII original server desktop chrome. Tools remain isolated in a single window. */
+#screen.manager.server-desktop{position:relative;display:flex;flex-direction:column;min-height:0;padding:0;background:#132e35;border:0;color:#eef8f5;overflow:hidden}
+.server-stage{height:clamp(510px,70vh,790px);position:relative;min-height:0;overflow:hidden;background:linear-gradient(145deg,#18383c 0%,#194a4c 52%,#102a38 100%)}
+.server-wall{height:100%;position:relative;padding:22px;overflow:hidden;background:radial-gradient(ellipse at 72% 30%,#3b716b77,transparent 58%),linear-gradient(132deg,#1a363d,#24595b 58%,#182d40)}
+.server-wall:before,.server-wall:after{content:"";position:absolute;pointer-events:none;transform:rotate(-28deg);width:82%;height:44%;right:-22%;bottom:-8%;background:#6eb3a516;border:1px solid #8bd3c333;border-radius:55px}
+.server-wall:after{right:-18%;bottom:7%;background:#addbd10b}
+.desktop-shortcuts{display:grid;gap:14px;justify-items:start;position:relative;z-index:1}
+#screen.manager .desktop-shortcut{flex-direction:column;justify-content:center;text-align:center;gap:6px;width:105px;min-height:82px;background:transparent;border:1px solid transparent;border-radius:9px;color:#e7f7f1;font:500 12px/1.35 system-ui,sans-serif;padding:9px;margin:0}
+#screen.manager .desktop-shortcut:hover{background:#bae5d41a;border-color:#b4e3d24d}
+#screen.manager .desktop-shortcut svg{width:30px;height:30px;color:#9be1cb;filter:drop-shadow(0 1px 4px #102b39)}
+.server-watermark{position:absolute;right:clamp(20px,5vw,80px);bottom:48px;color:#e4f5ec;display:grid;text-align:right;z-index:1}
+.server-watermark span{font-size:11px;letter-spacing:.16em;color:#9ed9cb}
+.server-watermark b{font-size:clamp(26px,5vw,54px);line-height:1.15;letter-spacing:-.045em}
+.server-watermark small{color:#c5ddd7;font-size:13px}
+.server-window{height:100%;display:flex;flex-direction:column;background:#f5f8f8;color:#233747;min-width:0;overflow:hidden}
+.server-windowbar,#screen.manager #directoryBar.server-windowbar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;background:#1f4648;color:#f1f9f6;padding:8px 14px;min-height:46px}
+.server-windowbar b{font-size:14px;margin-right:auto;line-height:1.3}.server-windowbar span{font-size:12px;color:#c0dcd6}
+#screen.manager .server-windowbar button,#screen.manager #directoryBar.server-windowbar button{display:grid;place-items:center;background:#ffffff0c;color:white;border:1px solid #a2c7be55;border-radius:5px;font:400 24px/1 system-ui;width:34px;height:30px;margin:0;padding:0;flex:none}
+#screen.manager .server-windowbar button:hover,#screen.manager #directoryBar.server-windowbar button:hover{background:#904745;color:white}
+.server-windowbody{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+.server-taskbar{display:flex;align-items:center;gap:7px;background:#10292f;padding:7px 10px;color:#dcf3ed;min-height:49px;border-top:1px solid #6da9a448;flex-wrap:wrap}
+#screen.manager .server-taskbar button{background:#203f43;color:#e3f5ee;border:1px solid #71958d55;border-radius:6px;padding:7px 10px;margin:0;min-height:34px}
+#screen.manager .server-taskbar button:hover,#screen.manager .server-taskbar button[aria-expanded="true"]{background:#32695f;color:white}
+#screen.manager #serverStartButton{background:#b2e4cf;color:#12453c;border:0;font-weight:750;gap:7px}
+.start-brand{font-size:11px;border-radius:3px;background:#176f60;color:#fff;padding:3px 4px;letter-spacing:.03em}
+.task-current{display:flex;align-items:center;gap:7px;color:#d6f2e7;padding:6px 9px;border-bottom:2px solid #7bd3b8;font-size:12px}
+.task-spacer{flex:1}.task-status,.task-host{font-size:11px;white-space:nowrap}.task-status{color:#9de8c6}.task-host{color:#c6d7d7}
+/* Compact original WII launcher — utility rail, alphabetized catalog, pinned tools. */
+.server-start-menu{position:absolute;z-index:8;bottom:5px;left:8px;width:min(650px,calc(100% - 16px));height:min(580px,calc(100% - 10px));display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,1.32fr);color:#f1f3f1;background:#25282a;border:1px solid #404649;border-top:2px solid #70b6a4;border-radius:0;box-shadow:0 12px 34px #0009;overflow:hidden}
+#screen .server-start-menu[hidden],#screen .server-start-menu [hidden]{display:none!important}
+.start-rail{background:#1a2425;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overflow-x:hidden;padding:3px 0;gap:3px;align-items:stretch}
+.start-rail-gap{flex:1;min-height:0}
+#screen.manager .start-utility{display:grid;place-items:center;width:100%;min-height:41px;flex:none;color:#dbe6e3;background:transparent;border:0;border-radius:0;margin:0;padding:0}
+#screen.manager .start-utility svg{width:19px;height:19px;color:#abd4c8}
+#screen.manager .start-utility:hover,#screen.manager .start-utility[aria-expanded="true"]{background:#38524d;color:white}
+#screen.manager .start-utility.start-dismiss{color:#b9e6d7;font-size:11px;font-weight:750;letter-spacing:.03em}
+#screen.manager .start-utility.start-shutdown:hover{background:#753e3e}
+.start-catalog,.start-pinned{min-width:0;min-height:0;overflow:auto;padding:12px 9px 15px}
+.start-catalog{padding-right:5px;border-right:1px solid #42494b}
+.start-pinned{padding-left:9px}
+.start-catalog h4,.start-pinned h4{font:650 12px/1.4 system-ui,sans-serif;color:#cbd7d3;margin:0 0 12px;padding:0}
+.start-catalog h4{padding-left:7px}.start-pinned h4{color:#e1efeb}
+.start-group{padding:0;margin:0 0 8px;display:grid;gap:1px}
+.start-letter{font:600 11px/1.3 system-ui,sans-serif;color:#c2d6cf;padding:5px 8px 3px}
+.start-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-items:start}
+#screen.manager .start-app,#screen.manager .start-tile{background:#353a3b;color:#f2f5f4;border:1px solid transparent;margin:0;border-radius:0;font:500 11.5px/1.3 system-ui,sans-serif;overflow-wrap:anywhere;white-space:normal}
+#screen.manager .start-app{display:flex;align-items:center;width:100%;background:transparent;text-align:left;gap:9px;padding:5px 8px;min-height:33px}
+#screen.manager .start-app svg{width:21px;height:21px;color:#a7d9ca}
+#screen.manager .start-tile{display:grid;grid-template-rows:1fr auto;justify-items:start;align-items:center;text-align:left;aspect-ratio:1.07;min-height:77px;min-width:0;padding:8px 7px 7px;gap:5px;border-top:2px solid #627b73}
+#screen.manager .start-tile:first-child{background:#344b47;border-top-color:#9dd9c5}
+#screen.manager .start-tile svg{width:25px;height:25px;justify-self:center;color:#a4e4d0}
+#screen.manager .start-app:hover,#screen.manager .start-tile:hover{background:#405b53;color:white;border-color:#8fb8a9}
+.start-search{display:block;font-size:11px;font-weight:600;color:#c4d8d0;margin:0 5px 10px}
+#screen.manager .start-search input{display:block;background:#1a2021;color:#f1f6f3;border:1px solid #67867b;border-radius:0;padding:7px 8px;margin-top:4px;font:12px system-ui;width:100%;min-width:0}
+.start-search input::placeholder{color:#abbab7}
+#startEmpty{font-size:12px;color:#c5d2cc;margin:10px 7px}
+.manager-links{display:flex;gap:8px;flex-wrap:wrap}
+#labConsole.expanded #screen.server-desktop{flex:1 0 auto}.expanded .server-stage{height:max(510px,calc(100dvh - 188px))}
+@media(max-width:600px){.server-stage{height:540px}.server-wall{padding:14px}.server-watermark{bottom:26px}.server-start-menu{left:5px;width:calc(100% - 10px);grid-template-columns:38px minmax(0,.95fr) minmax(0,1fr)}.start-catalog,.start-pinned{padding:9px 5px}.start-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}#screen.manager .start-app,#screen.manager .start-tile{font-size:10px;padding:5px 4px;gap:4px}#screen.manager .start-tile{aspect-ratio:auto;min-height:77px}#screen.manager .start-app svg{width:17px;height:17px}#screen.manager .start-tile svg{width:20px;height:20px}.task-host{display:none}.task-current{max-width:130px;overflow:hidden;white-space:nowrap}.task-status{display:none}.server-taskbar{gap:5px;padding:6px}.server-windowbar span{display:none}}
+@media(max-width:400px){.server-start-menu{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr)}.start-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.start-catalog h4,.start-pinned h4{font-size:11px}.start-letter{padding-left:4px}}
+</style><body><nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=6"></script><main><header><div><h1 style="font-size:12px;line-height:1.5;letter-spacing:normal;margin:0 0 8px"><strong>Virtual Lab</strong></h1></div><div class="actions"><button id="saveLab">Take snapshot</button><button id="restore" disabled>Restore</button><button id="resetLab">Reset lab</button></div></header>
 <div class="notice">Independent WII training simulation of directory administration. No real machines or credentials. Refreshing resets this lab session.</div>
 <div class="topology">
 <div class="network"><b>Virtual switch</b> <span>LAB.TEST · 192.168.10.0/24</span> <span id="online"></span></div>
@@ -215,7 +275,8 @@ const profiles={
  linux:{device:'LNX01',label:'Linux',os:'Linux training profile',enroll:'Enroll training workstation',method:'Realm enrollment (simplified)',access:'Linux domain account'}
 }
 const init=()=>({ad:LabDirectory.init(),who:"",endpoint:'windows',enrolled:{windows:false,mac:false,linux:false},endpointSettings:false,views:[0,0],wizard:false,log:[],on:[true,true,true,true],lan:[true,true,true,true],user:false,share:false,sharePrincipal:null,joined:false,login:false,file:false,ping:false,lines:['Ubuntu Server  ·  LIN01','Type help to see the simulated commands.']})
-let s=init(),vm=0,snap=null
+let s=init(),vm=0,snap=null,pendingDirectoryMode="folder"
+if(location.hash==="#directory")s.views[0]=3
 const ip=i=>'192.168.10.'+machines[i][3]
 const up=i=>s.on[i]&&s.lan[i]
 const btn=(a,title,cl='')=>'<button type="button" data-act="'+a+'" class="'+cl+'">'+title+'</button>'
@@ -236,7 +297,7 @@ function sizePanel(active){
  $('expandLab').setAttribute('aria-pressed',String(active))
 }
 document.addEventListener('fullscreenchange',()=>sizePanel(document.fullscreenElement===panel))
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('expanded')&&!document.fullscreenElement)sizePanel(false)})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('serverStartMenu')&&!$('serverStartMenu').hidden){toggleStart(false);e.stopPropagation();return}if(panel.classList.contains('expanded')&&!document.fullscreenElement)sizePanel(false)}})
 async function togglePanel(){
  if(document.fullscreenElement===panel)return document.exitFullscreen()
  if(panel.classList.contains('expanded'))return sizePanel(false)
@@ -336,16 +397,18 @@ function render(){
  $('shell').onsubmit=e=>{e.preventDefault();run($('cmd').value)}
  return
  }
+ if(vm===0&&s.views[0]===3)return directoryView(screen)
  if(vm<2)return manager(screen)
  return endpointView(screen)
 }
 const tools=[
  ['Overview','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
  ['Local server',machines[1][5]],['All servers','M2 3h12v9H2z M8 12v4H3 M17 8h5v13H10v-6 M14 18h4'],
- ['Directory','M12 4a4 4 0 1 0 .01 0 M4 21v-2a8 6 0 0 1 16 0v2Z'],
+ ['Active Directory','M12 4a4 4 0 1 0 .01 0 M4 21v-2a8 6 0 0 1 16 0v2Z'],
  ['DNS', 'M9 2h6v6H9z M12 8v4 M5 16v-4h14v4 M2 16h6v6H2z M16 16h6v6h-6z'],
  ['File shares','M2 6V4h8l2 3h10v13H2z M2 10h20'],
- ['Events','M5 2h14v20H5z M9 7h6 M9 12h6 M9 17h4']
+ ['Event log','M5 2h14v20H5z M9 7h6 M9 12h6 M9 17h4'],
+ ['Server Manager','M3 3h18v6H3z M3 13h18v8H3z M7 6h1 M7 17h1 M12 17h5']
 ]
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+tools[i][1]+'"/></svg>'
 const status=i=>'<span class="'+(up(i)?'healthy':'warning')+'">'+(up(i)?'Online':s.on[i]?'Isolated':'Offline')+'</span>'
@@ -353,24 +416,85 @@ function table(columns,rows){
  return '<div class="gridview"><table><thead><tr>'+columns.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 const toolButton=(i,t)=>btn('view'+i,t,'tool-link')
-let showAD=true,largeAD=location.hash==="#directory"
-function paneSize(){
- const el=$('screen')
- el.classList.toggle('adOnly',largeAD)
- $('resizeAD').textContent=largeAD?'Restore':'Expand'
+function directoryView(screen){
+ serverChrome(screen,3,'<div id="directoryPane" role="region" aria-label="Active Directory"><div id="domainExplorer"></div></div>','Active Directory')
+ const mode=pendingDirectoryMode;pendingDirectoryMode='folder'
+ if(up(0))LabDirectory.mount($('domainExplorer'),s,render,say,mode)
+ else $('domainExplorer').textContent='DC01 is disconnected. Select Connect NIC to manage LAB.TEST.'
+}
+const serverToolIds=i=>i===0?[7,3,4,1,2,6]:[7,5,1,2,6]
+const serverToolDescriptions={1:'Host configuration and network settings',2:'View the server inventory and installed roles',3:'Users, groups, computers, OUs and policies',4:'DNS records and name resolution',5:'Manage TeamDocs and read permissions',6:'Review recorded lab activity',7:'Manage this server and installed roles'}
+// Original WII launcher using existing working tools and directory views.
+const directoryShortcuts=[
+ {action:'dir-users',label:'Domain users',path:'M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8M4 21v-2a8 6 0 0 1 16 0v2Z'},
+ {action:'dir-groups',label:'Domain groups',path:'M8 4a3 3 0 1 0 0 6 3 3 0 1 0 0-6M3 20v-3a5 5 0 0 1 10 0v3ZM16 5a3 3 0 0 1 0 6M16 14a5 5 0 0 1 5 5v1'},
+ {action:'dir-policies',label:'Group Policy',path:'M5 3h14v18H5z M9 8h6 M9 12l2 2 4-4 M9 18h6'},
+ {action:'dir-requests',label:'Reset requests',path:'M4 12a8 8 0 1 1 3 6M4 12V5M4 12h7M12 8v4l3 2'}
+]
+const launcherIcon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
+const launcherEntry=id=>({action:'view'+id,label:tools[id][0],path:tools[id][1]})
+function launcherButton(entry,klass){
+ return '<button type="button" class="'+klass+'" data-act="'+entry.action+'" data-tool="'+entry.label.toLowerCase()+'">'+launcherIcon(entry.path)+'<span>'+entry.label+'</span></button>'
+}
+function desktopIcon(id,klass=''){return launcherButton(launcherEntry(id),klass)}
+function utility(action,label,path,extra=''){
+ return '<button type="button" class="start-utility '+extra+'" data-act="'+action+'" aria-label="'+label+'" title="'+label+'"'+(action==='start-search'?' id="startSearchButton" aria-expanded="false" aria-controls="startSearchWrap"':'')+'>'+launcherIcon(path)+'</button>'
+}
+function startMenu(i){
+ const base=serverToolIds(i).map(launcherEntry)
+ const items=i===0?[...base,...directoryShortcuts]:base
+ const catalog=[...items].sort((a,b)=>a.label.localeCompare(b.label))
+ const groups=Object.entries(catalog.reduce((map,item)=>{(map[item.label.charAt(0)]??=[]).push(item);return map},{}))
+ // Three rows on DC01. SRV01 only pins its implemented role tools.
+ const pinned=i===0?[base[0],base[1],base[2],directoryShortcuts[0],directoryShortcuts[1],directoryShortcuts[2],base[3],base[4],base[5]]:base
+ return '<div id="serverStartMenu" class="server-start-menu" role="region" aria-label="'+machines[i][0]+' Start menu" hidden>'+
+ '<div class="start-rail" aria-label="Server utilities"><button id="startDismiss" type="button" class="start-utility start-dismiss" data-act="start" aria-label="Close Start menu" title="Close Start menu">WII</button>'+
+ utility('start-search','Find an application','M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14M15 15l6 6')+'<span class="start-rail-gap"></span>'+
+ utility('view0','Show desktop','M3 4h18v13H3z M8 21h8M12 17v4')+
+ utility('start-checks','Connection checks','M5 17h14M8 17V9M12 17V5M16 17v-4')+
+ utility('start-fullscreen','Toggle full screen','M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6')+
+ utility('power','Power off '+machines[i][0],'M12 2v10M7 5a8 8 0 1 0 10 0','start-shutdown')+'</div>'+
+ '<div class="start-catalog"><h4>All apps</h4><label class="start-search" id="startSearchWrap" for="serverSearch" hidden>Find an application<input type="search" id="serverSearch" placeholder="Filter tools" autocomplete="off"></label>'+
+ groups.map(([letter,entries])=>'<div class="start-group" data-letter="'+letter+'"><div class="start-letter">'+letter+'</div>'+entries.map(entry=>launcherButton(entry,'start-app')).join('')+'</div>').join('')+
+ '<p id="startEmpty" hidden>No matching tools.</p></div>'+
+ '<div class="start-pinned"><h4>'+machines[i][0]+' · Pinned tools</h4><div class="start-tiles">'+pinned.map(entry=>launcherButton(entry,'start-tile')).join('')+'</div></div></div>'
+}
+function toggleStart(force){
+ const menu=$('serverStartMenu'),button=$('serverStartButton');if(!menu||!button)return
+ const open=typeof force==='boolean'?force:menu.hidden;menu.hidden=!open;button.setAttribute('aria-expanded',String(open))
+ if(open){toggleStartSearch(false);$('startDismiss').focus({preventScroll:true})}
+ else button.focus({preventScroll:true})
+}
+function toggleStartSearch(force){
+ const wrap=$('startSearchWrap'),button=$('startSearchButton'),input=$('serverSearch')
+ if(!wrap||!input||!button)return
+ const open=typeof force==='boolean'?force:wrap.hidden
+ wrap.hidden=!open;button.setAttribute('aria-expanded',String(open))
+ if(open)input.focus({preventScroll:true})
+ else {input.value='';filterStart();if(force!==false)button.focus({preventScroll:true})}
+}
+function filterStart(){
+ const menu=$('serverStartMenu'),query=$('serverSearch')?.value.trim().toLowerCase()||'';if(!menu)return
+ let count=0;menu.querySelectorAll('[data-tool]').forEach(el=>{el.hidden=!el.dataset.tool.includes(query);if(!el.hidden&&el.classList.contains('start-app'))count++})
+ menu.querySelectorAll('.start-group').forEach(group=>{group.hidden=![...group.querySelectorAll('.start-app')].some(el=>!el.hidden)})
+ $('startEmpty').hidden=count!==0
+}
+function serverChrome(screen,v,content,title){
+ const host=machines[vm][0],role=machines[vm][1],active=v!==0
+ const desk='<div class="server-wall"><div class="desktop-shortcuts">'+serverToolIds(vm).slice(0,vm===0?3:2).map(id=>desktopIcon(id,'desktop-shortcut')).join('')+'</div><div class="server-watermark"><span>WII · LAB.TEST</span><b>'+host+'</b><small>'+role+' · Training desktop</small></div></div>'
+ screen.className='manager server-desktop '+(v===3?'directory-view':'server-view')
+ screen.innerHTML='<div class="server-stage">'+(active?'<div class="server-window"><div id="'+(v===3?'directoryBar':'serverWindowBar')+'" class="server-windowbar">'+icon(v)+'<b>'+title+'</b><span>'+host+'</span><button type="button" data-act="view0" aria-label="Close tool and return to desktop" title="Close tool and return to desktop">×</button></div><div class="server-windowbody">'+content+'</div></div>':desk)+startMenu(vm)+'</div>'+
+ '<div class="server-taskbar"><button id="serverStartButton" type="button" data-act="start" aria-expanded="false" aria-controls="serverStartMenu"><span class="start-brand">WII</span> Start</button>'+btn('view0','Desktop','desktop-task')+(active?'<span class="task-current">'+icon(v)+title+'</span>':'')+'<span class="task-spacer"></span><span class="task-status">'+(up(vm)?'● Connected':'○ Isolated')+'</span><span class="task-host">'+host+'</span></div>'
+ $('serverSearch').oninput=filterStart
 }
 function manager(screen){
- const v=s.views[vm],host=machines[vm][0],role=vm?'File and storage services':'Domain services',primary=vm?5:3
+ const v=s.views[vm],host=machines[vm][0],role=vm?'File and storage services':'Domain services'
  const serverRows=[0,1].map(i=>[i===vm?machines[i][0]:vmLink(i),ip(i),machines[i][1],status(i)])
  function vmLink(i){return '<button data-vm="'+i+'">'+machines[i][0]+'</button>'}
  let title=tools[v][0],content=''
- const jump=vm===0?toolButton(3,'Active Directory'):toolButton(5,'Manage shares')
- if(v===0){
-  title='Server overview'
-  content='<div class="brief"><div><small>LOCAL ROLE</small><b>'+role+'</b>'+host+'.lab.test</div>'+jump+'</div>'+
-  '<div class="tiles">'+[[2,'Servers',[0,1].filter(up).length+' / 2'],[3,'Domain users',s.ad.objects.filter(o=>o.type==='User').length],[5,'Shares',s.share?1:0]].map(([i,label,n])=>toolButton(i,icon(i)+'<span>'+label+'<b>'+n+'</b></span>')).join('')+'</div>'+
-  '<h4>Server pool</h4>'+table(['Name','IPv4 address','Role','State'],serverRows)+
-  '<div class="hint">'+(!up(vm)?'Adapter disconnected. Use Connect NIC to rejoin the lab.':!up(0)?'Directory unavailable. Check DC01.':vm?(s.share?'TeamDocs published. Continue on the active workstation.':'Open Manage shares to publish TeamDocs.'):(s.user?'Maya is enabled. Continue on SRV01.':'Open Active Directory to create users, computers, OUs and Group Policy.'))+'</div>'
+ if(v===0)return serverChrome(screen,0,'','Desktop')
+ if(v===7){
+  content='<div class="server-identity"><div><b>'+role+'</b><small>'+host+'.lab.test · '+ip(vm)+'</small></div>'+status(vm)+'</div><h4>Server pool</h4>'+table(['Name','IPv4 address','Role','State'],serverRows)+'<h4>Manage this server</h4><div class="manager-links">'+serverToolIds(vm).filter(id=>id!==7).map(id=>toolButton(id,tools[id][0])).join(' ')+'</div>'
  }else if(v===1){
   content=table(['Property','Configuration'],[['Computer name',host],['Domain','LAB.TEST'],['System','Windows Server · simulated'],['Processor / memory','2 vCPU · 4 GB'],['Ethernet',ip(vm)+'/24'],['Preferred DNS',ip(0)],['Connection',status(vm)]])+btn('network',s.lan[vm]?'Disconnect NIC':'Connect NIC')
  }else if(v===2){
@@ -395,24 +519,7 @@ function manager(screen){
    '<h4>LAB.TEST / Users</h4><p>Onboard Maya Chen with the sign-in name maya@lab.test. Use fictional details only.</p><label>Display name<input name="display" required maxlength="40" autocomplete="off" placeholder="First and last name"></label><label>Sign-in name<input name="account" required maxlength="40" autocomplete="off" placeholder="name@lab.test"></label>')+
    '<p id="validation" role="alert"></p><button type="submit">'+(vm?'Publish share':'Create user')+'</button> '+toolButton(v,'Cancel')+'</form>'
  }
- const prior=$('directoryPane')
- screen.className='manager'
- screen.innerHTML='<div class="mgrtop">'+icon(1)+'<b>Infrastructure console</b><span>LAB\\Administrator</span></div><div class="mgrbody"><div class="rail">'+tools.map(([label],i)=>'<button data-act="view'+i+'" aria-pressed="'+(v===i)+'">'+icon(i)+label+'</button>').join('')+'</div><div class="work"><div class="crumb">LAB.TEST &nbsp; / &nbsp; '+host+' &nbsp; / &nbsp; '+tools[v][0]+'</div><h3>'+title+'</h3>'+content+'</div></div>'
- if(vm===0&&showAD){
-  screen.classList.add('paired')
-  if(prior&&prior.model===s.ad&&prior.connected===up(0)&&!prior.stale){
-   screen.append(prior)
-  }else{
-   screen.insertAdjacentHTML('beforeend','<div id="directoryPane" role="region" aria-label="Active Directory"><div id="directoryBar"><b>Directory · Active Directory practice</b><button id="resizeAD">Expand</button><button id="hideAD" aria-label="Close Active Directory">Close</button></div><div id="domainExplorer"></div></div>')
-   const pane=$('directoryPane')
-   pane.model=s.ad;pane.connected=up(0)
-   if(up(0))LabDirectory.mount($('domainExplorer'),s,()=>{pane.stale=true;render()},say)
-   else $('domainExplorer').textContent='DC01 is disconnected. Select Connect NIC to manage LAB.TEST.'
-   $('resizeAD').onclick=()=>{largeAD=!largeAD;paneSize();$('directoryBar').scrollIntoView({block:'nearest'})}
-   $('hideAD').onclick=()=>{showAD=false;largeAD=false;render();$('screen').querySelector('[data-act="view3"]').focus()}
-  }
-  paneSize()
- }
+ serverChrome(screen,v,'<div class="mgrbody"><div class="work server-work"><div class="crumb">LAB.TEST &nbsp; / &nbsp; '+host+' &nbsp; / &nbsp; '+tools[v][0]+'</div><h3 id="serverViewTitle" tabindex="-1">'+title+'</h3>'+content+'</div></div>',title)
  if(s.wizard)$('setup').onsubmit=e=>{
   e.preventDefault()
   const data=new FormData(e.target)
@@ -486,21 +593,30 @@ function act(a){
   const account=endpointAccount($('domainAccount')?.value)
   try{s.who=account;const created=LabDirectory.requestPasswordReset(s.ad,account);updatePCAccountFeedback();return say(created?'Password reset requested · '+account:'Password reset is already pending.')}catch(err){return say(err.message)}
  }
+ if(a==='start'&&vm<2)return toggleStart()
+ if(vm<2&&a==='start-search')return toggleStartSearch()
+ if(vm<2&&a==='start-checks'){
+  toggleStart(false);const checks=$('checks');checks.open=true;checks.querySelector('summary')?.focus({preventScroll:true});checks.scrollIntoView({block:'nearest'});return
+ }
+ if(vm<2&&a==='start-fullscreen'){toggleStart(false);return togglePanel()}
+ if(vm===0&&a.startsWith('dir-')){
+  const mode=a.slice(4);if(!['users','groups','policies','requests'].includes(mode))return
+  pendingDirectoryMode=mode;return act('view3')
+ }
  if(a.startsWith('view')){
-  const v=+a.slice(4)
+  const v=Number(a.slice(4))
+  if(!Number.isInteger(v)||v<0||v>=tools.length||vm>1)return
   s.wizard=false
   if([3,4,5].includes(v)){
    const target=v===5?1:0
    if(target!==vm){vm=target;$('message').textContent='Switched to '+machines[vm][0]+' to manage this role.'}
   }
-  if(v===3){
-   showAD=true;largeAD=false;render()
-   const pane=$('directoryPane')
-   if(pane){pane.scrollIntoView({block:'nearest'});$('resizeAD').focus({preventScroll:true})}
-   return
-  }
   s.views[vm]=v
-  return render()
+  render()
+  if(v===3)$('directoryBar')?.querySelector('button')?.focus({preventScroll:true})
+  else if(v===0)$('serverStartButton')?.focus({preventScroll:true})
+  else $('serverViewTitle')?.focus({preventScroll:true})
+  return
  }
  if(a.startsWith('lookup')){
   const i=+a.slice(6)
@@ -539,12 +655,12 @@ function act(a){
 document.querySelector('main').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||pcAuthBusy)return
  if(b.id==='expandLab')return togglePanel()
- if(b.dataset.vm!=null){vm=+b.dataset.vm;s.wizard=false;if(vm<2)s.views[vm]=0;render();$('message').textContent=machines[vm][0]+' · '+machines[vm][1];if(innerWidth<850)$('toolbar').scrollIntoView({block:'start'})}
+ if(b.dataset.vm!=null){vm=+b.dataset.vm;s.wizard=false;render();$('message').textContent=machines[vm][0]+' · '+machines[vm][1];if(innerWidth<850)$('toolbar').scrollIntoView({block:'start'})}
  else if(b.dataset.act)act(b.dataset.act)
 })
 $('saveLab').onclick=()=>{snap=structuredClone({s:{...s,wizard:false},vm});$('restore').disabled=false;say('Snapshot saved for this session. Restore it to undo later changes.')}
 $('restore').onclick=()=>{if(snap){({s,vm}=structuredClone(snap));$('events').replaceChildren(...s.log.map(row=>{const li=document.createElement('li');li.textContent=row[2];return li}));render();say('All four machines restored to the saved snapshot.')}}
-$('resetLab').onclick=()=>{if(confirm('Reset the lab? Your session snapshot will remain available.')){s=init();vm=0;showAD=true;largeAD=false;render();say('Lab reset. Start on DC01.')}}
+$('resetLab').onclick=()=>{if(confirm('Reset the lab? Your session snapshot will remain available.')){s=init();vm=0;render();say('Lab reset. Start on DC01.')}}
 render()
 })()
-</script><script>if(new URLSearchParams(location.search).get("embed")!=="1"){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>
+</script><script>if(location.protocol!=="file:"&&new URLSearchParams(location.search).get("embed")!=="1"){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>
