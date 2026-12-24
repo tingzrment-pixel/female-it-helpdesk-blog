@@ -146,6 +146,13 @@ body:has(#labConsole.expanded){overflow:hidden}
 #screen #domainExplorer .ad-heading strong{color:#fff}
 /* Original WII enterprise access surface — not an operating-system replica. */
 #screen.endpoint-screen{display:block!important;padding:clamp(12px,2vw,24px);background:linear-gradient(135deg,#163a39,#276a68 60%,#407e7b);min-height:540px}
+/* Default Windows profile landscape supplied by the site owner.
+   Photo attribution: Quentin Jeandel / Unsplash (from supplied filename). */
+#screen.endpoint-screen[data-platform="windows"]{background:#163a39 url("wii-windows-wallpaper.jpg") center center / cover no-repeat;min-height:540px}
+#screen.endpoint-screen[data-platform="windows"][data-wallpaper="ocean"]{background:linear-gradient(150deg,#16436c,#287fac 62%,#83c9db)}
+#screen.endpoint-screen[data-platform="windows"][data-wallpaper="forest"]{background:linear-gradient(150deg,#163a25,#366c49 61%,#779b62)}
+#screen.endpoint-screen[data-platform="windows"] .endpoint-bar{padding:10px 12px;background:rgba(15,41,42,.87);border-radius:12px}
+#screen.endpoint-screen[data-platform="windows"] .endpoint-strip{padding:7px 10px;background:rgba(15,41,42,.87);border-radius:8px}
 #screen.endpoint-screen[data-platform="mac"]{background:linear-gradient(135deg,#263b50,#50677a 60%,#72968c)}
 #screen.endpoint-screen[data-platform="linux"]{background:linear-gradient(135deg,#233130,#3d544c 60%,#698372)}
 .endpoint-shell{max-width:1100px;margin:auto;display:grid;gap:14px}
@@ -273,7 +280,7 @@ function endpointView(screen){
  const p=profiles[s.endpoint],joined=s.joined,connected=up(0)&&up(2),users=s.ad.objects.filter(o=>o.type==='User'&&o.id!==4);
  const computer=s.ad.objects.find(o=>o.type==='Computer'&&o.name===p.device)
  const isWindows=s.endpoint==='windows'
- let body=''
+ let body='',wallpaper='default'
  if(s.endpointSettings){
   body='<h3>Device settings</h3><p>'+p.method+'</p>'+tile('Device name',p.device)+tile('Organization','LAB.TEST')+tile('Preferred DNS',ip(0))+tile('Directory connection',joined?'Connected to training directory':'Not enrolled')+(joined?'<p>Enrollment is complete for this training profile.</p>':btn('join',p.enroll,'solid'))+btn('endpoint-access','Back to workspace')
   if(!isWindows)body+='<p>Conceptual onboarding exercise. This does not configure a real macOS or Linux device.</p>'
@@ -292,11 +299,12 @@ function endpointView(screen){
     '<h4>Shared files</h4>'+btn('open','Open TeamDocs','solid')+(s.file&&up(1)&&up(2)&&LabDirectory.shareRead(s)?'<p>Welcome.txt · Welcome to the team!</p>':'')+btn('logout','Sign out')
   if(isWindows){
    const prefs=LabDirectory.settings(s.ad,user)
+   wallpaper=({'Ocean':'ocean','Forest':'forest'}[prefs['Desktop wallpaper']]||'default')
    body+='<div style="padding:12px;margin:10px 0;background:'+({'Ocean':'#c9e6fa','Forest':'#d3edda'}[prefs['Desktop wallpaper']]||'#eef3fa')+'">'+btn('panel','Control Panel')+'<div id="policyMessage" role="status"></div></div><h4>User policies</h4>'+LabDirectory.result(s.ad,user)
   }else body+='<p>Directory sign-in and shared-folder access are modeled here. Windows Group Policy settings are not applied to this training profile.</p>'
  }
  if(isWindows&&!s.endpointSettings)body+='<h4>Computer policies · '+p.device+'</h4>'+LabDirectory.result(s.ad,computer)
- screen.className='desktop endpoint-screen';screen.dataset.platform=s.endpoint
+ screen.className='desktop endpoint-screen';screen.dataset.platform=s.endpoint;screen.dataset.wallpaper=wallpaper
  screen.innerHTML='<div class="endpoint-shell"><div class="endpoint-bar"><strong>WII enterprise workspace</strong><div class="endpoint-platforms" aria-label="Workstation environment">'+Object.entries(profiles).map(([key,v])=>'<button type="button" data-act="profile-'+key+'" aria-pressed="'+(s.endpoint===key)+'">'+v.label+'</button>').join('')+'</div></div>'+
  '<div class="endpoint-grid"><aside class="endpoint-side"><h3>'+p.device+'</h3><small>'+p.os+'</small>'+tile('Network',connected?'DC01 reachable':'Directory unreachable')+tile('Device status',joined?'Enrolled':'Not enrolled')+btn('endpoint-settings','Device settings')+btn('endpoint-access','Workspace access')+'</aside><div class="endpoint-card inside">'+body+'</div></div><p class="endpoint-strip">One virtual workstation slot · Switch between three fictional profiles · No actual operating system or company network</p></div>'
  const accountSelect=$('domainAccount')
