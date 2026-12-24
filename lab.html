@@ -141,7 +141,15 @@ body:has(#labConsole.expanded){overflow:hidden}
  #directoryPane{border-left:0;border-top:3px solid #c6d4de}
  #directoryBar{flex-wrap:wrap}
 }
-</style><script src="directory.js?v=ad-admin1"></script><script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("wii-lab-embed")</script><style>.wii-lab-embed body>nav,.wii-lab-embed .history,.wii-lab-embed .lab-legal{display:none!important}.wii-lab-embed main{max-width:none;margin:0;padding:10px}.wii-lab-embed .topology{padding:10px}.wii-lab-embed #nodes{gap:6px}.wii-lab-embed #nodes button{min-width:0;padding:8px}.wii-lab-embed .bench{margin:10px 0}.wii-lab-embed #directoryPane .ad-items,.wii-lab-embed #directoryPane .ad-tree,.adOnly #directoryPane .ad-items,.adOnly #directoryPane .ad-tree{max-height:none}.wii-lab-embed #directoryPane #domainExplorer{padding:10px}.wii-lab-embed .notice{font-size:12px;margin-bottom:8px}.wii-lab-embed #screen.manager.adOnly{min-height:420px}</style><body><nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=6"></script><main><header><div><h1 style="font-size:12px;line-height:1.5;letter-spacing:normal;margin:0 0 8px"><strong>Virtual Lab</strong></h1></div><div class="actions"><button id="saveLab">Take snapshot</button><button id="restore" disabled>Restore</button><button id="resetLab">Reset lab</button></div></header>
+</style><script src="directory.js?v=ad-admin1"></script><script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("wii-lab-embed")</script><style>
+/* Hide only the nested site navigation, even after the shared nav script applies its styles. */
+#screen #domainExplorer .ad-heading strong{color:#fff}
+#screen .pc-auth-notice{margin:12px 0;padding:12px 14px;border:1px solid #b7d6c9;border-left:4px solid #127569;border-radius:8px;background:#e1f2ea;color:#173e39}
+#screen .pc-auth-notice strong{display:block;color:inherit;font-size:15px;letter-spacing:normal;text-transform:none;line-height:1.35;margin:0 0 4px}
+#screen .pc-auth-notice p{color:inherit;font-size:13px;line-height:1.5;margin:0}
+#screen .pc-auth-notice[data-state="warning"]{background:#fff3dd;border-color:#e6c995;border-left-color:#a65f0b;color:#74440b}
+#screen .pc-auth-notice[data-state="danger"]{background:#fce8e6;border-color:#e2b7b2;border-left-color:#b92d27;color:#882721}
+html.wii-lab-embed body>nav.wii-permanent-nav,.wii-lab-embed body>nav,.wii-lab-embed .history,.wii-lab-embed .lab-legal{display:none!important}.wii-lab-embed main{max-width:none;margin:0;padding:10px}.wii-lab-embed .topology{padding:10px}.wii-lab-embed #nodes{gap:6px}.wii-lab-embed #nodes button{min-width:0;padding:8px}.wii-lab-embed .bench{margin:10px 0}.wii-lab-embed #directoryPane .ad-items,.wii-lab-embed #directoryPane .ad-tree,.adOnly #directoryPane .ad-items,.adOnly #directoryPane .ad-tree{max-height:none}.wii-lab-embed #directoryPane #domainExplorer{padding:10px}.wii-lab-embed .notice{font-size:12px;margin-bottom:8px}.wii-lab-embed #screen.manager.adOnly{min-height:420px}</style><body><nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=6"></script><main><header><div><h1 style="font-size:12px;line-height:1.5;letter-spacing:normal;margin:0 0 8px"><strong>Virtual Lab</strong></h1></div><div class="actions"><button id="saveLab">Take snapshot</button><button id="restore" disabled>Restore</button><button id="resetLab">Reset lab</button></div></header>
 <div class="notice">Independent WII training simulation of directory administration. No real machines or credentials. Refreshing resets this lab session.</div>
 <div class="topology">
 <div class="network"><b>Virtual switch</b> <span>LAB.TEST · 192.168.10.0/24</span> <span id="online"></span></div>
@@ -201,6 +209,25 @@ function diagnostics(){
  $('checkHint').textContent=issue<0?'All machines are connected to the virtual switch. Select a machine to inspect it.':'Select '+machines[issue][0]+' and choose '+(!s.on[issue]?'Power on':'Connect NIC')+' to restore its connection.'
  $('results').innerHTML=machines.map(([name],i)=>'<button type="button" data-vm="'+i+'" class="'+(faults[i]?'fault':'')+'"><b>'+name+(i===vm?' · Current':'')+'</b><small>'+ip(i)+'</small><small>'+(faults[i]||(i===vm?'Connected':up(vm)?'Reachable':'Source offline'))+'</small></button>').join('')
 }
+function pcAuthFeedback(account, connected){
+ const state=LabDirectory.accountStatus(account)
+ if(!connected)return {state:'danger',title:'Domain unavailable',detail:'Reconnect PC01 and DC01 to the virtual network before attempting sign-in.'}
+ if(state==='Disabled')return {state:'danger',title:'Account disabled',detail:'Sign-in is denied. An authorized IT administrator must enable the account in DC01.'}
+ if(state==='Locked')return {state:'danger',title:'Account locked',detail:'3 of 3 failed sign-in attempts. Sign-in is denied until an authorized IT administrator unlocks the account in DC01.'}
+ if(state!=='Enabled')return {state:'warning',title:'Select an account',detail:'Choose a fictional employee account to continue.'}
+ const failed=Number(account.failed)||0
+ return failed>0
+  ?{state:'warning',title:'Incorrect password',detail:failed+' of 3 failed sign-in attempts. '+(3-failed)+' attempt'+(failed===2?'':'s')+' remaining before lockout.'}
+  :{state:'ready',title:'Account enabled',detail:'0 of 3 failed sign-in attempts. Ready for simulated sign-in.'}
+}
+function updatePCAccountFeedback(){
+ const selected=$('domainAccount'),notice=$('pcAuthNotice')
+ if(!selected||!notice)return
+ const feedback=pcAuthFeedback(LabDirectory.user(s.ad,selected.value),up(0)&&up(2))
+ notice.dataset.state=feedback.state
+ $('pcAuthTitle').textContent=feedback.title
+ $('pcAuthDetail').textContent=feedback.detail
+}
 function render(){
  diagnostics()
 
@@ -229,10 +256,10 @@ function render(){
   const pc=s.ad.objects.find(o=>o.name==='PC01'&&o.type==='Computer')
   const settings=LabDirectory.settings(s.ad,pc)
   if(!s.login&&settings['Sign-in banner'])body+='<div class="ad-rule">'+settings['Sign-in banner']+'</div>'
-  if(!s.login)body+=users.length?'<label>Work account<select id="domainAccount">'+users.map(o=>'<option value="'+o.account+'" '+(o.account===s.who?'selected':'')+'>'+o.account+'@lab.test · '+LabDirectory.accountStatus(o)+'</option>').join('')+'</select></label>'+btn('login','Simulate sign-in','solid')+btn('badlogin','Simulate wrong password')+'<p>Choose a fictional account. Three wrong attempts trigger the lab lockout rule. No real password is required.</p>':'<p>Create a fictional user in DC01 → Directory first.</p>'
+  if(!s.login)body+=users.length?'<label>Work account<select id="domainAccount">'+users.map(o=>'<option value="'+o.account+'" '+(o.account===s.who?'selected':'')+'>'+o.account+'@lab.test · '+LabDirectory.accountStatus(o)+'</option>').join('')+'</select></label>'+btn('login','Simulate sign-in','solid')+btn('badlogin','Simulate wrong password')+'<div id="pcAuthNotice" class="pc-auth-notice" role="status" aria-live="polite" aria-atomic="true"><strong id="pcAuthTitle">Account status</strong><p id="pcAuthDetail"></p></div><p>Choose a fictional account. Three wrong attempts trigger the lab lockout rule. No real password is required.</p>':'<p>Create a fictional user in DC01 → Directory first.</p>'
   else{
    const user=users.find(o=>o.account===s.who)
-   body+=tile('Signed in as',s.who+'@lab.test')+btn('open','Open TeamDocs','solid')+(s.file&&up(1)&&up(2)&&LabDirectory.shareRead(s)?'<p>Welcome.txt · Welcome to the team!</p>':'')+btn('logout','Sign out')+'<p>TeamDocs access follows the configured user or security-group membership in this lab.</p>'
+   body+='<div class="pc-auth-notice" data-state="ready" role="status"><strong>Sign-in successful</strong><p>Domain authentication completed in this simulation.</p></div>'+tile('Signed in as',s.who+'@lab.test')+btn('open','Open TeamDocs','solid')+(s.file&&up(1)&&up(2)&&LabDirectory.shareRead(s)?'<p>Welcome.txt · Welcome to the team!</p>':'')+btn('logout','Sign out')+'<p>TeamDocs access follows the configured user or security-group membership in this lab.</p>'
    const prefs=LabDirectory.settings(s.ad,user)
    body+='<div style="padding:12px;margin:10px 0;background:'+({'Ocean':'#c9e6fa','Forest':'#d3edda'}[prefs['Desktop wallpaper']]||'#eef3fa')+'">'+btn('panel','Control Panel')+'<div id="policyMessage" role="status"></div></div>'
    body+='<h4>User policies</h4>'+LabDirectory.result(s.ad,user)
@@ -241,6 +268,11 @@ function render(){
  }
  }
  screen.innerHTML='<div class="window"><div class="titlebar">'+title+'</div><div class="inside">'+body+'</div></div>'
+ const accountSelect=$('domainAccount')
+ if(accountSelect){
+  accountSelect.addEventListener('change',updatePCAccountFeedback)
+  updatePCAccountFeedback()
+ }
 }
 const tools=[
  ['Overview','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
@@ -393,7 +425,9 @@ function act(a){
  if(a==='login'||a==='badlogin'){
   const account=$('domainAccount')?.value;s.who=account||'';
   const attempt=LabDirectory.attemptSignIn(s.ad,account,a==='badlogin');
-  s.login=attempt.ok;s.file=false;LabDirectory.syncLab(s);render();return say(attempt.message)
+  s.login=attempt.ok;s.file=false;LabDirectory.syncLab(s);render();say(attempt.message)
+  if(!attempt.ok)$('screen').querySelector('button[data-act="'+a+'"]')?.focus({preventScroll:true})
+  return
  }
  if(a==='unshare'){s.share=false;s.sharePrincipal=null;s.file=false;s.wizard=false;render();return say('TeamDocs share removed.')}
  if(a==='open'){
