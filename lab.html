@@ -116,7 +116,7 @@ body:has(#labConsole.expanded){overflow:hidden}
 #results .fault b{color:#a13c17}
 #checks p{margin:0;padding:0 18px 12px;font-size:13px}
 @media(max-width:680px){#labConsole.expanded #toolbar{position:static}#toolbar .controls button{font-size:12px;padding:7px 9px}#toolbar .controls{gap:6px}}
-</style><link rel="stylesheet" href="navigation.css?v=8"><link rel="stylesheet" href="infrastructure.css"><link rel="stylesheet" href="directory.css?v=ad-admin1">
+</style><link rel="stylesheet" href="navigation.css?v=8"><link rel="stylesheet" href="infrastructure.css"><link rel="stylesheet" href="directory.css?v=ad-console3">
 <style>
 /* Dedicated server tools and directory workspaces. */
 #screen.manager.directory-view{display:block;min-height:450px}
@@ -125,9 +125,9 @@ body:has(#labConsole.expanded){overflow:hidden}
 #directoryBar b{margin-right:auto}
 #screen.manager #directoryBar button,#screen.manager .mgrtop button{padding:7px 12px;background:transparent;color:white;border-color:#ffffff80;margin:0;font-size:13px}
 #screen.manager #directoryBar button:hover,#screen.manager .mgrtop button:hover{background:#fff;color:#10685f}
-#directoryPane #domainExplorer{padding:clamp(12px,2vw,20px)}
+#directoryPane #domainExplorer{padding:8px}
 #directoryPane .ad-tools{gap:5px}
-#directoryPane .ad-tree,#directoryPane .ad-items{max-height:min(520px,65vh);overflow:auto}
+
 #directoryPane p{font-size:13px;margin:12px 0}
 #directoryPane .ad-hint{margin-bottom:0}
 #screen.manager .server-work{padding:clamp(14px,2vw,24px);width:100%}
@@ -140,10 +140,10 @@ body:has(#labConsole.expanded){overflow:hidden}
 #screen.manager .server-identity{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#e1f2ef;border:1px solid #c4ddd3;padding:14px 16px;border-radius:10px}
 #screen.manager .server-identity b{font-size:16px;display:block;margin-bottom:4px}
 #screen.manager .server-identity small{color:#42655c}
-@media(max-width:600px){#directoryPane .ad-tree{max-height:200px}#directoryPane .ad-items{max-height:420px}}
-</style><script src="directory.js?v=ad-server-start2"></script><script>if(new URLSearchParams(location.search).get("embed")==="1"||location.protocol==="file:")document.documentElement.classList.add("wii-lab-embed")</script><style>
+
+</style><script src="directory.js?v=ad-console3"></script><script>if(new URLSearchParams(location.search).get("embed")==="1"||location.protocol==="file:")document.documentElement.classList.add("wii-lab-embed")</script><style>
 /* Hide only the nested site navigation, even after the shared nav script applies its styles. */
-#screen #domainExplorer .ad-heading strong{color:#fff}
+
 /* Original WII enterprise access surface — not an operating-system replica. */
 #screen.endpoint-screen{display:block!important;padding:clamp(12px,2vw,24px);background:linear-gradient(135deg,#163a39,#276a68 60%,#407e7b);min-height:540px}
 /* Default Windows profile landscape supplied by the site owner.
@@ -185,7 +185,7 @@ body:has(#labConsole.expanded){overflow:hidden}
 #screen .pc-auth-notice p{color:inherit;font-size:13px;line-height:1.5;margin:0}
 #screen .pc-auth-notice[data-state="warning"]{background:#fff3dd;border-color:#e6c995;border-left-color:#a65f0b;color:#74440b}
 #screen .pc-auth-notice[data-state="danger"]{background:#fce8e6;border-color:#e2b7b2;border-left-color:#b92d27;color:#882721}
-html.wii-lab-embed body>nav.wii-permanent-nav,.wii-lab-embed body>nav,.wii-lab-embed .history,.wii-lab-embed .lab-legal{display:none!important}.wii-lab-embed main{max-width:none;margin:0;padding:10px}.wii-lab-embed .topology{padding:10px}.wii-lab-embed #nodes{gap:6px}.wii-lab-embed #nodes button{min-width:0;padding:8px}.wii-lab-embed .bench{margin:10px 0}.wii-lab-embed #directoryPane .ad-items{max-height:440px}.wii-lab-embed #directoryPane #domainExplorer{padding:10px}.wii-lab-embed .notice{font-size:12px;margin-bottom:8px}.wii-lab-embed #screen.manager.directory-view{min-height:420px}/* WII original server desktop chrome. Tools remain isolated in a single window. */
+html.wii-lab-embed body>nav.wii-permanent-nav,.wii-lab-embed body>nav,.wii-lab-embed .history,.wii-lab-embed .lab-legal{display:none!important}.wii-lab-embed main{max-width:none;margin:0;padding:10px}.wii-lab-embed .topology{padding:10px}.wii-lab-embed #nodes{gap:6px}.wii-lab-embed #nodes button{min-width:0;padding:8px}.wii-lab-embed .bench{margin:10px 0}.wii-lab-embed #directoryPane #domainExplorer{padding:6px}.wii-lab-embed .notice{font-size:12px;margin-bottom:8px}.wii-lab-embed #screen.manager.directory-view{min-height:420px}/* WII original server desktop chrome. Tools remain isolated in a single window. */
 #screen.manager.server-desktop{position:relative;display:flex;flex-direction:column;min-height:0;padding:0;background:#132e35;border:0;color:#eef8f5;overflow:hidden}
 .server-stage{height:clamp(510px,70vh,790px);position:relative;min-height:0;overflow:hidden;background:linear-gradient(145deg,#18383c 0%,#194a4c 52%,#102a38 100%)}
 .server-wall{height:100%;position:relative;padding:22px;overflow:hidden;background:radial-gradient(ellipse at 72% 30%,#3b716b77,transparent 58%),linear-gradient(132deg,#1a363d,#24595b 58%,#182d40)}

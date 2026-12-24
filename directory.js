@@ -96,25 +96,66 @@ function syncLab(s){s.user=!!allowed(user(s.ad,'maya'));if(s.login&&!allowed(use
 function mount(el,s,render,say,initialMode="folder"){
  const d=s.ad,button=(label,a,id=0,cl='')=>'<button type="button" class="'+cl+'" data-do="'+a+'" data-id="'+id+'">'+esc(label)+'</button>';
  let mode=['users','groups','policies','requests'].includes(initialMode)?initialMode:'folder',query='';
+ // UI-only tree expansion state. Directory objects and account state stay in d.
+ const collapsed=new Set();
  const folders=()=>d.objects.filter(isFolder);
- function selector(id,type,object){const candidates=[{id:0},...folders().filter(f=>!['OU','GPO'].includes(type)||f.type==='OU')].filter(f=>!object||!descendant(d,f.id,object.id));return '<label>Location<select name="parent">'+candidates.map(o=>'<option value="'+o.id+'" '+(o.id===id?'selected':'')+'>'+esc(path(d,o.id))+'</option>').join('')+'</select></label>'}
- function tree(id=0,n=0){return folders().filter(o=>o.parent===id).map(o=>'<div class="ad-branch" style="--depth:'+Math.min(n,6)+'">'+button(o.name,'folder',o.id)+'</div>'+tree(o.id,n+1)).join('')}
+ const selector=(id,type,object)=>{const candidates=[{id:0},...folders().filter(f=>!['OU','GPO'].includes(type)||f.type==='OU')].filter(f=>!object||!descendant(d,f.id,object.id));return '<label>Location<select name="parent">'+candidates.map(o=>'<option value="'+o.id+'" '+(o.id===id?'selected':'')+'>'+esc(path(d,o.id))+'</option>').join('')+'</select></label>'};
+ const glyphs={
+  root:'M3 5h18v14H3z M3 9h18 M7 14h4 M7 17h9',
+  folder:'M3 7V4h7l3 3h8v13H3z M3 10h18',
+  OU:'M3 7V4h7l3 3h8v13H3z M8 14h8 M12 11v6',
+  User:'M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8 M4 21v-2a8 6 0 0 1 16 0v2z',
+  Group:'M8 4a3 3 0 1 0 0 6 3 3 0 1 0 0-6 M3 20v-3a5 5 0 0 1 10 0v3z M16 5a3 3 0 0 1 0 6 M16 14a5 5 0 0 1 5 5v1',
+  Computer:'M3 4h18v13H3z M12 17v4 M8 21h8',
+  GPO:'M5 3h14v18H5z M9 8h6 M9 13l2 2 4-4 M9 18h6',
+  requests:'M4 12a8 8 0 1 1 3 6 M4 12V5 M4 12h7 M12 8v4l3 2',
+  up:'M12 20V4 M6 10l6-6 6 6'
+ };
+ const glyph=(key)=>'<svg class="ad-glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="'+(glyphs[key]||glyphs.folder)+'"/></svg>';
+ const action=(label,a,id=0,cl='',symbol='')=>'<button type="button" class="'+cl+'" data-do="'+a+'" data-id="'+id+'">'+(symbol?glyph(symbol):'')+'<span>'+esc(label)+'</span></button>';
+ const sortByName=(a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'});
+ const modeTitle=()=>mode==='folder'?path(d,d.folder):mode==='policies'?'Group Policy Management':mode==='users'?'Domain users':mode==='requests'?'Password reset requests':'Domain groups';
+ function revealFolder(id){const seen=new Set();let current=id;while(!seen.has(current)){seen.add(current);collapsed.delete(current);if(!current)break;current=get(d,current)?.parent||0}}
+ function treeNode(o,n=0){
+  const id=o?.id||0,name=o?.name||'LAB.TEST',kids=folders().filter(f=>f.parent===id).sort(sortByName),open=!collapsed.has(id);
+  const toggle=kids.length?'<button type="button" class="ad-disclosure" data-do="toggleFolder" data-id="'+id+'" aria-expanded="'+open+'" aria-label="'+esc((open?'Collapse ':'Expand ')+name)+'" title="'+esc((open?'Collapse ':'Expand ')+name)+'"><span aria-hidden="true">'+(open?'−':'+')+'</span></button>':'<span class="ad-disclosure-space" aria-hidden="true"></span>';
+  return '<div class="ad-branch" style="--depth:'+Math.min(n,10)+'"><div class="ad-tree-row">'+toggle+action(name,'folder',id,'ad-folder',o?.type==='OU'?'OU':o?'folder':'root')+'</div></div>'+(open?kids.map(child=>treeNode(child,n+1)).join(''):'')
+ }
  const typeLabel={User:'New user',Computer:'New computer',OU:'New OU',Group:'New group',GPO:'New GPO'};
- const summary=o=>o.type==='User'?o.account+'@lab.test · '+accountStatus(o)+(o.resetRequest==='pending'?' · Password reset requested':''):o.type==='Group'?o.groupType+' · '+(o.members||[]).length+' member(s)':o.type==='GPO'?o.setting+' = '+o.value+(o.disabled?' · Disabled':''):o.type;
- function rows(){const q=query.trim().toLowerCase();const items=d.objects.filter(o=>q?[o.name,o.account,o.type,accountStatus(o)].some(v=>String(v||'').toLowerCase().includes(q)):mode==='policies'?o.type==='GPO':mode==='users'?o.type==='User':mode==='groups'?o.type==='Group':mode==='requests'?o.type==='User'&&o.resetRequest==='pending':o.parent===d.folder);
- return items.length?items.map(o=>'<div class="ad-row"><div>'+button(o.name,isFolder(o)?'folder':'properties',o.id,'ad-object')+'<small>'+esc(summary(o))+(q||mode!=='folder'?' · '+esc(path(d,o.parent)):'')+'</small></div>'+(o.type==='User'?'<span class="ad-state '+accountStatus(o).toLowerCase()+'">'+accountStatus(o)+'</span>':isFolder(o)&&!protectedObject(o)?button('Manage','properties',o.id):'')+'</div>').join(''):'<p>'+(mode==='requests'?'No pending password reset requests.':'No matching objects.')+'</p>'}
+ const objectType=o=>o.type==='OU'?'Organizational unit':o.type==='GPO'?'Group Policy Object':o.type==='Group'?o.groupType+' group':o.type;
+ const summary=o=>o.type==='User'?o.account+'@lab.test'+(o.resetRequest==='pending'?' · Password reset requested':o.resetRequest==='resolved'?' · Reset completed':''):o.type==='Group'?o.account+' · '+(o.members||[]).length+' member(s)':o.type==='GPO'?o.setting+' = '+o.value:o.type==='Computer'?o.name+'.lab.test':d.objects.filter(x=>x.parent===o.id).length+' object(s)';
+ const statusText=o=>o.type==='User'?accountStatus(o):o.type==='GPO'?(o.disabled?'Disabled':'Enabled'):'—';
+ function getItems(){
+  const q=query.trim().toLowerCase();
+  return d.objects.filter(o=>q?[o.name,o.account,o.type,statusText(o),objectType(o),summary(o),path(d,o.parent)].some(v=>String(v||'').toLowerCase().includes(q)):mode==='policies'?o.type==='GPO':mode==='users'?o.type==='User':mode==='groups'?o.type==='Group':mode==='requests'?o.type==='User'&&o.resetRequest==='pending':o.parent===d.folder).sort(sortByName);
+ }
+ function rows(items=getItems()){
+  const showLocation=!!query.trim()||mode!=='folder';
+  return items.length?items.map(o=>{
+   const status=statusText(o),symbol=o.type==='Container'?'folder':o.type;
+   return '<tr><td><div class="ad-name-cell">'+action(o.name,isFolder(o)?'folder':'properties',o.id,'ad-object',symbol)+(isFolder(o)&&!protectedObject(o)?button('Properties','properties',o.id,'ad-folder-props'):'')+'</div></td><td>'+esc(objectType(o))+'</td><td>'+(status==='—'?'<span class="ad-empty-status">—</span>':'<span class="ad-state '+status.toLowerCase()+'">'+esc(status)+'</span>')+'</td><td><div class="ad-object-detail">'+esc(summary(o))+'</div>'+(showLocation?'<small class="ad-object-location">'+esc(path(d,o.parent))+'</small>':'')+'</td></tr>'
+  }).join(''):'<tr><td colspan="4" class="ad-empty">'+(mode==='requests'&&!query.trim()?'No pending password reset requests.':'No matching objects.')+'</td></tr>'
+ }
+ const contextHeader=(title)=>'<div class="ad-console-header"><div class="ad-console-identity">'+glyph('root')+'<b>'+esc(title)+'</b><span>LAB.TEST</span></div><span class="ad-live">Connected · Simulation</span></div>';
+ const challenge='<details class="ad-mission"><summary>Practice challenges</summary><ol><li>Unlock Alex Morgan, enroll PC01 in Device settings and test sign-in.</li><li>Create a Support OU and a fictional user. Move the user, link a Control Panel restriction and test it on PC01.</li><li>Add the user to TeamDocs Readers, grant that security group access on SRV01 and verify access on PC01. Remove membership and retry.</li><li>For the original TeamDocs exercise, create Maya Chen with sign-in maya.</li></ol></details><p class="ad-console-note">Fictional data only. Membership is direct, policy changes apply immediately and failed sign-in locks a user after three attempts in this training model.</p>';
  function list(){
-  el.innerHTML='<div class="ad-heading"><div><strong>Directory administration</strong><small>DC01 · LAB.TEST</small></div><span class="ad-live">Connected</span></div><div class="ad-tools">'+Object.entries(typeLabel).map(([k,l])=>button('+ '+l,k)).join('')+'</div><div class="ad-filters">'+button('Users','users')+button('Groups','groups') +button('Group Policy','policies')+button('Reset requests ('+d.objects.filter(o=>o.resetRequest==='pending').length+')','requests')+'<label class="ad-search">Search directory<input id="adSearch" type="search" placeholder="Name, account or status" autocomplete="off"></label></div><div class="ad-split"><div class="ad-tree">'+button('LAB.TEST','folder')+tree()+'</div><div class="ad-items"><strong id="adLocation">'+esc(mode==='folder'?path(d,d.folder):mode==='policies'?'Group Policy Management':mode==='users'?'Domain users':mode==='requests'?'Password reset requests':'Domain groups')+'</strong><div id="adRows">'+rows()+'</div></div></div><details class="ad-mission"><summary>Practice challenges</summary><ol><li>Unlock Alex Morgan, enroll PC01 in Device settings and test sign-in.</li><li>Create a Support OU and a fictional user. Move the user, link a Control Panel restriction and test it on PC01.</li><li>Add the user to TeamDocs Readers, grant that security group access on SRV01 and verify access on PC01. Remove membership and retry.</li><li>For the original TeamDocs exercise, create Maya Chen with sign-in maya.</li></ol></details><p>Fictional data only. Membership is direct, policy changes apply immediately and failed sign-in locks a user after three attempts in this training model.</p>';
-  if(mode==='folder')el.querySelector('[data-do="folder"][data-id="'+d.folder+'"]')?.setAttribute('aria-current','true');
+  const items=getItems();
+  const up=mode==='folder'&&d.folder!==0?action('Up','up',0,'ad-command ad-up','up'):'';
+  el.innerHTML='<div class="ad-console">'+contextHeader('Directory console')+
+   '<div class="ad-tools ad-commandbar" aria-label="Create directory objects">'+Object.entries(typeLabel).map(([k,l])=>action(l,k,0,'ad-command',k)).join('')+'</div>'+
+   '<div class="ad-split"><div class="ad-tree" aria-label="Directory navigation"><div class="ad-tree-label">Directory tree</div><div class="ad-tree-nodes">'+treeNode(null)+'</div><div class="ad-tree-label ad-view-label">Directory views</div><div class="ad-filters">'+action('Domain users','users',0,'ad-view','User')+action('Domain groups','groups',0,'ad-view','Group')+action('Group Policy','policies',0,'ad-view','GPO')+action('Reset requests ('+d.objects.filter(o=>o.resetRequest==='pending').length+')','requests',0,'ad-view','requests')+'</div></div>'+
+   '<div class="ad-items"><div class="ad-location-bar">'+up+'<strong id="adLocation">'+esc(query.trim()?'Search results':modeTitle())+'</strong><label class="ad-search"><span>Search</span><input id="adSearch" type="search" placeholder="Name, account or status" autocomplete="off"></label></div>'+
+   '<div class="ad-table-scroll" tabindex="0" role="region" aria-label="Directory object list"><table class="ad-table"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Details</th></tr></thead><tbody id="adRows">'+rows(items)+'</tbody></table></div><div class="ad-statusbar"><span id="adCount" role="status">'+items.length+' object(s)</span><span>DC01 · LAB.TEST</span></div></div></div>'+challenge+'</div>';
+  if(mode==='folder')el.querySelector('.ad-folder[data-id="'+d.folder+'"]')?.setAttribute('aria-current','true');
   else el.querySelector('[data-do="'+mode+'"]')?.setAttribute('aria-current','true');
-  const field=el.querySelector('#adSearch');field.value=query;field.oninput=()=>{query=field.value;el.querySelector('#adRows').innerHTML=rows();el.querySelector('#adLocation').textContent=query?'Search results':mode==='folder'?path(d,d.folder):mode==='users'?'Domain users':mode==='groups'?'Domain groups':mode==='requests'?'Password reset requests':'Group Policy Management'}
+  const field=el.querySelector('#adSearch');field.value=query;field.oninput=()=>{query=field.value;const matches=getItems();el.querySelector('#adRows').innerHTML=rows(matches);el.querySelector('#adLocation').textContent=query.trim()?'Search results':modeTitle();el.querySelector('#adCount').textContent=matches.length+' object(s)'}
  }
  function finish(message,folder){if(folder!==undefined)d.folder=folder;syncLab(s);render();say(message)}
  function form(type,o){
   const editing=!!o,policy=type==='GPO',group=type==='Group',u=type==='User',locked=protectedObject(o);
   let parent=o?.parent??(get(d,d.folder)?.type==='Container'&&['OU','GPO'].includes(type)?0:d.folder||({User:1,Computer:2,Group:10}[type]||0));
   const opt=a=>a.map(v=>'<option>'+esc(v)+'</option>').join('');
-  el.innerHTML='<form class="ad-form"><strong>'+esc(editing?o.name+' · '+type:typeLabel[type])+'</strong>'+
+  el.innerHTML='<div class="ad-property-sheet">'+contextHeader(editing?'Object properties':'Create directory object')+'<div class="ad-property-nav">'+button('← Directory console','back')+'<span>'+esc(editing?path(d,o.parent):modeTitle())+'</span></div><form class="ad-form"><div class="ad-form-title">'+glyph(type)+'<h3>'+esc(editing?o.name+' · '+objectType(o):typeLabel[type])+'</h3></div>'+
    '<label>'+({User:'Display name',Computer:'Computer name',OU:'Organizational unit name',Group:'Group name',GPO:'Group Policy Object name'}[type]||'Name')+'<input name="title" value="'+esc(o?.name||'')+'" required maxlength="48" '+(locked?'disabled':'')+'></label>'+
    (u||group?'<label>'+(u?'Sign-in name · @lab.test':'Group account name')+'<input name="account" value="'+esc(o?.account||'')+'" required maxlength="29" '+(locked?'disabled':'')+'></label>':'')+
    (u&&!editing?'<div class="ad-rule">Fictional practice password only. Leave both fields empty to use the public starter password <b>WII-Lab-2026!</b>. To choose your own, start with WII-Lab- and use 12 to 64 characters. Never enter a real password.</div><label>Practice password (optional)<input type="password" id="adNewPassword" autocomplete="new-password" maxlength="64"></label><label>Confirm practice password<input type="password" id="adConfirmPassword" autocomplete="new-password" maxlength="64"></label>':'')+
@@ -127,7 +168,7 @@ function mount(el,s,render,say,initialMode="folder"){
    (editing&&group?'<h4>Group members</h4>'+((o.members||[]).map(id=>{const m=get(d,id);return m?'<div class="ad-row"><span>'+esc(m.name)+'</span>'+button('Remove','removeMember',id)+'</div>':''}).join('')||'<p>No members yet.</p>')+'<label>Add direct user member<select id="adMember"><option value="">Select user</option>'+d.objects.filter(x=>x.type==='User'&&x.id!==4&&!(o.members||[]).includes(x.id)).map(x=>'<option value="'+x.id+'">'+esc(x.name+' · '+x.account)+'</option>').join('')+'</select></label>'+button('Add member','addMember',o.id):'')+
    (editing&&u?'<h4>Member of</h4><p>'+esc(d.objects.filter(g=>g.type==='Group'&&(g.members||[]).includes(o.id)).map(g=>g.name+' ('+g.groupType+')').join(', ')||'No direct group memberships')+'</p>':'')+
    (editing&&patterns[type]?'<h4>Resultant policy</h4>'+result(d,o):'')+
-   '<p role="alert"></p><div class="ad-tools">'+(!locked?'<button type="submit">'+(editing?'Save changes':policy?'Create and link':'Create '+type.toLowerCase())+'</button>':'')+(editing&&!locked&&!(o.type==='Computer'&&workstationNames.includes(o.name))?button('Delete object','delete',o.id,'ad-danger'):'')+button(editing?'Back':'Cancel','back')+'</div></form>';
+   '<p role="alert"></p><div class="ad-tools">'+(!locked?'<button type="submit">'+(editing?'Save changes':policy?'Create and link':'Create '+type.toLowerCase())+'</button>':'')+(editing&&!locked&&!(o.type==='Computer'&&workstationNames.includes(o.name))?button('Delete object','delete',o.id,'ad-danger'):'')+button(editing?'Back':'Cancel','back')+'</div></form></div>';
   const f=el.querySelector('form'),c=f.elements,error=t=>el.querySelector('[role=alert]').textContent=t;
   if(c.state)c.state.value=o?.disabled?'Disabled':'Enabled';
   if(c.groupType)c.groupType.value=o?.groupType||'Security';
@@ -170,7 +211,9 @@ function mount(el,s,render,say,initialMode="folder"){
   }catch(err){if(f.isConnected)error(err.message)}finally{busy=false}};
  }
  el.onclick=e=>{const b=e.target.closest('[data-do]');if(!b)return;const id=+b.dataset.id,a=b.dataset.do;
-  if(a==='folder'){d.folder=id;mode='folder';query='';list()}
+  if(a==='folder'){if(id!==0&&!isFolder(get(d,id)))return;d.folder=id;mode='folder';query='';revealFolder(id);list();el.querySelector('.ad-folder[data-id="'+id+'"]')?.focus?.({preventScroll:true})}
+  else if(a==='toggleFolder'){if(collapsed.has(id))collapsed.delete(id);else collapsed.add(id);list();el.querySelector('[data-do="toggleFolder"][data-id="'+id+'"]')?.focus?.({preventScroll:true})}
+  else if(a==='up'){if(mode==='folder'&&d.folder!==0){d.folder=get(d,d.folder)?.parent||0;query='';revealFolder(d.folder);list()}}
   else if(['policies','users','groups','requests'].includes(a)){mode=a;query='';list()}
   else if(a==='back')list();
   else if(a==='properties'){const o=get(d,id);if(o)form(o.type,o)}
