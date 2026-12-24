@@ -116,7 +116,7 @@ body:has(#labConsole.expanded){overflow:hidden}
 #results .fault b{color:#a13c17}
 #checks p{margin:0;padding:0 18px 12px;font-size:13px}
 @media(max-width:680px){#labConsole.expanded #toolbar{position:static}#toolbar .controls button{font-size:12px;padding:7px 9px}#toolbar .controls{gap:6px}}
-</style><link rel="stylesheet" href="navigation.css?v=8"><link rel="stylesheet" href="infrastructure.css"><link rel="stylesheet" href="directory.css">
+</style><link rel="stylesheet" href="navigation.css?v=8"><link rel="stylesheet" href="infrastructure.css"><link rel="stylesheet" href="directory.css?v=ad-admin1">
 <style>
 #screen.manager.paired{display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);grid-template-rows:auto 1fr}
 .paired .mgrbody,.paired .mgrtop{min-width:0}
@@ -141,8 +141,8 @@ body:has(#labConsole.expanded){overflow:hidden}
  #directoryPane{border-left:0;border-top:3px solid #c6d4de}
  #directoryBar{flex-wrap:wrap}
 }
-</style><script src="directory.js"></script><body><nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=6"></script><main><header><div><h1 style="font-size:12px;line-height:1.5;letter-spacing:normal;margin:0 0 8px"><strong>Virtual Lab</strong></h1></div><div class="actions"><button id="saveLab">Take snapshot</button><button id="restore" disabled>Restore</button><button id="resetLab">Reset lab</button></div></header>
-<div class="notice">Independent training simulation. No real machines or credentials. Refreshing resets the lab.</div>
+</style><script src="directory.js?v=ad-admin1"></script><script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.classList.add("wii-lab-embed")</script><style>.wii-lab-embed body>nav,.wii-lab-embed .history,.wii-lab-embed .lab-legal{display:none!important}.wii-lab-embed main{max-width:none;margin:0;padding:10px}.wii-lab-embed .topology{padding:10px}.wii-lab-embed #nodes{gap:6px}.wii-lab-embed #nodes button{min-width:0;padding:8px}.wii-lab-embed .bench{margin:10px 0}.wii-lab-embed #directoryPane .ad-items,.wii-lab-embed #directoryPane .ad-tree,.adOnly #directoryPane .ad-items,.adOnly #directoryPane .ad-tree{max-height:none}.wii-lab-embed #directoryPane #domainExplorer{padding:10px}.wii-lab-embed .notice{font-size:12px;margin-bottom:8px}.wii-lab-embed #screen.manager.adOnly{min-height:420px}</style><body><nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=6"></script><main><header><div><h1 style="font-size:12px;line-height:1.5;letter-spacing:normal;margin:0 0 8px"><strong>Virtual Lab</strong></h1></div><div class="actions"><button id="saveLab">Take snapshot</button><button id="restore" disabled>Restore</button><button id="resetLab">Reset lab</button></div></header>
+<div class="notice">Independent WII training simulation of directory administration. No real machines or credentials. Refreshing resets this lab session.</div>
 <div class="topology">
 <div class="network"><b>Virtual switch</b> <span>LAB.TEST · 192.168.10.0/24</span> <span id="online"></span></div>
 <div id="nodes" aria-label="Select a virtual machine"></div>
@@ -157,7 +157,7 @@ body:has(#labConsole.expanded){overflow:hidden}
 
 </div>
 <a class="history" href="/network">Open Network Simulator &rarr;</a><ol hidden id="events"></ol>
-<p class="notice">Windows Server and Windows are trademarks of the Microsoft group of companies. This independent lab is not affiliated with or endorsed by Microsoft.</p></main><script>(()=>{
+<p class="notice lab-legal">Microsoft product names are used for educational reference. This original browser simulation does not run Microsoft Active Directory or Windows Server and is not affiliated with or endorsed by Microsoft.</p></main><script>(()=>{
 const $=id=>document.getElementById(id)
 const machines=[
  ['DC01','Domain controller','Windows Server',10,4,'M12 3l9 4v5q0 6-9 10Q3 18 3 12V7z M8 12l3 3 5-6'],
@@ -165,7 +165,7 @@ const machines=[
  ['PC01','Client PC','Windows 11',30,4,'M2 4h20v13H2z M12 17v4 M7 21h10'],
  ['LIN01','Linux system','Ubuntu Server',40,2,'M2 3h20v18H2z M6 8l4 4-4 4 M13 16h5']
 ]
-const init=()=>({ad:LabDirectory.init(),who:"maya",views:[0,0],wizard:false,log:[],on:[true,true,true,true],lan:[true,true,true,true],user:false,share:false,joined:false,login:false,file:false,ping:false,lines:['Ubuntu Server  ·  LIN01','Type help to see the simulated commands.']})
+const init=()=>({ad:LabDirectory.init(),who:"maya",views:[0,0],wizard:false,log:[],on:[true,true,true,true],lan:[true,true,true,true],user:false,share:false,sharePrincipal:null,joined:false,login:false,file:false,ping:false,lines:['Ubuntu Server  ·  LIN01','Type help to see the simulated commands.']})
 let s=init(),vm=0,snap=null
 const ip=i=>'192.168.10.'+machines[i][3]
 const up=i=>s.on[i]&&s.lan[i]
@@ -225,14 +225,14 @@ function render(){
  body='<small>PC01　/　'+(s.joined?'LAB.TEST':'WORKGROUP')+'</small><h3>'+(s.login?'Network drives':s.joined?'Domain sign-in':'Computer name and domain')+'</h3>'
  if(!s.joined)body+=tile('Preferred DNS server',ip(0))+tile('Domain','LAB.TEST')+btn('join','Join domain & simulate restart','solid')
  else {
-  const users=s.ad.objects.filter(o=>o.type==='User'&&o.id!==4&&!o.disabled)
+  const users=s.ad.objects.filter(o=>o.type==='User'&&o.id!==4)
   const pc=s.ad.objects.find(o=>o.name==='PC01'&&o.type==='Computer')
   const settings=LabDirectory.settings(s.ad,pc)
   if(!s.login&&settings['Sign-in banner'])body+='<div class="ad-rule">'+settings['Sign-in banner']+'</div>'
-  if(!s.login)body+=users.length?'<label>Work account<select id="domainAccount">'+users.map(o=>'<option value="'+o.account+'">'+o.account+'@lab.test</option>').join('')+'</select></label>'+btn('login','Simulate sign-in','solid'):'<p>Create or enable a fictional user in DC01 → Directory first.</p>'
+  if(!s.login)body+=users.length?'<label>Work account<select id="domainAccount">'+users.map(o=>'<option value="'+o.account+'" '+(o.account===s.who?'selected':'')+'>'+o.account+'@lab.test · '+LabDirectory.accountStatus(o)+'</option>').join('')+'</select></label>'+btn('login','Simulate sign-in','solid')+btn('badlogin','Simulate wrong password')+'<p>Choose a fictional account. Three wrong attempts trigger the lab lockout rule. No real password is required.</p>':'<p>Create a fictional user in DC01 → Directory first.</p>'
   else{
    const user=users.find(o=>o.account===s.who)
-   body+=tile('Signed in as',s.who+'@lab.test')+(s.who==='maya'?btn('open','Open TeamDocs','solid')+(s.file&&up(1)&&up(2)?'<p>Welcome.txt · Welcome to the team, Maya!</p>':''):'<p>TeamDocs is restricted to Maya.</p>')+btn('logout','Sign out')
+   body+=tile('Signed in as',s.who+'@lab.test')+btn('open','Open TeamDocs','solid')+(s.file&&up(1)&&up(2)&&LabDirectory.shareRead(s)?'<p>Welcome.txt · Welcome to the team!</p>':'')+btn('logout','Sign out')+'<p>TeamDocs access follows the configured user or security-group membership in this lab.</p>'
    const prefs=LabDirectory.settings(s.ad,user)
    body+='<div style="padding:12px;margin:10px 0;background:'+({'Ocean':'#c9e6fa','Forest':'#d3edda'}[prefs['Desktop wallpaper']]||'#eef3fa')+'">'+btn('panel','Control Panel')+'<div id="policyMessage" role="status"></div></div>'
    body+='<h4>User policies</h4>'+LabDirectory.result(s.ad,user)
@@ -256,7 +256,7 @@ function table(columns,rows){
  return '<div class="gridview"><table><thead><tr>'+columns.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 const toolButton=(i,t)=>btn('view'+i,t,'tool-link')
-let showAD=true,largeAD=false
+let showAD=true,largeAD=location.hash==="#directory"
 function paneSize(){
  const el=$('screen')
  el.classList.toggle('adOnly',largeAD)
@@ -283,8 +283,10 @@ function manager(screen){
   content='<h4>Forward lookup zone / lab.test</h4>'+table(['Host','Type','Address'],[0,1,...(s.joined?[2]:[]),3].map(i=>[machines[i][0],'A',ip(i)]))+
    '<p>Choose a host to test name resolution via DC01.</p>'+machines.map(([n],i)=>btn('lookup'+i,n)).join(' ')+'<p id="lookup" role="status"></p>'
  }else if(v===5){
+  const principal=LabDirectory.get(s.ad,s.sharePrincipal)
   content='<h4>SRV01 / Shares</h4>'+table(['Folder','Volume','State'],[['TeamDocs','D:\\TeamDocs',s.share?'Shared':'Local only']])+
-  (s.share?'<h4>Share permissions</h4>'+table(['Path','Account','Access'],[['\\\\SRV01\\TeamDocs','LAB\\maya','Read']])+'<p>Open Welcome.txt from '+vmLink(2)+' to verify access.</p>':btn('wizard','+ New share'))
+  (s.share?'<h4>Share permissions</h4>'+table(['Path','Principal','Access'],[['\\\\SRV01\\TeamDocs',principal?'LAB\\'+principal.account:'Deleted principal','Read']])+'<p>Open Welcome.txt from '+vmLink(2)+' to verify access.</p>'+btn('wizard','Change access')+btn('unshare','Remove share'):btn('wizard','+ New share'))+
+  '<p>Practice granting read permission to one fictional user or security group. Distribution groups cannot grant resource access.</p>'
  }else{
   title='Event log'
   content=table(['Local time','Machine','Activity'],s.log.length?s.log:[['—',host,'Lab ready']])
@@ -292,7 +294,7 @@ function manager(screen){
  if(s.wizard){
   title=vm?'New share':'New domain user'
   content='<form id="setup">'+(vm?
-   '<h4>SRV01 / D:\\TeamDocs</h4><p>Give Maya permission to open Welcome.txt without changing files.</p><label>Principal<select name="principal" required><option value="">Select an account</option><option>LAB\\maya</option><option>Everyone</option></select></label><label>Share access<select name="access" required><option value="">Select access</option><option>Read</option><option>Change</option><option>Full control</option></select></label>':
+   '<h4>SRV01 / D:\\TeamDocs</h4><p>Grant a single user or security group permission to open Welcome.txt without changing files.</p><label>Principal<select name="principal" required><option value="">Select an account or group</option>'+s.ad.objects.filter(o=>o.type==='User'&&o.id!==4||o.type==='Group'&&o.groupType==='Security').map(o=>'<option value="'+o.id+'" '+(s.sharePrincipal===o.id?'selected':'')+'>LAB\\'+o.account+' · '+o.type+'</option>').join('')+'</select></label><label>Share access<select name="access" required><option value="">Select access</option><option>Read</option><option>Change</option><option>Full control</option></select></label>':
    '<h4>LAB.TEST / Users</h4><p>Onboard Maya Chen with the sign-in name maya@lab.test. Use fictional details only.</p><label>Display name<input name="display" required maxlength="40" autocomplete="off" placeholder="First and last name"></label><label>Sign-in name<input name="account" required maxlength="40" autocomplete="off" placeholder="name@lab.test"></label>')+
    '<p id="validation" role="alert"></p><button type="submit">'+(vm?'Publish share':'Create user')+'</button> '+toolButton(v,'Cancel')+'</form>'
  }
@@ -304,7 +306,7 @@ function manager(screen){
   if(prior&&prior.model===s.ad&&prior.connected===up(0)&&!prior.stale){
    screen.append(prior)
   }else{
-   screen.insertAdjacentHTML('beforeend','<div id="directoryPane" role="region" aria-label="Active Directory"><div id="directoryBar"><b>Active Directory</b><button id="resizeAD">Expand</button><button id="hideAD" aria-label="Close Active Directory">Close</button></div><div id="domainExplorer"></div></div>')
+   screen.insertAdjacentHTML('beforeend','<div id="directoryPane" role="region" aria-label="Active Directory"><div id="directoryBar"><b>Directory · Active Directory practice</b><button id="resizeAD">Expand</button><button id="hideAD" aria-label="Close Active Directory">Close</button></div><div id="domainExplorer"></div></div>')
    const pane=$('directoryPane')
    pane.model=s.ad;pane.connected=up(0)
    if(up(0))LabDirectory.mount($('domainExplorer'),s,()=>{pane.stale=true;render()},say)
@@ -317,11 +319,13 @@ function manager(screen){
  if(s.wizard)$('setup').onsubmit=e=>{
   e.preventDefault()
   const data=new FormData(e.target)
-  if(vm?data.get('principal')!=='LAB\\maya'||data.get('access')!=='Read':data.get('display').trim().toLowerCase()!=='maya chen'||!['maya','maya@lab.test'].includes(data.get('account').trim().toLowerCase())){
-   $('validation').textContent=vm?'Choose only LAB\\maya and grant Read access.':'Check the display name and sign-in name against the request.'
-   return
+  if(vm){
+   const principal=LabDirectory.get(s.ad,Number(data.get('principal')))
+   if(!principal||!(principal.type==='User'&&principal.id!==4||principal.type==='Group'&&principal.groupType==='Security')||data.get('access')!=='Read'){$('validation').textContent='Choose a fictional user or Security group and grant Read access.';return}
+   s.share=true;s.sharePrincipal=principal.id;s.wizard=false;LabDirectory.syncLab(s);render();say('Read access granted to '+principal.account+'. Test on PC01.');return
   }
-  act(vm?'share':'user')
+  if(data.get('display').trim().toLowerCase()!=='maya chen'||!['maya','maya@lab.test'].includes(data.get('account').trim().toLowerCase())){$('validation').textContent='Check the display name and sign-in name against the request.';return}
+  try{LabDirectory.saveObject(s.ad,'User',{title:'Maya Chen',account:'maya',parent:1,state:'Enabled'});LabDirectory.syncLab(s);s.wizard=false;render();say('Maya is now a domain user. Select SRV01 to share TeamDocs.')}catch(err){$('validation').textContent=err.message}
  }
 }
 
@@ -369,7 +373,6 @@ function act(a){
  }
  if(a==='wizard'){
   if(!up(vm)||!up(0))return say('Connect this server and DC01 first.')
-  if(vm===1&&!s.user)return say('Create Maya’s account on DC01 first.')
   s.wizard=true;return render()
  }
  if(a.startsWith('cmd-'))return run(a.slice(4))
@@ -384,19 +387,21 @@ function act(a){
   $('policyMessage').textContent=LabDirectory.settings(s.ad,u)['Control Panel access']==='Blocked'?'Access blocked by Group Policy.':'Control Panel · System and Security · Devices and Printers'
   return
  }
- if(a==='logout'){s.login=false;render();return say('Signed out of PC01.')}
+ if(a==='logout'){s.login=false;s.file=false;render();return say('Signed out of PC01.')}
  if(a!=='user'&&!up(0))return say('DC01 is unreachable. Check its power and network adapter.')
- if(a==='join')LabDirectory.join(s.ad)
- if(a==='login'){
-  const account=$('domainAccount')?.value
-  if(!s.ad.objects.some(o=>o.type==='User'&&o.account===account&&!o.disabled&&o.id!==4))return say('Select an enabled lab account.')
-  s.who=account;s.login=true;render();return say('Signed in as '+account+'@lab.test.')
+ if(a==='join'){LabDirectory.join(s.ad);s.joined=true;render();return say('Simulated restart complete. PC01 joined LAB.TEST.')}
+ if(a==='login'||a==='badlogin'){
+  const account=$('domainAccount')?.value;s.who=account||'';
+  const attempt=LabDirectory.attemptSignIn(s.ad,account,a==='badlogin');
+  s.login=attempt.ok;s.file=false;LabDirectory.syncLab(s);render();return say(attempt.message)
  }
- if(a==='share'&&!s.user)return say('Create Maya’s account on DC01 first.')
- if(a==='open'&&!up(1))return say('SRV01 is unreachable. Check its power and network adapter.')
- if(a==='open'&&!s.share)return say('Share TeamDocs with Maya on SRV01 first.')
- const [k,msg]={user:['user','Maya is now a domain user. Select SRV01 to share TeamDocs.'],share:['share','Read access granted. Switch to PC01 to test it.'],join:['joined','Simulated restart complete. PC01 joined LAB.TEST.'],login:['login','Signed in as Maya. Open the network share.'],open:['file','Maya opened Welcome.txt. Try ping srv01 on LIN01.']}[a]
- s.wizard=false;s[k]=true;render();say(msg)
+ if(a==='unshare'){s.share=false;s.sharePrincipal=null;s.file=false;s.wizard=false;render();return say('TeamDocs share removed.')}
+ if(a==='open'){
+  if(!up(1))return say('SRV01 is unreachable. Check its power and network adapter.');
+  if(!s.share)return say('Publish TeamDocs on SRV01 first.');
+  if(!s.login||!LabDirectory.shareRead(s)){s.file=false;render();return say('Access denied. Review the user or security-group permission on SRV01 and DC01.')}
+  s.file=true;render();return say(s.who+' opened Welcome.txt. Reading is authorized in this simulation.')
+ }
 }
 document.querySelector('main').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
@@ -409,4 +414,4 @@ $('restore').onclick=()=>{if(snap){({s,vm}=structuredClone(snap));$('events').re
 $('resetLab').onclick=()=>{if(confirm('Reset the lab? Your session snapshot will remain available.')){s=init();vm=0;showAD=true;largeAD=false;render();say('Lab reset. Start on DC01.')}}
 render()
 })()
-</script><script defer src="/audience.js"></script></body></html>
+</script><script>if(new URLSearchParams(location.search).get("embed")!=="1"){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>
