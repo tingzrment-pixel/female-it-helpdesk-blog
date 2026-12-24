@@ -7,7 +7,7 @@ const init=()=>({next:30,folder:0,objects:[
  {id:1,type:'Container',name:'Users',parent:0},{id:2,type:'Container',name:'Computers',parent:0},{id:3,type:'OU',name:'Domain Controllers',parent:0},
  {id:4,type:'User',name:'Administrator',account:'administrator',parent:1},{id:5,type:'Computer',name:'DC01',parent:3},{id:6,type:'Computer',name:'SRV01',parent:2},
  {id:7,type:'OU',name:'IT Department',parent:0},{id:8,type:'OU',name:'Finance',parent:0},{id:9,type:'OU',name:'Human Resources',parent:0},{id:10,type:'OU',name:'Security Groups',parent:0},
- {id:11,type:'User',name:'Alex Morgan',account:'amorgan',parent:7,locked:true,failed:3},{id:12,type:'User',name:'Sarah Chen',account:'schen',parent:8},{id:13,type:'User',name:'Daniel Brooks',account:'dbrooks',parent:9,disabled:true},
+ {id:11,type:'User',name:'Alex Morgan',account:'amorgan',parent:7,locked:true,failed:3,signInCount:2},{id:12,type:'User',name:'Sarah Chen',account:'schen',parent:8,signInCount:3},{id:13,type:'User',name:'Daniel Brooks',account:'dbrooks',parent:9,disabled:true},
  {id:14,type:'Group',name:'TeamDocs Readers',account:'teamdocs-readers',parent:10,groupType:'Security',members:[]},
  {id:15,type:'Group',name:'Staff Announcements',account:'staff-announcements',parent:10,groupType:'Distribution',members:[11,12,13]}
 ]});
@@ -40,7 +40,14 @@ function descendant(d,id,root){const seen=new Set();while(id&&!seen.has(id)){if(
 function effective(d,obj){if(!obj||!patterns[obj.type])return [];const applied=new Map(),seen=new Set();for(let i=obj.parent;;i=get(d,i)?.parent||0){if(seen.has(i))break;seen.add(i);for(const p of d.objects.slice().reverse())if(p.type==='GPO'&&p.parent===i&&!p.disabled&&patterns[obj.type].includes(p.setting)&&!applied.has(p.setting))applied.set(p.setting,p);if(!i)break}return [...applied.values()]}
 const result=(d,obj)=>effective(d,obj).map(p=>'<div class="ad-rule"><b>'+esc(p.setting)+' · '+esc(p.value)+'</b><br>'+esc(p.name)+' — '+esc(path(d,p.parent))+'</div>').join('')||'<p>No configured policies apply.</p>';
 const settings=(d,o)=>Object.fromEntries(effective(d,o).map(p=>[p.setting,p.value]));
-function join(d){let pc=d.objects.find(o=>o.type==='Computer'&&o.name==='PC01');if(!pc){pc={id:d.next++,type:'Computer',name:'PC01',parent:2};d.objects.push(pc)}return pc}
+const workstationNames=['PC01','MAC01','LNX01'];
+function join(d,name='PC01'){if(!workstationNames.includes(name))throw Error('Choose a lab workstation.');let pc=d.objects.find(o=>o.type==='Computer'&&o.name===name);if(!pc){pc={id:d.next++,type:'Computer',name,parent:2};d.objects.push(pc)}return pc}
+function requestPasswordReset(d,account){
+ const o=user(d,account);
+ if(!o||o.id===4)throw Error('No fictional employee account found. Contact the training helpdesk for onboarding.');
+ if(o.resetRequest==='pending')return false;
+ o.resetRequest='pending';return true
+}
 function saveObject(d,type,data,id=null){
  const old=id==null?null:get(d,id);if(id!=null&&!old)throw Error('The object no longer exists.');
  if(old&&protectedObject(old))throw Error('Protected lab object.');
@@ -51,7 +58,7 @@ function saveObject(d,type,data,id=null){
  if(!Number.isInteger(parent)||(parent!==0&&!isFolder(get(d,parent))))throw Error('Choose a valid location.');
  if(['OU','GPO'].includes(type)&&parent!==0&&get(d,parent)?.type!=='OU')throw Error('Choose the domain or an organizational unit.');
  if(old&&descendant(d,parent,old.id))throw Error('An object cannot be moved into itself or a child location.');
- if(old?.type==='Computer'&&old.name==='PC01'&&name!=='PC01')throw Error('PC01 is a fixed virtual machine. You can move its directory object but not rename it.');
+ if(old?.type==='Computer'&&workstationNames.includes(old.name)&&name!==old.name)throw Error('This lab workstation is fixed. You can move its directory object but not rename it.');
  if(d.objects.some(x=>x!==old&&x.name.toLowerCase()===name.toLowerCase()&&(x.parent===parent||x.type===type&&['GPO','Computer'].includes(type))))throw Error('This name is already in use.');
  const obj={type,name,parent};
  if(type==='User'||type==='Group'){
@@ -68,9 +75,9 @@ function saveObject(d,type,data,id=null){
  if(old){Object.assign(old,obj);return old}
  const added={id:d.next++,...obj};d.objects.push(added);return added;
 }
-function deleteObject(d,id){const o=get(d,id);if(!o||protectedObject(o)||o.type==='Computer'&&o.name==='PC01')throw Error('This lab object is protected.');if(d.objects.some(x=>x.parent===id))throw Error('Move or delete the objects inside this OU first.');d.objects=d.objects.filter(x=>x.id!==id);d.objects.filter(x=>x.type==='Group').forEach(g=>g.members=(g.members||[]).filter(n=>n!==id));if(d.folder===id)d.folder=o.parent;return o}
+function deleteObject(d,id){const o=get(d,id);if(!o||protectedObject(o)||o.type==='Computer'&&workstationNames.includes(o.name))throw Error('This lab object is protected.');if(d.objects.some(x=>x.parent===id))throw Error('Move or delete the objects inside this OU first.');d.objects=d.objects.filter(x=>x.id!==id);d.objects.filter(x=>x.type==='Group').forEach(g=>g.members=(g.members||[]).filter(n=>n!==id));if(d.folder===id)d.folder=o.parent;return o}
 function setMember(d,groupId,userId,add){const g=get(d,groupId),u=get(d,userId);if(g?.type!=='Group'||u?.type!=='User'||u.id===4)throw Error('Choose a group and a non-administrator user.');g.members=[...new Set(g.members||[])].filter(x=>x!==u.id);if(add)g.members.push(u.id);return g}
-function accountAction(d,id,action,credential){const o=get(d,id);if(o?.type!=='User'||protectedObject(o))throw Error('Choose an editable lab user.');if(action==='unlock'){o.locked=false;o.failed=0}else if(action==='reset'){if(!credential?.salt||!credential?.digest)throw Error('Set a new fictional practice password first.');o.practiceCredential=credential;o.resetCount=(o.resetCount||0)+1}else if(action==='lock'){o.locked=true;o.failed=3}else throw Error('Unknown account action.');return o}
+function accountAction(d,id,action,credential){const o=get(d,id);if(o?.type!=='User'||protectedObject(o))throw Error('Choose an editable lab user.');if(action==='unlock'){o.locked=false;o.failed=0}else if(action==='reset'){if(!credential?.salt||!credential?.digest)throw Error('Set a new fictional practice password first.');o.practiceCredential=credential;o.resetCount=(o.resetCount||0)+1;if(o.resetRequest==='pending')o.resetRequest='resolved'}else if(action==='lock'){o.locked=true;o.failed=3}else throw Error('Unknown account action.');return o}
 async function attemptSignIn(d,account,password){
  const o=user(d,account);if(!o||o.id===4)return {ok:false,message:'Select a fictional employee account.'};
  if(o.disabled)return {ok:false,message:'Sign-in denied: account disabled.'};
@@ -82,7 +89,7 @@ async function attemptSignIn(d,account,password){
  if(o.disabled)return {ok:false,message:'Sign-in denied: account disabled.'};
  if(o.locked)return {ok:false,message:'Sign-in denied: account locked. Unlock it in DC01.'};
  if(!correct){o.failed=(o.failed||0)+1;if(o.failed>=3){o.locked=true;return {ok:false,message:'Third failed attempt: account locked. Investigate and unlock on DC01.'}}return {ok:false,message:'Incorrect practice password. '+o.failed+' of 3 failed attempts.'}}
- o.failed=0;return {ok:true,message:'Signed in as '+o.account+'@lab.test.'}
+ o.failed=0;o.signInCount=(o.signInCount||0)+1;return {ok:true,message:'Signed in as '+o.account+'@lab.test.'}
 }
 function shareRead(s,account=s.who){const o=user(s.ad,account);if(!s.share||!allowed(o))return false;const p=get(s.ad,s.sharePrincipal);return p?.type==='User'?p.id===o.id:p?.type==='Group'&&p.groupType==='Security'&&(p.members||[]).includes(o.id)}
 function syncLab(s){s.user=!!allowed(user(s.ad,'maya'));if(s.login&&!allowed(user(s.ad,s.who)))s.login=false;if(!s.login||!shareRead(s))s.file=false}
@@ -93,14 +100,14 @@ function mount(el,s,render,say){
  function selector(id,type,object){const candidates=[{id:0},...folders().filter(f=>!['OU','GPO'].includes(type)||f.type==='OU')].filter(f=>!object||!descendant(d,f.id,object.id));return '<label>Location<select name="parent">'+candidates.map(o=>'<option value="'+o.id+'" '+(o.id===id?'selected':'')+'>'+esc(path(d,o.id))+'</option>').join('')+'</select></label>'}
  function tree(id=0,n=0){return folders().filter(o=>o.parent===id).map(o=>'<div class="ad-branch" style="--depth:'+Math.min(n,6)+'">'+button(o.name,'folder',o.id)+'</div>'+tree(o.id,n+1)).join('')}
  const typeLabel={User:'New user',Computer:'New computer',OU:'New OU',Group:'New group',GPO:'New GPO'};
- const summary=o=>o.type==='User'?o.account+'@lab.test · '+accountStatus(o):o.type==='Group'?o.groupType+' · '+(o.members||[]).length+' member(s)':o.type==='GPO'?o.setting+' = '+o.value+(o.disabled?' · Disabled':''):o.type;
- function rows(){const q=query.trim().toLowerCase();const items=d.objects.filter(o=>q?[o.name,o.account,o.type,accountStatus(o)].some(v=>String(v||'').toLowerCase().includes(q)):mode==='policies'?o.type==='GPO':mode==='users'?o.type==='User':mode==='groups'?o.type==='Group':o.parent===d.folder);
- return items.length?items.map(o=>'<div class="ad-row"><div>'+button(o.name,isFolder(o)?'folder':'properties',o.id,'ad-object')+'<small>'+esc(summary(o))+(q||mode!=='folder'?' · '+esc(path(d,o.parent)):'')+'</small></div>'+(o.type==='User'?'<span class="ad-state '+accountStatus(o).toLowerCase()+'">'+accountStatus(o)+'</span>':isFolder(o)&&!protectedObject(o)?button('Manage','properties',o.id):'')+'</div>').join(''):'<p>No matching objects.</p>'}
+ const summary=o=>o.type==='User'?o.account+'@lab.test · '+accountStatus(o)+(o.resetRequest==='pending'?' · Password reset requested':''):o.type==='Group'?o.groupType+' · '+(o.members||[]).length+' member(s)':o.type==='GPO'?o.setting+' = '+o.value+(o.disabled?' · Disabled':''):o.type;
+ function rows(){const q=query.trim().toLowerCase();const items=d.objects.filter(o=>q?[o.name,o.account,o.type,accountStatus(o)].some(v=>String(v||'').toLowerCase().includes(q)):mode==='policies'?o.type==='GPO':mode==='users'?o.type==='User':mode==='groups'?o.type==='Group':mode==='requests'?o.type==='User'&&o.resetRequest==='pending':o.parent===d.folder);
+ return items.length?items.map(o=>'<div class="ad-row"><div>'+button(o.name,isFolder(o)?'folder':'properties',o.id,'ad-object')+'<small>'+esc(summary(o))+(q||mode!=='folder'?' · '+esc(path(d,o.parent)):'')+'</small></div>'+(o.type==='User'?'<span class="ad-state '+accountStatus(o).toLowerCase()+'">'+accountStatus(o)+'</span>':isFolder(o)&&!protectedObject(o)?button('Manage','properties',o.id):'')+'</div>').join(''):'<p>'+(mode==='requests'?'No pending password reset requests.':'No matching objects.')+'</p>'}
  function list(){
-  el.innerHTML='<div class="ad-heading"><div><strong>Directory administration</strong><small>DC01 · LAB.TEST</small></div><span class="ad-live">Connected</span></div><div class="ad-tools">'+Object.entries(typeLabel).map(([k,l])=>button('+ '+l,k)).join('')+'</div><div class="ad-filters">'+button('Users','users')+button('Groups','groups')+button('Group Policy','policies')+'<label class="ad-search">Search directory<input id="adSearch" type="search" placeholder="Name, account or status" autocomplete="off"></label></div><div class="ad-split"><div class="ad-tree">'+button('LAB.TEST','folder')+tree()+'</div><div class="ad-items"><strong id="adLocation">'+esc(mode==='folder'?path(d,d.folder):mode==='policies'?'Group Policy Management':mode==='users'?'Domain users':'Domain groups')+'</strong><div id="adRows">'+rows()+'</div></div></div><details class="ad-mission"><summary>Practice challenges</summary><ol><li>Unlock Alex Morgan, join PC01 and test sign-in.</li><li>Create a Support OU and a fictional user. Move the user, link a Control Panel restriction and test it on PC01.</li><li>Add the user to TeamDocs Readers, grant that security group access on SRV01 and verify access on PC01. Remove membership and retry.</li><li>For the original TeamDocs exercise, create Maya Chen with sign-in maya.</li></ol></details><p>Fictional data only. Membership is direct, policy changes apply immediately and failed sign-in locks a user after three attempts in this training model.</p>';
+  el.innerHTML='<div class="ad-heading"><div><strong>Directory administration</strong><small>DC01 · LAB.TEST</small></div><span class="ad-live">Connected</span></div><div class="ad-tools">'+Object.entries(typeLabel).map(([k,l])=>button('+ '+l,k)).join('')+'</div><div class="ad-filters">'+button('Users','users')+button('Groups','groups') +button('Group Policy','policies')+button('Reset requests ('+d.objects.filter(o=>o.resetRequest==='pending').length+')','requests')+'<label class="ad-search">Search directory<input id="adSearch" type="search" placeholder="Name, account or status" autocomplete="off"></label></div><div class="ad-split"><div class="ad-tree">'+button('LAB.TEST','folder')+tree()+'</div><div class="ad-items"><strong id="adLocation">'+esc(mode==='folder'?path(d,d.folder):mode==='policies'?'Group Policy Management':mode==='users'?'Domain users':mode==='requests'?'Password reset requests':'Domain groups')+'</strong><div id="adRows">'+rows()+'</div></div></div><details class="ad-mission"><summary>Practice challenges</summary><ol><li>Unlock Alex Morgan, enroll PC01 in Device settings and test sign-in.</li><li>Create a Support OU and a fictional user. Move the user, link a Control Panel restriction and test it on PC01.</li><li>Add the user to TeamDocs Readers, grant that security group access on SRV01 and verify access on PC01. Remove membership and retry.</li><li>For the original TeamDocs exercise, create Maya Chen with sign-in maya.</li></ol></details><p>Fictional data only. Membership is direct, policy changes apply immediately and failed sign-in locks a user after three attempts in this training model.</p>';
   if(mode==='folder')el.querySelector('[data-do="folder"][data-id="'+d.folder+'"]')?.setAttribute('aria-current','true');
   else el.querySelector('[data-do="'+mode+'"]')?.setAttribute('aria-current','true');
-  const field=el.querySelector('#adSearch');field.value=query;field.oninput=()=>{query=field.value;el.querySelector('#adRows').innerHTML=rows();el.querySelector('#adLocation').textContent=query?'Search results':mode==='folder'?path(d,d.folder):mode==='users'?'Domain users':mode==='groups'?'Domain groups':'Group Policy Management'}
+  const field=el.querySelector('#adSearch');field.value=query;field.oninput=()=>{query=field.value;el.querySelector('#adRows').innerHTML=rows();el.querySelector('#adLocation').textContent=query?'Search results':mode==='folder'?path(d,d.folder):mode==='users'?'Domain users':mode==='groups'?'Domain groups':mode==='requests'?'Password reset requests':'Group Policy Management'}
  }
  function finish(message,folder){if(folder!==undefined)d.folder=folder;syncLab(s);render();say(message)}
  function form(type,o){
@@ -115,12 +122,12 @@ function mount(el,s,render,say){
    (group?'<label>Group type<select name="groupType">'+opt(['Security','Distribution'])+'</select></label><p>Only Security groups can grant TeamDocs access. Distribution groups model mailing lists.</p>':'')+
    (policy?'<label>Configuration<select name="scope"><option>User</option><option>Computer</option></select></label><label>Setting<select name="setting"></select></label><label>Value<select name="value"></select></label><p>Policies apply immediately. Closest OU takes precedence; newest link wins at the same location.</p>':'')+
    ((u&&!locked)||policy?'<label>'+(u?'Account enabled state':'Policy link')+'<select name="state">'+opt(['Enabled','Disabled'])+'</select></label>':'')+
-   (editing&&u?'<div class="ad-rule"><b>Account status · '+accountStatus(o)+'</b><br>Failed sign-ins: '+(o.failed||0)+' · Simulated resets: '+(o.resetCount||0)+'</div>':'')+
+   (editing&&u?'<div class="ad-rule"><b>Account status · '+accountStatus(o)+'</b><br>Failed sign-ins: '+(o.failed||0)+' · Simulated resets: '+(o.resetCount||0)+'<br>Access history: '+(o.signInCount?'Returning user':'First-time user')+'<br>Reset request: '+(o.resetRequest==='pending'?'Pending':o.resetRequest==='resolved'?'Completed':'None')+'</div>':'')+
    (editing&&u&&!locked?'<div class="ad-tools">'+button('Unlock account','unlock',o.id)+button('Simulate lockout','lock',o.id)+'</div><details class="ad-mission"><summary>Reset practice password</summary><p>Enter a new fictional password starting with WII-Lab- (12 to 64 characters). Reset changes the password; unlocking is a separate action.</p><label>New practice password<input type="password" id="adNewPassword" autocomplete="new-password" maxlength="64"></label><label>Confirm practice password<input type="password" id="adConfirmPassword" autocomplete="new-password" maxlength="64"></label>'+button('Set new practice password','reset',o.id)+'</details>':'')+
    (editing&&group?'<h4>Group members</h4>'+((o.members||[]).map(id=>{const m=get(d,id);return m?'<div class="ad-row"><span>'+esc(m.name)+'</span>'+button('Remove','removeMember',id)+'</div>':''}).join('')||'<p>No members yet.</p>')+'<label>Add direct user member<select id="adMember"><option value="">Select user</option>'+d.objects.filter(x=>x.type==='User'&&x.id!==4&&!(o.members||[]).includes(x.id)).map(x=>'<option value="'+x.id+'">'+esc(x.name+' · '+x.account)+'</option>').join('')+'</select></label>'+button('Add member','addMember',o.id):'')+
    (editing&&u?'<h4>Member of</h4><p>'+esc(d.objects.filter(g=>g.type==='Group'&&(g.members||[]).includes(o.id)).map(g=>g.name+' ('+g.groupType+')').join(', ')||'No direct group memberships')+'</p>':'')+
    (editing&&patterns[type]?'<h4>Resultant policy</h4>'+result(d,o):'')+
-   '<p role="alert"></p><div class="ad-tools">'+(!locked?'<button type="submit">'+(editing?'Save changes':policy?'Create and link':'Create '+type.toLowerCase())+'</button>':'')+(editing&&!locked&&!(o.type==='Computer'&&o.name==='PC01')?button('Delete object','delete',o.id,'ad-danger'):'')+button(editing?'Back':'Cancel','back')+'</div></form>';
+   '<p role="alert"></p><div class="ad-tools">'+(!locked?'<button type="submit">'+(editing?'Save changes':policy?'Create and link':'Create '+type.toLowerCase())+'</button>':'')+(editing&&!locked&&!(o.type==='Computer'&&workstationNames.includes(o.name))?button('Delete object','delete',o.id,'ad-danger'):'')+button(editing?'Back':'Cancel','back')+'</div></form>';
   const f=el.querySelector('form'),c=f.elements,error=t=>el.querySelector('[role=alert]').textContent=t;
   if(c.state)c.state.value=o?.disabled?'Disabled':'Enabled';
   if(c.groupType)c.groupType.value=o?.groupType||'Security';
@@ -164,12 +171,12 @@ function mount(el,s,render,say){
  }
  el.onclick=e=>{const b=e.target.closest('[data-do]');if(!b)return;const id=+b.dataset.id,a=b.dataset.do;
   if(a==='folder'){d.folder=id;mode='folder';query='';list()}
-  else if(['policies','users','groups'].includes(a)){mode=a;query='';list()}
+  else if(['policies','users','groups','requests'].includes(a)){mode=a;query='';list()}
   else if(a==='back')list();
   else if(a==='properties'){const o=get(d,id);if(o)form(o.type,o)}
   else if(typeLabel[a])form(a);
  };
  list();
 }
-return {init,mount,join,result,settings,saveObject,deleteObject,setMember,accountAction,attemptSignIn,shareRead,syncLab,accountStatus,user,get,allowed,makePracticeCredential,defaultPracticePassword};
+return {init,mount,join,result,settings,saveObject,deleteObject,setMember,accountAction,attemptSignIn,shareRead,syncLab,accountStatus,user,get,allowed,makePracticeCredential,defaultPracticePassword,requestPasswordReset};
 })();
