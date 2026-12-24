@@ -50,8 +50,20 @@ const notes=exam?coreRows.flatMap((rows,g)=>rows.split('\n').map((r,i)=>{
  const ps=[...d.querySelectorAll('p')].map(p=>p.textContent.trim())
  return [d.querySelector('summary').firstChild.textContent,ps.slice(0,2).join(' '),ps.slice(2,4).join(' ')]
 })
-const stage=()=>stages[Number(text('#step').match(/\d+/)?.[0]||1)-1]
-const bank=()=>exam?[...(track.value==='a1'?[]:REVIEW[track.value]||REVIEW.cc),...(track.value==='a1'?[]:Q[track.value]).map(q=>[q[0],q[3],q[1]+" — "+q[2][0]]),...notes]:[stage(),...stages.filter(s=>s!==stage()),...notes]
+const stage=()=>{
+ const curriculum=window.WIIFundamentals;
+ if(curriculum){
+  const m=curriculum.current(), i=curriculum.stage();
+  if(m)return [m.title,m.concepts.map(c=>c[0]+': '+c[1]).join('\n\n'),m.scenario,m.verify];
+  if(i===0)return ['IT Fundamentals','Start with enterprise IT and basic hardware, software and networking. Work through the fifteen modules at your pace.','Use the infrastructure explorer to trace how a fictional employee reaches a service.','Identify the symptom and business impact before choosing a support team.'];
+  if(i===1)return stages[2];
+  if(i===2)return ['Network fundamentals','Check physical link, IP configuration, gateway, DNS and the target service. Compare with a known working client.','A client can reach the service IP but fails name resolution.','Test name resolution and DNS configuration.'];
+  if(i===3)return stages[3];
+  return ['DevOps foundations','Learn shell basics, repeatable diagnostics, version control and safe change processes.','Start with a read-only command and verify the result.','Prefer inspection before state changes.'];
+ }
+ return stages[Number(text('#step').match(/\d+/)?.[0]||1)-1]||stages[0]
+}
+const bank=()=>exam?[...(track.value==='a1'?[]:REVIEW[track.value]||REVIEW.cc),...(track.value==='a1'?[]:Q[track.value]).map(q=>[q[0],q[3],q[1]+" — "+q[2][0]]),...notes]:[stage(),...(window.WIIFundamentals?.notes()||[]),...stages.filter(s=>s!==stage()),...notes]
 const locked=()=>exam&&mode==='exam'&&session&&!session.done
 let last=null,scope='',turn=0
 function say(title,body,mine=false,clip){
@@ -77,14 +89,14 @@ function start(){
  last=null;drill=null;log.replaceChildren();box.value=''
  const paused=locked()
  $('#context').textContent=exam?'Exam Prep · '+track.selectedOptions[0].textContent:text('#step')
- box.placeholder=exam?'Ask about DNS, RAID…':'Ask about priority, Jira…'
+ box.placeholder=exam?'Ask about DNS, RAID…':'Ask about hardware, DNS, SLA…'
  $('form').hidden=!!paused
  if(paused){say('Mini Exam in progress','Finish the timed exam and I’ll help you review the topics you missed.');actions([]);return}
  say('Hi, I’m Max.',exam?'I use the exam study notes. Ask about a concept, request a hint or practise one question at a time.':'I use your Learning Path lessons. I can explain this stage, offer a hint or walk you through a desktop support tool.')
  actions(exam?['Explain this','Hint','Quiz me']:['Explain this','Hint','Next step'])
 }
 function refresh(force=false){
- const key=exam?track.value+mode+!!locked()+!!session?.done+(lab?.id||'')+session?.i:text('#step')
+ const key=exam?track.value+mode+!!locked()+!!session?.done+(lab?.id||'')+session?.i:text('#step')+(window.WIIFundamentals?.current()?.id||'')
  if(force||key!==scope){scope=key;start()}
 }
 function explain(n,example=false){
@@ -136,7 +148,7 @@ function ask(raw){
  if(/^(example|give me an example|show me an example)$/i.test(q)){explain(last||current(),true);return}
  const matches=rank(q)
  if(!matches.length){
- say('Try a lesson topic',exam?'I can help with the study notes for this course. Try one of these topics.':'I can help with the four stages and desktop tools. Try a topic below.')
+ say('Try a lesson topic',exam?'I can help with the study notes for this course. Try one of these topics.':'I can help with the Learning Path modules and desktop tools. Try a topic below.')
  actions(exam?bank().slice(0,3).map(n=>n[0]):['Ticket priority','ServiceNow','MFA']);return
  }
  if(/\bvs\b|difference between|compare/i.test(q)&&matches.length>1&&matches.slice(0,2).every(n=>words(n[0]).some(w=>words(q).includes(w)))){
@@ -153,5 +165,7 @@ $('#reset').onclick=start
 $('#close').onclick=()=>toggle(false)
 $('form').onsubmit=e=>{e.preventDefault();ask(box.value)}
 root.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)})
+document.addEventListener('wii-lesson-change',()=>{if(!panel.hidden)refresh()});
 new MutationObserver(()=>{if(!panel.hidden)refresh()}).observe(document.getElementById(exam?'view':'step'),{childList:true,subtree:true})
 })()
+

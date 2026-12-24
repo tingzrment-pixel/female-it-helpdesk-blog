@@ -40,7 +40,7 @@ function draw(){
  const escalated=rows.filter(t=>t.status!=='Resolved'&&owner(t)!==teams[0]).length
  $('opsSync').textContent='Practice tickets in this browser · Updated '+new Date(now).toLocaleTimeString()
  $('opsEmpty').hidden=!!rows.length
- $('opsEmpty').innerHTML=error?'Ticket storage is unavailable. Allow site storage to view your queue.':!all.length?'Your queue is empty. <a href="practice.html">Create a practice ticket</a> to start tracking performance.':'No tickets match these filters. <button type="button" id="opsReset">Show all tickets</button>'
+ $('opsEmpty').innerHTML=error?'Ticket storage is unavailable. Allow site storage to view your queue.':!all.length?'Your queue is empty. <a href="ticketing.html">Create a practice ticket</a> to start tracking performance.':'No tickets match these filters. <button type="button" id="opsReset">Show all tickets</button>'
  if($('opsReset'))$('opsReset').onclick=()=>{team.value='';period.value='0';draw()}
  const counts=statuses.map(s=>rows.filter(t=>t.status===s).length)
  $('metrics').innerHTML=[
