@@ -44,6 +44,7 @@
         '/ticketing',
         '/helpdesk',
         '/lab',
+        '/client-pc',
         '/reference',
         '/tools',
         '/entra',

@@ -38,25 +38,13 @@ main h3{font-size:21px;margin:10px 0}
 main button{border-radius:9px;font-size:14px;padding:9px 13px}
 main button:disabled{opacity:.45;pointer-events:none}
 main :focus-visible{outline:3px solid #df8d41;outline-offset:2px}
-header,.network,#toolbar,.controls,.item,#shell,.shortcuts{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+header,#toolbar,.controls,.item,#shell,.shortcuts{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
 header,#toolbar,.item{justify-content:space-between}
 .notice,#count{color:#506365;font-size:14px;margin:6px 0 18px}
-.network{justify-content:center;color:#17665c;font-size:13px;position:relative}
-.network span{font-size:12px}
-.network b:before,.led:before{content:'';display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#17a785}
-.topology{border-radius:16px;border:1px solid #cddfd8;padding:16px 20px 20px;background:radial-gradient(#cfdfd8 .8px,transparent .9px) 0 0/15px 15px,#eaf4ef}
-#nodes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative;padding-top:28px}
-#nodes:before{content:'';position:absolute;top:14px;left:calc(12.5% - 6px);right:calc(12.5% - 6px);border-top:2px solid #7dad9f}
-#nodes:after{content:'';position:absolute;left:50%;height:14px;top:0;border-left:2px solid #7dad9f}
-#nodes button{position:relative;display:grid;grid-template-columns:36px 1fr;align-items:center;text-align:left;gap:4px 12px;padding:14px;background:white;border:1px solid #b9d0c7;color:#202d3a;box-shadow:0 3px 9px #194f4010}
-#nodes button:before{content:'';position:absolute;left:50%;top:-15px;height:15px;border-left:2px solid #7dad9f}
-#nodes button:is(:hover,[aria-pressed=true]){background:#126e63;color:white;border-color:#126e63}
-#nodes svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin:0;grid-row:span 2}
-#nodes b{font-size:17px}
-main small{display:block;font-weight:450;font-size:13px}
-.led{font-size:11px;letter-spacing:.05em;text-transform:uppercase}
-.led:before{background:#ed885b}
-.led.ok:before{background:#41cc9f}
+ .machine-select{display:flex;align-items:center;gap:8px;margin:0;color:#17665c;font-size:14px;font-weight:650}
+ .machine-select select{font-size:14px;font-weight:600;padding:8px 12px;border-radius:9px;max-width:100%;min-width:0}
+ header .actions{align-items:center}
+ main small{display:block;font-weight:450;font-size:13px}
 .bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(315px,31%);gap:20px;margin:20px 0}
 .console,aside,.history{border-radius:16px;overflow:hidden}
 .console{background:#172b37;color:#fff;display:flex;flex-direction:column}
@@ -90,9 +78,9 @@ aside,.history{background:white;border:1px solid #d6e3dd;padding:20px}
 
 .history{font-size:14px;margin-bottom:20px}
 a.history{display:block;color:#106b60;font-weight:700;text-decoration:none}a.history:hover,a.history:focus-visible{background:#106b60;color:white}
-@media(max-width:1020px){#nodes{gap:8px}#nodes button{padding:10px;gap:4px;grid-template-columns:30px 1fr}#nodes svg{width:25px}.bench{gap:12px}#nodes:before{left:calc(12.5% - 3px);right:calc(12.5% - 3px)}}
-@media(max-width:850px){.bench{grid-template-columns:1fr}#nodes{grid-template-columns:1fr 1fr;padding-top:12px}#nodes:before,#nodes:after,#nodes button:before{display:none}#screen{padding:12px}.topology{padding:12px}}
-@media(max-width:520px){#nodes button{grid-template-columns:1fr}#nodes svg{display:none}.actions{gap:6px}main button{font-size:13px;padding:8px}#toolbar{padding:12px}.inside{padding:12px}#shell label{width:100%}#nodes small{font-size:12px}}
+@media(max-width:1020px){.bench{gap:12px}}
+@media(max-width:850px){.bench{grid-template-columns:1fr}#screen{padding:12px}}
+@media(max-width:520px){.actions{gap:6px}header .actions{width:100%}.machine-select{width:100%}.machine-select select{flex:1}main button{font-size:13px;padding:8px}#toolbar{padding:12px}.inside{padding:12px}#shell label{width:100%}}
 </style><style>
 
 
@@ -116,7 +104,7 @@ body:has(#labConsole.expanded){overflow:hidden}
 #results .fault b{color:#a13c17}
 #checks p{margin:0;padding:0 18px 12px;font-size:13px}
 @media(max-width:680px){#labConsole.expanded #toolbar{position:static}#toolbar .controls button{font-size:12px;padding:7px 9px}#toolbar .controls{gap:6px}}
-</style><link rel="stylesheet" href="navigation.css?v=8"><link rel="stylesheet" href="infrastructure.css"><link rel="stylesheet" href="directory.css?v=ad-console3">
+</style><link rel="stylesheet" href="navigation.css?v=8"><link rel="stylesheet" href="infrastructure.css"><link rel="stylesheet" href="directory.css?v=ad-console3"><link rel="stylesheet" href="client-monitors.css?v=1">
 <style>
 /* Dedicated server tools and directory workspaces. */
 #screen.manager.directory-view{display:block;min-height:450px}
@@ -141,7 +129,7 @@ body:has(#labConsole.expanded){overflow:hidden}
 #screen.manager .server-identity b{font-size:16px;display:block;margin-bottom:4px}
 #screen.manager .server-identity small{color:#42655c}
 
-</style><script src="directory.js?v=ad-console3"></script><script>if(new URLSearchParams(location.search).get("embed")==="1"||location.protocol==="file:")document.documentElement.classList.add("wii-lab-embed")</script><style>
+</style><script src="directory.js?v=ad-console3"></script><script>const wiiLabParams=new URLSearchParams(location.search);if(wiiLabParams.get("embed")==="1"||location.protocol==="file:"||["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-lab-embed");if(["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-client-only")</script><style>
 /* Hide only the nested site navigation, even after the shared nav script applies its styles. */
 
 /* Original WII enterprise access surface — not an operating-system replica. */
@@ -185,9 +173,17 @@ body:has(#labConsole.expanded){overflow:hidden}
 #screen .pc-auth-notice p{color:inherit;font-size:13px;line-height:1.5;margin:0}
 #screen .pc-auth-notice[data-state="warning"]{background:#fff3dd;border-color:#e6c995;border-left-color:#a65f0b;color:#74440b}
 #screen .pc-auth-notice[data-state="danger"]{background:#fce8e6;border-color:#e2b7b2;border-left-color:#b92d27;color:#882721}
-html.wii-lab-embed body>nav.wii-permanent-nav,.wii-lab-embed body>nav,.wii-lab-embed .history,.wii-lab-embed .lab-legal{display:none!important}.wii-lab-embed main{max-width:none;margin:0;padding:10px}.wii-lab-embed .topology{padding:10px}.wii-lab-embed #nodes{gap:6px}.wii-lab-embed #nodes button{min-width:0;padding:8px}.wii-lab-embed .bench{margin:10px 0}.wii-lab-embed #directoryPane #domainExplorer{padding:6px}.wii-lab-embed .notice{font-size:12px;margin-bottom:8px}.wii-lab-embed #screen.manager.directory-view{min-height:420px}/* WII original server desktop chrome. Tools remain isolated in a single window. */
-#screen.manager.server-desktop{position:relative;display:flex;flex-direction:column;min-height:0;padding:0;background:#132e35;border:0;color:#eef8f5;overflow:hidden}
-.server-stage{height:clamp(510px,70vh,790px);position:relative;min-height:0;overflow:hidden;background:linear-gradient(145deg,#18383c 0%,#194a4c 52%,#102a38 100%)}
+html.wii-lab-embed body>nav.wii-permanent-nav,.wii-lab-embed body>nav,.wii-lab-embed .history,.wii-lab-embed .lab-legal{display:none!important}.wii-lab-embed main{max-width:none;margin:0;padding:10px}.wii-lab-embed .bench{margin:10px 0}.wii-lab-embed #directoryPane #domainExplorer{padding:6px}.wii-lab-embed .notice{font-size:12px;margin-bottom:8px}.wii-lab-embed #screen.manager.directory-view{min-height:420px}/* Independent workstation practice — hide server and lab navigation. */
+.wii-client-only main{padding:0}
+.wii-client-only main>header{justify-content:flex-end;margin:0 0 10px}
+.wii-client-only main>header>div:first-child,.wii-client-only .machine-select,.wii-client-only #saveLab,.wii-client-only #restore,.wii-client-only main>.notice,.wii-client-only #checks,.wii-client-only .endpoint-platforms,.wii-client-only .endpoint-strip{display:none!important}
+.wii-client-only main>header .actions{width:auto}
+.wii-client-only .console{border-radius:12px}
+.wii-client-only .bench{margin:0}
+.wii-client-only #screen.endpoint-screen{min-height:540px}
+/* WII original server desktop: one foreground window, taskbar retains other tools. */
+#screen.manager.server-desktop{position:relative;display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:0;background:#132e35;border:0;color:#eef8f5;overflow:hidden}
+.server-stage{height:clamp(510px,70vh,790px);flex:none;width:100%;position:relative;min-height:0;overflow:hidden;background:linear-gradient(145deg,#18383c 0%,#194a4c 52%,#102a38 100%)}
 .server-wall{height:100%;position:relative;padding:22px;overflow:hidden;background:radial-gradient(ellipse at 72% 30%,#3b716b77,transparent 58%),linear-gradient(132deg,#1a363d,#24595b 58%,#182d40)}
 .server-wall:before,.server-wall:after{content:"";position:absolute;pointer-events:none;transform:rotate(-28deg);width:82%;height:44%;right:-22%;bottom:-8%;background:#6eb3a516;border:1px solid #8bd3c333;border-radius:55px}
 .server-wall:after{right:-18%;bottom:7%;background:#addbd10b}
@@ -245,18 +241,40 @@ html.wii-lab-embed body>nav.wii-permanent-nav,.wii-lab-embed body>nav,.wii-lab-e
 #labConsole.expanded #screen.server-desktop{flex:1 0 auto}.expanded .server-stage{height:max(510px,calc(100dvh - 188px))}
 @media(max-width:600px){.server-stage{height:540px}.server-wall{padding:14px}.server-watermark{bottom:26px}.server-start-menu{left:5px;width:calc(100% - 10px);grid-template-columns:38px minmax(0,.95fr) minmax(0,1fr)}.start-catalog,.start-pinned{padding:9px 5px}.start-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}#screen.manager .start-app,#screen.manager .start-tile{font-size:10px;padding:5px 4px;gap:4px}#screen.manager .start-tile{aspect-ratio:auto;min-height:77px}#screen.manager .start-app svg{width:17px;height:17px}#screen.manager .start-tile svg{width:20px;height:20px}.task-host{display:none}.task-current{max-width:130px;overflow:hidden;white-space:nowrap}.task-status{display:none}.server-taskbar{gap:5px;padding:6px}.server-windowbar span{display:none}}
 @media(max-width:400px){.server-start-menu{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr)}.start-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.start-catalog h4,.start-pinned h4{font-size:11px}.start-letter{padding-left:4px}}
-</style><body><nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=whole-site1"></script><main><header><div><h1 style="font-size:12px;line-height:1.5;letter-spacing:normal;margin:0 0 8px"><strong>Virtual Lab</strong></h1></div><div class="actions"><button id="saveLab">Take snapshot</button><button id="restore" disabled>Restore</button><button id="resetLab">Reset lab</button></div></header>
+
+/* Taskbar and original application windows. One active window, multiple open tools. */
+.server-window{position:absolute;inset:0;height:auto;z-index:2}
+.server-window.restored{inset:clamp(10px,3%,28px) clamp(10px,4%,55px) clamp(10px,4%,40px) clamp(14px,12%,155px);border:1px solid #79a99e;border-radius:8px;box-shadow:0 12px 38px #061e2980}
+#screen.manager .server-windowbar button:hover,#screen.manager #directoryBar.server-windowbar button:hover{background:#3c726a;color:white}
+#screen.manager .server-windowbar .window-close:hover,#screen.manager #directoryBar.server-windowbar .window-close:hover{background:#a24545;color:white}
+#screen.manager .server-windowbar button:focus-visible,#screen.manager .server-taskbar button:focus-visible{outline:2px solid #b7f5dd;outline-offset:1px}
+#screen.manager .server-windowbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.server-taskbar{flex-wrap:wrap;align-items:center;gap:7px}
+.task-apps{display:flex;align-items:center;gap:5px;flex:1;min-width:0;overflow-x:auto;padding:2px;scrollbar-width:thin;scrollbar-color:#59938a #10292f}
+#screen.manager .server-taskbar .client-task,#screen.manager .server-taskbar .task-app{display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none;position:relative;font-size:12px}
+#screen.manager .server-taskbar .task-app{padding-bottom:10px}
+#screen.manager .server-taskbar .task-app i{position:absolute;bottom:3px;height:2px;background:#81b8a7;left:35%;right:35%;border-radius:2px}
+#screen.manager .server-taskbar .task-app[aria-pressed="true"],#screen.manager .server-taskbar .client-task[aria-pressed="true"]{background:#2b6158;border-color:#83c5b1;color:white}
+#screen.manager .server-taskbar .task-app[aria-pressed="true"] i{background:#b7f5d9;left:12%;right:12%}
+#screen.manager .server-taskbar svg{width:17px;height:17px;flex:none}
+#screen.manager .connected-clients{padding:clamp(12px,2.4vw,26px);color:#202330}
+#screen.manager .connected-clients h3{margin:0 0 7px;font-size:clamp(24px,3vw,34px)}
+#screen.manager .connected-clients p{max-width:none;margin:0 0 12px}
+#screen.manager .connected-clients .client-note{font-size:12px;color:#52635e;margin-top:13px}
+#screen.manager .connected-clients .wii-pc-card{display:flex;flex-direction:column;gap:0;margin:0;padding:12px;white-space:normal;color:#202330;background:#f9f7f2;border-color:#27877c;text-align:center}
+#screen.manager .connected-clients .wii-pc-card:hover{background:#e7f3ed}
+#screen .endpoint-bar .return-server{font-size:12px;color:white;border:1px solid #a5c8c3;border-radius:7px;padding:7px 10px;background:#ffffff0b}
+#screen .endpoint-bar .return-server:hover{background:#fff;color:#173e39}
+@media(max-width:760px){.task-apps{flex-basis:100%;order:4}.task-apps:empty{display:none}.task-spacer{flex:1}.server-window.restored{inset:12px 10px 14px 18px}}
+@media(max-width:400px){.server-windowbar,#screen.manager #directoryBar.server-windowbar{gap:5px;padding:7px 8px}.server-windowbar b{font-size:13px}#screen.manager .server-windowbar button,#screen.manager #directoryBar.server-windowbar button{width:28px;height:28px}}
+</style><body><nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=whole-site1"></script><main><header><div><h1 style="font-size:12px;line-height:1.5;letter-spacing:normal;margin:0 0 8px"><strong>Virtual Lab</strong></h1></div><div class="actions"><label class="machine-select" for="machineSelect">Machine <select id="machineSelect"></select></label><button id="saveLab">Take snapshot</button><button id="restore" disabled>Restore</button><button id="resetLab">Reset lab</button></div></header>
 <div class="notice">Independent WII training simulation of directory administration. No real machines or credentials. Refreshing resets this lab session.</div>
-<div class="topology">
-<div class="network"><b>Virtual switch</b> <span>LAB.TEST · 192.168.10.0/24</span> <span id="online"></span></div>
-<div id="nodes" aria-label="Select a virtual machine"></div>
-</div>
 <div class="bench">
 <div class="console" id="labConsole">
 <div id="toolbar"></div>
 <details id="checks"><summary id="checkLabel">Connection checks</summary><p id="checkHint"></p><div id="results"></div></details>
 <div id="screen"></div>
-<div id="message" role="status">Select a machine above to explore its controls.</div>
+<div id="message" role="status">Choose a machine from the menu to explore its controls.</div>
 </div>
 
 </div>
@@ -274,9 +292,24 @@ const profiles={
  mac:{device:'MAC01',label:'macOS',os:'macOS training profile',enroll:'Connect training directory',method:'Directory integration (simplified)',access:'macOS network account'},
  linux:{device:'LNX01',label:'Linux',os:'Linux training profile',enroll:'Enroll training workstation',method:'Realm enrollment (simplified)',access:'Linux domain account'}
 }
-const init=()=>({ad:LabDirectory.init(),who:"",endpoint:'windows',enrolled:{windows:false,mac:false,linux:false},endpointSettings:false,views:[0,0],wizard:false,log:[],on:[true,true,true,true],lan:[true,true,true,true],user:false,share:false,sharePrincipal:null,joined:false,login:false,file:false,ping:false,lines:['Ubuntu Server  ·  LIN01','Type help to see the simulated commands.']})
-let s=init(),vm=0,snap=null,pendingDirectoryMode="folder"
-if(location.hash==="#directory")s.views[0]=3
+const requestedClient=new URLSearchParams(location.search).get('client')
+const clientProfile=Object.hasOwn(profiles,requestedClient)?requestedClient:null
+const init=()=>{const state={ad:LabDirectory.init(),who:"",endpoint:clientProfile||'windows',enrolled:{windows:false,mac:false,linux:false},endpointSettings:false,views:[0,0],windows:[[],[]],restored:[[],[]],returnServer:0,wizard:false,log:[],on:[true,true,true,true],lan:[true,true,true,true],user:false,share:false,sharePrincipal:null,joined:false,login:false,file:false,ping:false,lines:['Ubuntu Server  ·  LIN01','Type help to see the simulated commands.']}
+ if(clientProfile){
+  const starter=LabDirectory.saveObject(state.ad,'User',{title:'Jamie Lee',account:'jamie.lee',parent:7,state:'Enabled'})
+  LabDirectory.setMember(state.ad,14,12,true)
+  LabDirectory.setMember(state.ad,14,starter.id,true)
+  state.share=true;state.sharePrincipal=14
+ }
+ return state
+}
+let s=init(),vm=clientProfile?2:0,snap=null,pendingDirectoryMode=null,directoryCache=null,shareCache=null
+if(!clientProfile&&location.hash==="#directory"){s.views[0]=3;s.windows[0].push(3)}
+if(clientProfile){
+ document.title=profiles[clientProfile].label+' Client PC | Women in IT Support'
+ $('resetLab').textContent='Reset workstation'
+ $('message').textContent='Independent practice session · Use fictional accounts only.'
+}
 const ip=i=>'192.168.10.'+machines[i][3]
 const up=i=>s.on[i]&&s.lan[i]
 const btn=(a,title,cl='')=>'<button type="button" data-act="'+a+'" class="'+cl+'">'+title+'</button>'
@@ -316,7 +349,7 @@ function pcAuthFeedback(account, connected, entered=''){
  if(!connected)return {state:'danger',title:'Domain unavailable',detail:'Reconnect the workstation and DC01 to the virtual network before attempting sign-in.'}
  if(account?.id===4)return {state:'warning',title:'Protected lab administrator',detail:'Use a fictional employee account for workstation sign-in.'}
  if(state==='Disabled')return {state:'danger',title:'Account disabled',detail:'Sign-in is denied. An authorized IT administrator must enable the account in DC01.'}
- if(state==='Locked')return {state:'danger',title:'Account locked',detail:'3 of 3 failed sign-in attempts. Sign-in is denied until an authorized IT administrator unlocks the account in DC01.'}
+ if(state==='Locked')return {state:'danger',title:'Account locked',detail:'3 of 3 failed sign-in attempts. '+(clientProfile?'Sign-in is denied. Reset this workstation session to practise again; the separate lab is not connected.':'Sign-in is denied until an authorized IT administrator unlocks the account in DC01.')}
  if(state!=='Enabled')return {state:'warning',title:entered?'No directory account found':'Enter work account',detail:entered?'No matching fictional account. New starters need an authorized administrator to create their directory account.':'Enter a fictional employee sign-in name to check its status.'}
  const failed=Number(account.failed)||0
  return failed>0
@@ -338,7 +371,7 @@ function updatePCAccountFeedback(){
  $('pcAuthTitle').textContent=feedback.title
  $('pcAuthDetail').textContent=feedback.detail
  const request=$('pcResetNotice'),requestButton=$('pcResetRequest')
- if(request){request.hidden=!account?.resetRequest;request.textContent=account?.resetRequest==='pending'?'Password reset requested · Pending helpdesk action.':account?.resetRequest==='resolved'?'Password reset completed · Use the new practice password.':''}
+ if(request){request.hidden=!account?.resetRequest;request.textContent=account?.resetRequest==='pending'?(clientProfile?'Password reset requested · Recorded in this independent session only.':'Password reset requested · Pending helpdesk action.'):account?.resetRequest==='resolved'?'Password reset completed · Use the new practice password.':''}
  if(requestButton){requestButton.disabled=!connected||!account||account.id===4||account.resetRequest==='pending';requestButton.textContent=account?.resetRequest==='pending'?'Reset requested':'Request password reset'}
 }
 function endpointView(screen){
@@ -370,7 +403,7 @@ function endpointView(screen){
  }
  if(isWindows&&!s.endpointSettings)body+='<h4>Computer policies · '+p.device+'</h4>'+LabDirectory.result(s.ad,computer)
  screen.className='desktop endpoint-screen';screen.dataset.platform=s.endpoint;screen.dataset.wallpaper=wallpaper
- screen.innerHTML='<div class="endpoint-shell"><div class="endpoint-bar"><strong>WII enterprise workspace</strong><div class="endpoint-platforms" aria-label="Workstation environment">'+Object.entries(profiles).map(([key,v])=>'<button type="button" data-act="profile-'+key+'" aria-pressed="'+(s.endpoint===key)+'">'+v.label+'</button>').join('')+'</div></div>'+
+ screen.innerHTML='<div class="endpoint-shell"><div class="endpoint-bar"><strong>WII enterprise workspace</strong>'+(!clientProfile?btn('return-server','← Return to '+machines[s.returnServer][0],'return-server'):'')+'<div class="endpoint-platforms" aria-label="Workstation environment">'+Object.entries(profiles).map(([key,v])=>'<button type="button" data-act="profile-'+key+'" aria-pressed="'+(s.endpoint===key)+'">'+v.label+'</button>').join('')+'</div></div>'+
  '<div class="endpoint-grid"><aside class="endpoint-side"><h3>'+p.device+'</h3><small>'+p.os+'</small>'+tile('Network',connected?'DC01 reachable':'Directory unreachable')+tile('Device status',joined?'Enrolled':'Not enrolled')+btn('endpoint-settings','Device settings')+btn('endpoint-access','Workspace access')+'</aside><div class="endpoint-card inside">'+body+'</div></div><p class="endpoint-strip">One virtual workstation slot · Switch between three fictional profiles · No actual operating system or company network</p></div>'
  const accountSelect=$('domainAccount')
  if(accountSelect){
@@ -385,8 +418,10 @@ function render(){
 
  if(!s.log.length)$('events').replaceChildren()
  const m=machines[vm]
- $('nodes').innerHTML=machines.map(([name,role,os,n,ram,path],i)=>'<button data-vm="'+i+'" aria-pressed="'+(vm===i)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg><span><b>'+name+'</b><small>'+role+'</small></span><span class="led '+(up(i)?'ok':'')+'">'+(!s.on[i]?'Off':s.lan[i]?'Running':'Isolated')+'</span></button>').join('')
- $('online').textContent=machines.filter((_,i)=>up(i)).length+' / 4 connected'
+ const machineSelect=$('machineSelect')
+ const machineOptions=machines.map(([name,role],i)=>'<option value="'+i+'">'+name+' · '+role+' · '+(!s.on[i]?'Off':s.lan[i]?'Running':'Isolated')+'</option>').join('')
+ if(machineSelect.innerHTML!==machineOptions)machineSelect.innerHTML=machineOptions
+ machineSelect.value=String(vm)
  $('toolbar').innerHTML='<div><b>'+m[0]+' · '+m[2]+'</b><small>'+ip(vm)+' · 2 vCPU · '+m[4]+' GB RAM</small></div><div class="controls"><button id="expandLab" aria-pressed="'+panel.classList.contains('expanded')+'">'+(panel.classList.contains('expanded')?'Exit full screen':'Full screen')+'</button>'+btn('network',s.lan[vm]?'Disconnect NIC':'Connect NIC')+btn('power',s.on[vm]?'Power off':'Power on')+'</div>'
  const screen=$('screen')
  screen.className=vm===3?'terminal':'desktop'
@@ -408,7 +443,8 @@ const tools=[
  ['DNS', 'M9 2h6v6H9z M12 8v4 M5 16v-4h14v4 M2 16h6v6H2z M16 16h6v6h-6z'],
  ['File shares','M2 6V4h8l2 3h10v13H2z M2 10h20'],
  ['Event log','M5 2h14v20H5z M9 7h6 M9 12h6 M9 17h4'],
- ['Server Manager','M3 3h18v6H3z M3 13h18v8H3z M7 6h1 M7 17h1 M12 17h5']
+ ['Server Manager','M3 3h18v6H3z M3 13h18v8H3z M7 6h1 M7 17h1 M12 17h5'],
+ ['Client PCs','M2 4h20v13H2z M12 17v4 M7 21h10']
 ]
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+tools[i][1]+'"/></svg>'
 const status=i=>'<span class="'+(up(i)?'healthy':'warning')+'">'+(up(i)?'Online':s.on[i]?'Isolated':'Offline')+'</span>'
@@ -418,9 +454,14 @@ function table(columns,rows){
 const toolButton=(i,t)=>btn('view'+i,t,'tool-link')
 function directoryView(screen){
  serverChrome(screen,3,'<div id="directoryPane" role="region" aria-label="Active Directory"><div id="domainExplorer"></div></div>','Active Directory')
- const mode=pendingDirectoryMode;pendingDirectoryMode='folder'
- if(up(0))LabDirectory.mount($('domainExplorer'),s,render,say,mode)
- else $('domainExplorer').textContent='DC01 is disconnected. Select Connect NIC to manage LAB.TEST.'
+ const mode=pendingDirectoryMode;pendingDirectoryMode=null
+ const cached=directoryCache;directoryCache=null
+ if(up(0)){
+  if(!mode&&cached?.state===s&&cached.signature===JSON.stringify(s.ad)&&cached.el&&typeof $('domainExplorer').replaceWith==='function'){
+   $('domainExplorer').replaceWith(cached.el)
+   if(cached.scroll)$('domainExplorer').closest('.server-windowbody').scrollTop=cached.scroll
+  }else LabDirectory.mount($('domainExplorer'),s,render,say,mode||'folder')
+ }else $('domainExplorer').textContent='DC01 is disconnected. Select Connect NIC to manage LAB.TEST.'
 }
 const serverToolIds=i=>i===0?[7,3,4,1,2,6]:[7,5,1,2,6]
 const serverToolDescriptions={1:'Host configuration and network settings',2:'View the server inventory and installed roles',3:'Users, groups, computers, OUs and policies',4:'DNS records and name resolution',5:'Manage TeamDocs and read permissions',6:'Review recorded lab activity',7:'Manage this server and installed roles'}
@@ -479,12 +520,62 @@ function filterStart(){
  menu.querySelectorAll('.start-group').forEach(group=>{group.hidden=![...group.querySelectorAll('.start-app')].some(el=>!el.hidden)})
  $('startEmpty').hidden=count!==0
 }
+
+function rememberDirectory(){
+ if(vm!==0||s.views[0]!==3||!up(0))return
+ const el=$('domainExplorer')
+ if(el)directoryCache={state:s,signature:JSON.stringify(s.ad),el,scroll:el.closest?.('.server-windowbody')?.scrollTop||0}
+}
+function shareSignature(){return JSON.stringify([s.ad.objects,s.share,s.sharePrincipal,up(0),up(1)])}
+function rememberShare(){
+ if(vm!==1||s.views[1]!==5||!s.wizard)return
+ const el=$('setup')
+ if(el)shareCache={state:s,signature:shareSignature(),el,scroll:el.closest?.('.server-windowbody')?.scrollTop||0}
+}
+function rememberWindow(){rememberDirectory();rememberShare()}
+function restoreShareWizard(){
+ if(vm===1&&s.views[1]===5&&shareCache){
+  if(shareCache.state===s&&shareCache.signature===shareSignature())s.wizard=true
+  else shareCache=null
+ }
+}
+function switchEndpoint(key){
+ if(!Object.hasOwn(profiles,key)||key===s.endpoint)return
+ s.endpoint=key;s.joined=!!s.enrolled[key];s.login=false;s.file=false;s.endpointSettings=false;s.who=''
+}
+function switchWindow(v,{close=false,mode=null}={}){
+ const prior=s.views[vm]
+ if(!close&&!mode)rememberWindow()
+ if(close&&prior===3)directoryCache=null
+ if(close&&prior===5)shareCache=null
+ if(close){s.windows[vm]=s.windows[vm].filter(id=>id!==prior);s.restored[vm]=s.restored[vm].filter(id=>id!==prior)}
+ if(v!==0&&!s.windows[vm].includes(v))s.windows[vm].push(v)
+ s.wizard=false;s.views[vm]=v;restoreShareWizard()
+ if(mode){directoryCache=null;pendingDirectoryMode=mode}
+ render()
+ if(v===0)$('serverStartButton')?.focus({preventScroll:true})
+ else $('windowMinimize')?.focus({preventScroll:true})
+}
+function launchWindow(v,mode=null){
+ if(!Number.isInteger(v)||v<0||v>=tools.length||vm>1)return
+ const target=v===5?1:[3,4].includes(v)?0:vm,changedHost=target!==vm
+ if(changedHost){rememberWindow();vm=target;$('message').textContent='Switched to '+machines[vm][0]+' to manage this role.'}
+ if(v===s.views[vm]&&!mode&&!changedHost){
+  if(s.wizard){shareCache=null;s.wizard=false;render();return}
+  toggleStart(false);return
+ }
+ switchWindow(v,{mode})
+}
+
 function serverChrome(screen,v,content,title){
  const host=machines[vm][0],role=machines[vm][1],active=v!==0
  const desk='<div class="server-wall"><div class="desktop-shortcuts">'+serverToolIds(vm).slice(0,vm===0?3:2).map(id=>desktopIcon(id,'desktop-shortcut')).join('')+'</div><div class="server-watermark"><span>WII · LAB.TEST</span><b>'+host+'</b><small>'+role+' · Training desktop</small></div></div>'
  screen.className='manager server-desktop '+(v===3?'directory-view':'server-view')
- screen.innerHTML='<div class="server-stage">'+(active?'<div class="server-window"><div id="'+(v===3?'directoryBar':'serverWindowBar')+'" class="server-windowbar">'+icon(v)+'<b>'+title+'</b><span>'+host+'</span><button type="button" data-act="view0" aria-label="Close tool and return to desktop" title="Close tool and return to desktop">×</button></div><div class="server-windowbody">'+content+'</div></div>':desk)+startMenu(vm)+'</div>'+
- '<div class="server-taskbar"><button id="serverStartButton" type="button" data-act="start" aria-expanded="false" aria-controls="serverStartMenu"><span class="start-brand">WII</span> Start</button>'+btn('view0','Desktop','desktop-task')+(active?'<span class="task-current">'+icon(v)+title+'</span>':'')+'<span class="task-spacer"></span><span class="task-status">'+(up(vm)?'● Connected':'○ Isolated')+'</span><span class="task-host">'+host+'</span></div>'
+ const restored=s.restored[vm].includes(v)
+ const controls='<button id="windowMinimize" type="button" data-act="win-minimize" aria-label="Minimize '+title+'" title="Minimize">−</button><button id="windowMaximize" type="button" data-act="win-maximize" aria-label="'+(restored?'Maximize':'Restore')+' '+title+'" title="'+(restored?'Maximize':'Restore size')+'">'+(restored?'□':'❐')+'</button><button type="button" class="window-close" data-act="win-close" aria-label="Close '+title+'" title="Close">×</button>'
+ const tabs=s.windows[vm].filter(id=>id!==8).map(id=>'<button type="button" data-act="win-focus'+id+'" class="task-app" aria-pressed="'+(id===v)+'" title="'+(id===v?'Minimize ':'Switch to ')+tools[id][0]+'">'+icon(id)+'<span>'+tools[id][0]+'</span><i aria-hidden="true"></i></button>').join('')
+ screen.innerHTML='<div class="server-stage">'+(!active||restored?desk:'')+(active?'<div class="server-window'+(restored?' restored':'')+'"><div id="'+(v===3?'directoryBar':'serverWindowBar')+'" class="server-windowbar">'+icon(v)+'<b>'+title+'</b><span>'+host+'</span>'+controls+'</div><div class="server-windowbody">'+content+'</div></div>':'')+startMenu(vm)+'</div>'+
+ '<div class="server-taskbar"><button id="serverStartButton" type="button" data-act="start" aria-expanded="false" aria-controls="serverStartMenu"><span class="start-brand">WII</span> Start</button><button type="button" class="client-task" data-act="view8" aria-pressed="'+(v===8)+'">'+icon(8)+'<span>Client PCs</span></button><div class="task-apps" aria-label="Open server applications">'+tabs+'</div><span class="task-spacer"></span><span class="task-status">'+(up(vm)?'● Connected':'○ Isolated')+'</span><span class="task-host">'+host+'</span></div>'
  $('serverSearch').oninput=filterStart
 }
 function manager(screen){
@@ -493,6 +584,7 @@ function manager(screen){
  function vmLink(i){return '<button data-vm="'+i+'">'+machines[i][0]+'</button>'}
  let title=tools[v][0],content=''
  if(v===0)return serverChrome(screen,0,'','Desktop')
+ if(v===8)return serverChrome(screen,8,'<div class="connected-clients"><h3>Client PCs</h3><p>Choose a workstation connected to this lab session.</p><div class="wii-pc-grid"><button class="wii-pc-card" type="button" data-act="client-windows" aria-label="Open PC01 · Windows workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display windows" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span></span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">PC01 · Windows</span><span class="wii-pc-open">Open workstation</span></button><button class="wii-pc-card" type="button" data-act="client-mac" aria-label="Open MAC01 · macOS workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display mac" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span></span><span class="wii-mini-top">◉ &nbsp;10:24</span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">MAC01 · macOS</span><span class="wii-pc-open">Open workstation</span></button><button class="wii-pc-card" type="button" data-act="client-linux" aria-label="Open LNX01 · Linux workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display linux" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-brand">WII</span><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span><span class="wii-mini-rail-footer">◉<br>10:24</span></span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">LNX01 · Linux</span><span class="wii-pc-open">Open workstation</span></button></div><p class="client-note">One active workstation slot · Enrollment is retained for each profile. Switching profiles signs out of the previous workstation.</p></div>','Client PCs')
  if(v===7){
   content='<div class="server-identity"><div><b>'+role+'</b><small>'+host+'.lab.test · '+ip(vm)+'</small></div>'+status(vm)+'</div><h4>Server pool</h4>'+table(['Name','IPv4 address','Role','State'],serverRows)+'<h4>Manage this server</h4><div class="manager-links">'+serverToolIds(vm).filter(id=>id!==7).map(id=>toolButton(id,tools[id][0])).join(' ')+'</div>'
  }else if(v===1){
@@ -530,6 +622,13 @@ function manager(screen){
   }
   if(data.get('display').trim().toLowerCase()!=='maya chen'||!['maya','maya@lab.test'].includes(data.get('account').trim().toLowerCase())){$('validation').textContent='Check the display name and sign-in name against the request.';return}
   try{LabDirectory.saveObject(s.ad,'User',{title:'Maya Chen',account:'maya',parent:1,state:'Enabled'});LabDirectory.syncLab(s);s.wizard=false;render();say('Maya is now a domain user. Select SRV01 to share TeamDocs.')}catch(err){$('validation').textContent=err.message}
+ }
+ if(s.wizard&&shareCache&&vm===1&&v===5){
+  const cached=shareCache;shareCache=null
+  if(cached.state===s&&cached.signature===shareSignature()&&typeof $('setup').replaceWith==='function'){
+   $('setup').replaceWith(cached.el)
+   if(cached.scroll)cached.el.closest('.server-windowbody').scrollTop=cached.scroll
+  }
  }
 }
 
@@ -571,7 +670,7 @@ async function authenticatePC(){
   const attempt=await LabDirectory.attemptSignIn(session.ad,account,password);
   if(s!==session||vm!==2||s.endpoint!==profile)return;
   if(!up(0)||!up(2)){updatePCAccountFeedback();return say('Domain unavailable. Reconnect the workstation and DC01.')}
-  s.who=account;s.login=attempt.ok;s.file=false;LabDirectory.syncLab(s);render();say(attempt.message)
+  s.who=account;s.login=attempt.ok;s.file=false;LabDirectory.syncLab(s);render();say(clientProfile&&LabDirectory.accountStatus(LabDirectory.user(s.ad,account))==='Locked'?'Account locked. Reset this independent workstation session to practise again.':attempt.message)
   if(!attempt.ok)$('pcPassword')?.focus({preventScroll:true})
  }catch(err){
   if(s===session&&vm===2&&$('pcAuthNotice')){
@@ -584,8 +683,9 @@ function act(a){
  const name=machines[vm][0]
  if(pcAuthBusy)return;
  if(vm===2&&a.startsWith('profile-')){
+  if(clientProfile)return;
   const key=a.slice(8);if(!profiles[key]||key===s.endpoint)return;
-  s.endpoint=key;s.joined=!!s.enrolled[key];s.login=false;s.file=false;s.endpointSettings=false;render();return say('Switched to '+profiles[key].label+' training profile.')
+  switchEndpoint(key);render();return say('Switched to '+profiles[key].label+' training profile.')
  }
  if(vm===2&&['endpoint-settings','endpoint-access'].includes(a)){s.endpointSettings=a==='endpoint-settings';return render()}
  if(vm===2&&a==='request-reset'){
@@ -599,25 +699,28 @@ function act(a){
   toggleStart(false);const checks=$('checks');checks.open=true;checks.querySelector('summary')?.focus({preventScroll:true});checks.scrollIntoView({block:'nearest'});return
  }
  if(vm<2&&a==='start-fullscreen'){toggleStart(false);return togglePanel()}
+ if(vm===2&&a==='return-server'&&!clientProfile)return selectMachine(s.returnServer)
+ if(vm<2&&a.startsWith('client-')){
+  const key=a.slice(7);if(!Object.hasOwn(profiles,key))return
+  rememberWindow();s.returnServer=vm;switchEndpoint(key);return selectMachine(2)
+ }
+ if(vm<2&&a==='win-minimize')return switchWindow(0)
+ if(vm<2&&a==='win-close')return switchWindow(0,{close:true})
+ if(vm<2&&a==='win-maximize'){
+  const v=s.views[vm];if(!v)return
+  const list=s.restored[vm];const restored=!list.includes(v);s.restored[vm]=restored?[...list,v]:list.filter(id=>id!==v)
+  // Re-render server chrome while preserving the current form and selected directory view.
+  rememberWindow();render();$('windowMaximize')?.focus({preventScroll:true});return
+ }
+ if(vm<2&&a.startsWith('win-focus')){
+  const v=Number(a.slice(9));if(!s.windows[vm].includes(v))return
+  return switchWindow(v===s.views[vm]?0:v)
+ }
  if(vm===0&&a.startsWith('dir-')){
   const mode=a.slice(4);if(!['users','groups','policies','requests'].includes(mode))return
-  pendingDirectoryMode=mode;return act('view3')
+  return launchWindow(3,mode)
  }
- if(a.startsWith('view')){
-  const v=Number(a.slice(4))
-  if(!Number.isInteger(v)||v<0||v>=tools.length||vm>1)return
-  s.wizard=false
-  if([3,4,5].includes(v)){
-   const target=v===5?1:0
-   if(target!==vm){vm=target;$('message').textContent='Switched to '+machines[vm][0]+' to manage this role.'}
-  }
-  s.views[vm]=v
-  render()
-  if(v===3)$('directoryBar')?.querySelector('button')?.focus({preventScroll:true})
-  else if(v===0)$('serverStartButton')?.focus({preventScroll:true})
-  else $('serverViewTitle')?.focus({preventScroll:true})
-  return
- }
+ if(a.startsWith('view'))return launchWindow(Number(a.slice(4)))
  if(a.startsWith('lookup')){
   const i=+a.slice(6)
   const result=!up(0)?'DNS unavailable. Reconnect DC01.':i===2&&!s.joined?'No record. Enroll the active workstation in LAB.TEST first.':machines[i][0]+'.lab.test → '+ip(i)+' · '+(up(i)?'Online':'Host offline, record retained')
@@ -630,6 +733,8 @@ function act(a){
  }
  if(a.startsWith('cmd-'))return run(a.slice(4))
  if(a==='power'||a==='network'){
+ if(vm===1)shareCache=null;
+ if(vm===0)directoryCache=null;
  s.wizard=false;const flag=a==='power'?'on':'lan';s[flag][vm]=!s[flag][vm]
  if(!s.on[2])s.login=false
  render();return say(name+' · '+(!s.on[vm]?'Powered off':up(vm)?'Online':'Network adapter disconnected'))
@@ -652,15 +757,22 @@ function act(a){
   s.file=true;render();return say(s.who+' opened Welcome.txt. Reading is authorized in this simulation.')
  }
 }
+function selectMachine(i){
+ if(pcAuthBusy||!Number.isInteger(i)||i<0||i>=machines.length||(clientProfile&&i!==2)){$('machineSelect').value=String(vm);return}
+ if(i===vm)return
+ if(vm<2&&i===2)s.returnServer=vm
+ rememberWindow();vm=i;s.wizard=false;restoreShareWizard();render();$('message').textContent=machines[vm][0]+' · '+machines[vm][1];if(innerWidth<850)$('toolbar').scrollIntoView({block:'start'})
+}
+$('machineSelect').onchange=e=>selectMachine(Number(e.target.value))
 document.querySelector('main').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||pcAuthBusy)return
  if(b.id==='expandLab')return togglePanel()
- if(b.dataset.vm!=null){vm=+b.dataset.vm;s.wizard=false;render();$('message').textContent=machines[vm][0]+' · '+machines[vm][1];if(innerWidth<850)$('toolbar').scrollIntoView({block:'start'})}
+ if(b.dataset.vm!=null)selectMachine(+b.dataset.vm)
  else if(b.dataset.act)act(b.dataset.act)
 })
 $('saveLab').onclick=()=>{snap=structuredClone({s:{...s,wizard:false},vm});$('restore').disabled=false;say('Snapshot saved for this session. Restore it to undo later changes.')}
-$('restore').onclick=()=>{if(snap){({s,vm}=structuredClone(snap));$('events').replaceChildren(...s.log.map(row=>{const li=document.createElement('li');li.textContent=row[2];return li}));render();say('All four machines restored to the saved snapshot.')}}
-$('resetLab').onclick=()=>{if(confirm('Reset the lab? Your session snapshot will remain available.')){s=init();vm=0;render();say('Lab reset. Start on DC01.')}}
+$('restore').onclick=()=>{if(snap){directoryCache=null;shareCache=null;pendingDirectoryMode=null;({s,vm}=structuredClone(snap));$('events').replaceChildren(...s.log.map(row=>{const li=document.createElement('li');li.textContent=row[2];return li}));render();say('All four machines restored to the saved snapshot.')}}
+$('resetLab').onclick=()=>{if(confirm(clientProfile?'Reset this independent workstation session?':'Reset the lab? Your session snapshot will remain available.')){directoryCache=null;shareCache=null;pendingDirectoryMode=null;s=init();vm=clientProfile?2:0;render();say(clientProfile?'Workstation session reset.':'Lab reset. Start on DC01.')}}
 render()
 })()
-</script><script>if(location.protocol!=="file:"&&new URLSearchParams(location.search).get("embed")!=="1"){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>
+</script><script>if(location.protocol!=="file:"&&new URLSearchParams(location.search).get("embed")!=="1"&&!document.documentElement.classList.contains("wii-client-only")){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>
