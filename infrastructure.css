@@ -36,3 +36,4 @@
 #setup input,#setup select{display:block;width:100%;font:inherit;font-weight:400;background:white;color:#213849;border:1px solid #91aaba;border-radius:3px;padding:8px;margin-top:4px}
 @media(max-width:1150px){.bench{grid-template-columns:1fr}#tasks{display:grid;grid-template-columns:1fr 1fr}}
 @media(max-width:720px){.mgrbody{display:block}.rail{display:flex;flex-wrap:wrap;width:auto;padding:3px}#screen.manager .rail button{width:auto;font-size:12px;padding:8px 6px;gap:4px}.work{padding:12px}.tiles{gap:5px}.tiles svg{display:none}#screen.manager .tiles button{padding:6px}.mgrtop span{margin:0}#tasks{display:block}.manager td,.manager th{font-size:12px;padding:6px}.mgrtop{gap:5px}.manager td{overflow-wrap:normal}}
+
