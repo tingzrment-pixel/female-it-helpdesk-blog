@@ -40,11 +40,11 @@ footer{text-align:center;background:#173e39;color:#b9d2ca;padding-block:23px;fon
 <h1>Client PCs</h1>
 <p class="intro">Choose a workstation to practise.</p>
 <div class="wii-pc-grid"><a class="wii-pc-card" href="/client-pc?os=windows" target="_blank" rel="noopener" aria-label="Open PC01 · Windows workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display windows" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span></span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">PC01 · Windows</span><span class="wii-pc-open">Open workstation</span></a><a class="wii-pc-card" href="/client-pc?os=mac" target="_blank" rel="noopener" aria-label="Open MAC01 · macOS workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display mac" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span></span><span class="wii-mini-top">◉ &nbsp;10:24</span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">MAC01 · macOS</span><span class="wii-pc-open">Open workstation</span></a><a class="wii-pc-card" href="/client-pc?os=linux" target="_blank" rel="noopener" aria-label="Open LNX01 · Linux workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display linux" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-brand">WII</span><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span><span class="wii-mini-rail-footer">◉<br>10:24</span></span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">LNX01 · Linux</span><span class="wii-pc-open">Open workstation</span></a></div>
-<p class="session-note">Independent practice sessions · Open in a new tab. Use fictional accounts and passwords only.</p>
+<p class="session-note"><span id="modeNote">Connected practice · Share DC01 and DNS with Virtual Lab in this browser.</span> <a id="modeSwitch" href="/client-pc?mode=solo">Use independent practice instead</a>. Use fictional accounts and passwords only.</p>
 </section>
 <section id="client" hidden>
 <div class="client-heading"><h1 id="clientTitle">Client PC</h1><a href="/client-pc">← All client PCs</a></div>
-<p class="session-note">Independent practice session. Enrollment and account changes do not affect other workstations or the Virtual Lab. Password reset requests are simulated, not sent to a helpdesk. Refresh or reset to start over.</p>
+<p class="session-note" id="clientNote">Connected practice · This workstation shares LAB.TEST directory accounts, DNS and permissions with Virtual Lab in the same browser and site. <a href="/lab" target="_blank" rel="noopener">Open domain controller</a> in another tab. Use only fictional accounts and passwords. Enrollment persists; sign-in sessions do not.</p>
 <iframe id="workstation" title="Client PC practice" allowfullscreen></iframe>
 </section>
 <noscript><p>Enable JavaScript to run the client workstation simulation.</p></noscript>
@@ -53,8 +53,17 @@ footer{text-align:center;background:#173e39;color:#b9d2ca;padding-block:23px;fon
 <script>
 (function(){
  const profiles={windows:'Windows · PC01',mac:'macOS · MAC01',linux:'Linux · LNX01'}
- const os=new URLSearchParams(location.search).get('os')
+ const params=new URLSearchParams(location.search),os=params.get('os'),solo=params.get('mode')==='solo'
+ if(solo){
+  document.getElementById('modeNote').textContent='Independent practice · Each workstation starts a separate fictional domain session.'
+  const modeSwitch=document.getElementById('modeSwitch');modeSwitch.href='/client-pc';modeSwitch.textContent='Use connected practice instead'
+  document.querySelectorAll('.wii-pc-card').forEach(a=>a.href+='&mode=solo')
+ }
  if(!Object.hasOwn(profiles,os))return
+ if(solo){
+  document.getElementById('clientNote').textContent='Independent practice session. Account and enrollment changes are not shared with Virtual Lab or other workstations. Reset or refresh to start over. Use only fictional accounts and passwords.'
+  document.querySelector('.client-heading a').href='/client-pc?mode=solo'
+ }
  document.getElementById('choose').hidden=true
  document.getElementById('client').hidden=false
  document.getElementById('clientTitle').textContent=profiles[os]
@@ -71,7 +80,7 @@ footer{text-align:center;background:#173e39;color:#b9d2ca;padding-block:23px;fon
    observer=new ResizeObserver(resize);observer.observe(main);resize()
   }catch{}
  })
- frame.src='/lab?embed=1&client='+os
+ frame.src='/lab?embed=1&client='+os+(solo?'&mode=solo':'')
 })()
 </script>
 <script defer src="/audience.js?v=2"></script>

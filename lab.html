@@ -242,18 +242,12 @@ html.wii-lab-embed body>nav.wii-permanent-nav,.wii-lab-embed body>nav,.wii-lab-e
 #screen.manager .server-windowbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .server-taskbar{flex-wrap:wrap;align-items:center;gap:7px}
 .task-apps{display:flex;align-items:center;gap:5px;flex:1;min-width:0;overflow-x:auto;padding:2px;scrollbar-width:thin;scrollbar-color:#59938a #10292f}
-#screen.manager .server-taskbar .client-task,#screen.manager .server-taskbar .task-app{display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none;position:relative;font-size:12px}
+#screen.manager .server-taskbar .task-app{display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none;position:relative;font-size:12px}
 #screen.manager .server-taskbar .task-app{padding-bottom:10px}
 #screen.manager .server-taskbar .task-app i{position:absolute;bottom:3px;height:2px;background:#81b8a7;left:35%;right:35%;border-radius:2px}
-#screen.manager .server-taskbar .task-app[aria-pressed="true"],#screen.manager .server-taskbar .client-task[aria-pressed="true"]{background:#2b6158;border-color:#83c5b1;color:white}
+#screen.manager .server-taskbar .task-app[aria-pressed="true"]{background:#2b6158;border-color:#83c5b1;color:white}
 #screen.manager .server-taskbar .task-app[aria-pressed="true"] i{background:#b7f5d9;left:12%;right:12%}
 #screen.manager .server-taskbar svg{width:17px;height:17px;flex:none}
-#screen.manager .connected-clients{padding:clamp(12px,2.4vw,26px);color:#202330}
-#screen.manager .connected-clients h3{margin:0 0 7px;font-size:clamp(24px,3vw,34px)}
-#screen.manager .connected-clients p{max-width:none;margin:0 0 12px}
-#screen.manager .connected-clients .client-note{font-size:12px;color:#52635e;margin-top:13px}
-#screen.manager .connected-clients .wii-pc-card{display:flex;flex-direction:column;gap:0;margin:0;padding:12px;white-space:normal;color:#202330;background:#f9f7f2;border-color:#27877c;text-align:center}
-#screen.manager .connected-clients .wii-pc-card:hover{background:#e7f3ed}
 #screen .endpoint-bar .return-server{font-size:12px;color:white;border:1px solid #a5c8c3;border-radius:7px;padding:7px 10px;background:#ffffff0b}
 #screen .endpoint-bar .return-server:hover{background:#fff;color:#173e39}
 @media(max-width:760px){.task-apps{flex-basis:100%;order:4}.task-apps:empty{display:none}.task-spacer{flex:1}.server-window.restored{inset:12px 10px 14px 18px}}
@@ -288,8 +282,54 @@ html:not(.wii-client-only) #screen.endpoint-screen,
 #screen.manager .connection-summary{background:#e8f4ef;border:1px solid #c4dfd4;border-radius:8px;padding:14px 16px;margin:0 0 14px;color:#174c45}
 #screen.manager .connection-summary p{margin:5px 0 0;color:#476761;max-width:none}
 @media(max-width:600px){#labConsole{--lab-screen-height:clamp(600px,calc(74dvh + 70px),760px)}}
-</style><body><nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=whole-site1"></script><main><header><div><h1 style="font-size:12px;line-height:1.5;letter-spacing:normal;margin:0 0 8px"><strong>Virtual Lab</strong></h1></div></header>
-<div class="notice">Independent WII training simulation of directory administration. No real machines or credentials. Refreshing resets this lab session.</div>
+</style>
+<style>
+#screen.endpoint-screen[data-platform="windows"]{padding:0}
+.pc-desktop{position:relative;min-height:540px;display:flex;flex-direction:column;color:#eef9f7;background:#092e3430}
+.pc-stage{position:relative;min-height:490px;flex:1;display:flex;align-items:flex-start;padding:24px;isolation:isolate}
+#screen .pc-lock{min-height:540px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(22px,5vw,72px);gap:12px;background:linear-gradient(0deg,#091e2cbd,transparent 80%);color:white}
+.pc-lock time{font-size:clamp(48px,7vw,86px);line-height:1.08;font-weight:300;letter-spacing:-.04em;text-shadow:0 2px 9px #10242c}
+.pc-lock .pc-lock-date{font-size:clamp(16px,2.4vw,25px);font-weight:450;text-shadow:0 2px 5px #10242c}
+.pc-lock p{margin:4px 0 0;color:white}
+#screen .pc-lock button,.pc-login-links button{border:1px solid #c7e7e2;color:white;background:#153d42df;border-radius:8px;padding:10px 16px;min-height:40px}
+#screen .pc-lock button:first-of-type{background:#d6f1e7;color:#143b39;font-weight:700;border-color:#d6f1e7}
+.pc-signin{min-height:540px;padding:clamp(16px,3vw,36px);background:#102b3980;display:flex;align-items:center;justify-content:center;gap:12px;flex-direction:column}
+.pc-signin .endpoint-card{width:min(100%,510px);border-radius:16px;box-shadow:0 14px 42px #10242b70;padding:22px}
+.pc-signin .pc-avatar{margin:0 auto 12px;display:grid;place-items:center;width:64px;height:64px;border-radius:20px;background:#d5ebe4;color:#12695c;font-size:25px;font-weight:800}
+.pc-signin .pc-login-links{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.pc-shortcuts{display:grid;gap:14px;align-content:start}
+#screen .pc-shortcut{display:grid;place-items:center;text-align:center;gap:7px;min-height:78px;width:92px;padding:8px 4px;margin:0;background:#0d28365a;color:white;border:1px solid #c5e6dd3d;border-radius:10px;font-size:13px;white-space:normal;text-shadow:0 1px 3px #112f34}
+.pc-app-icon{display:grid;place-items:center;width:32px;height:32px;background:#d4ede3;border:1px solid #a1d1bf;border-radius:9px;color:#115b53;font-size:20px;font-weight:700;text-shadow:none}
+#screen .pc-shortcut:hover,#screen .pc-shortcut:focus-visible{background:#123d41c7}
+.pc-taskbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#143339f5;border-top:1px solid #8fc4b170;min-height:52px;color:#e5faf3}
+#screen .pc-taskbar button{display:inline-flex;align-items:center;gap:6px;color:#edf8f4;background:#ffffff0b;border:1px solid #a8d4c657;border-radius:7px;padding:7px 10px;margin:0;min-height:36px;font-size:13px}
+#screen .pc-taskbar button[aria-pressed="true"]{background:#397e70;border-color:#aed9c7}
+#screen #pcStart{background:#d1e9e0;color:#174740;font-weight:750;border:0}
+.pc-taskbar #pcSearch{width:clamp(125px,22vw,235px);min-width:0;border:1px solid #9dc7bb;border-radius:7px;background:white;color:#182b34;padding:9px 12px;margin:0;font:inherit}
+.pc-taskbar .pc-apps{display:flex;flex:1;gap:6px;flex-wrap:wrap;min-width:0}
+.pc-taskbar .pc-tray{margin-left:auto;font-size:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pc-launcher{position:absolute;bottom:8px;left:12px;z-index:4;width:min(330px,calc(100% - 24px));background:#203c41f5;color:white;border:1px solid #abd7c5;border-radius:12px;box-shadow:0 10px 30px #10262c99;padding:12px}
+.pc-launcher[hidden],.pc-launcher [hidden]{display:none!important}
+.pc-launcher h3{font-size:15px;margin:4px 5px 8px;color:#e7f7f2}
+#screen .pc-launcher button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:8px;margin:0 0 4px;border:1px solid transparent;background:#ffffff08;color:#eef8f3;border-radius:7px}
+#screen .pc-launcher button:hover{background:#47625f}
+.pc-window{position:absolute;z-index:2;top:22px;left:124px;right:22px;bottom:22px;background:#f7faf9;color:#203b35;border:1px solid #9ec4b7;border-radius:10px;box-shadow:0 12px 30px #10252d70;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.pc-window.maximized{top:0;bottom:0;left:0;right:0;border-radius:0}
+.pc-window-header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#e0f0e9;color:#21463f;border-bottom:1px solid #c3d9d0;font-size:14px}
+.pc-window-header b{flex:1;min-width:0}
+#screen .pc-window-header button{display:grid;place-items:center;min-width:34px;height:33px;background:transparent;color:#1a4941;border:1px solid #b6d0c6;border-radius:5px;font:500 21px/1 system-ui;margin:0;padding:0}
+#screen .pc-window-header button:hover{background:#c5ded4}
+#screen .pc-window-header button[data-act="pc-close"]:hover{color:#fff;background:#9b423f}
+.pc-window-body{flex:1;overflow:auto;padding:18px;min-height:0}
+.pc-window-body h3{font-size:21px}
+.pc-window-body .item{border-bottom:1px solid #d9e7df;padding:11px 0}
+#screen .pc-window-body button{white-space:normal}
+#screen .pc-window-body .solid{color:white;background:#127569;border-color:#127569}
+@media(max-width:620px){.pc-stage{padding:12px;min-height:540px}.pc-shortcuts{grid-template-columns:repeat(2,84px);gap:9px}.pc-window{top:12px;left:8px;right:8px;bottom:12px}.pc-taskbar .pc-apps{order:3;flex-basis:100%}.pc-taskbar .pc-tray{margin-left:auto}.pc-signin .endpoint-card{padding:16px}}
+#labConsole.expanded .pc-stage{min-height:calc(100vh - 125px)}
+</style>
+<body><nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=whole-site1"></script><main><header><div><h1 style="font-size:12px;line-height:1.5;letter-spacing:normal;margin:0 0 8px"><strong>Virtual Lab</strong></h1></div></header>
+<div class="notice">WII training simulation of directory administration. Use fictional accounts and passwords only. Training domain state is shared across this browser's tabs. Reset lab clears it.</div>
 <div class="bench">
 <div class="console" id="labConsole">
 <div id="toolbar"></div>
@@ -309,14 +349,18 @@ const machines=[
  ['LIN01','Linux system','Ubuntu Server',40,2,'M2 3h20v18H2z M6 8l4 4-4 4 M13 16h5']
 ]
 const profiles={
- windows:{device:'PC01',label:'Windows',os:'Windows training profile',enroll:'Join training domain',method:'Domain membership',access:'Windows work account'},
- mac:{device:'MAC01',label:'macOS',os:'macOS training profile',enroll:'Connect training directory',method:'Directory integration (simplified)',access:'macOS network account'},
- linux:{device:'LNX01',label:'Linux',os:'Linux training profile',enroll:'Enroll training workstation',method:'Realm enrollment (simplified)',access:'Linux domain account'}
+ windows:{octet:30,device:'PC01',label:'Windows',os:'Windows training profile',enroll:'Join training domain',method:'Domain membership',access:'Windows work account'},
+ mac:{octet:31,device:'MAC01',label:'macOS',os:'macOS training profile',enroll:'Connect training directory',method:'Directory integration (simplified)',access:'macOS network account'},
+ linux:{octet:32,device:'LNX01',label:'Linux',os:'Linux training profile',enroll:'Enroll training workstation',method:'Realm enrollment (simplified)',access:'Linux domain account'}
 }
 const requestedClient=new URLSearchParams(location.search).get('client')
 const clientProfile=Object.hasOwn(profiles,requestedClient)?requestedClient:null
-const init=()=>{const state={ad:LabDirectory.init(),who:"",endpoint:clientProfile||'windows',enrolled:{windows:false,mac:false,linux:false},endpointSettings:false,views:[0,0],windows:[[],[]],restored:[[],[]],returnServer:0,wizard:false,log:[],on:[true,true,true,true],lan:[true,true,true,true],user:false,share:false,sharePrincipal:null,joined:false,login:false,file:false,ping:false,lines:['Ubuntu Server  ·  LIN01','Type help to see the simulated commands.']}
- if(clientProfile){
+const solo=!!clientProfile&&new URLSearchParams(location.search).get('mode')==='solo'
+const domainKey='wii.enterprise.lab.v1'
+const defaultClients=()=>Object.fromEntries(Object.keys(profiles).map(k=>[k,{on:true,lan:true,dns:'192.168.10.10'}]))
+const newEpoch=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
+const init=()=>{const state={ad:LabDirectory.init(),who:"",endpoint:clientProfile||'windows',enrolled:{windows:false,mac:false,linux:false},clientNetwork:defaultClients(),epoch:newEpoch(),pcLocked:clientProfile==='windows',pcApps:[],pcActive:'',pcMax:[],endpointSettings:false,views:[0,0],windows:[[],[]],restored:[[],[]],wizard:false,log:[],on:[true,true,true,true],lan:[true,true,true,true],user:false,share:false,sharePrincipal:null,joined:false,login:false,file:false,ping:false,lines:['Ubuntu Server  ·  LIN01','Type help to see the simulated commands.']}
+ if(solo){
   const starter=LabDirectory.saveObject(state.ad,'User',{title:'Jamie Lee',account:'jamie.lee',parent:7,state:'Enabled'})
   LabDirectory.setMember(state.ad,14,12,true)
   LabDirectory.setMember(state.ad,14,starter.id,true)
@@ -329,13 +373,68 @@ if(!clientProfile&&location.hash==="#directory"){s.views[0]=3;s.windows[0].push(
 if(clientProfile){
  document.title=profiles[clientProfile].label+' Client PC | Women in IT Support'
  $('resetLab').textContent='Reset workstation'
- $('message').textContent='Independent practice session · Use fictional accounts only.'
+ $('message').textContent=solo?'Independent practice session · Use fictional accounts only.':'Connected practice · LAB.TEST · Use fictional accounts only.'
 }
-const ip=i=>'192.168.10.'+machines[i][3]
+const ip=i=>'192.168.10.'+(i===2?profiles[s.endpoint].octet:machines[i][3])
+const profileIP=k=>'192.168.10.'+profiles[k].octet
 const up=i=>s.on[i]&&s.lan[i]
+let sharedAvailable=solo,lastRevision=null,lastData=null,syncIssue='';
+function domainData(){
+ return {epoch:s.epoch,ad:{next:s.ad.next,objects:s.ad.objects},enrolled:s.enrolled,clientNetwork:s.clientNetwork,on:[s.on[0],s.on[1],s.on[3]],lan:[s.lan[0],s.lan[1],s.lan[3]],share:s.share,sharePrincipal:s.sharePrincipal}
+}
+function applyDomain(data){
+ const changedEpoch=s.epoch!==data.epoch
+ s.epoch=data.epoch;s.ad.next=data.ad.next;s.ad.objects=data.ad.objects
+ if(![0,...s.ad.objects.map(o=>o.id)].includes(s.ad.folder))s.ad.folder=0
+ s.enrolled=data.enrolled;s.clientNetwork=data.clientNetwork
+ ;[0,1,3].forEach((i,j)=>{s.on[i]=data.on[j];s.lan[i]=data.lan[j]})
+ s.share=data.share;s.sharePrincipal=data.sharePrincipal
+ if(changedEpoch){s.login=false;s.file=false;s.who=''}
+ directoryCache=null;shareCache=null;s.wizard=false
+}
+function refreshEndpoint(){
+ const net=s.clientNetwork[s.endpoint];s.on[2]=net.on;s.lan[2]=net.lan
+ s.joined=!!s.enrolled[s.endpoint];if(!s.joined||!s.on[2])s.login=false
+ LabDirectory.syncLab(s)
+}
+function reconcileDomain(){
+ if(solo){refreshEndpoint();return false}
+ try{
+  const raw=localStorage.getItem(domainKey),remote=raw?JSON.parse(raw):null
+  if(remote&&(!remote.revision||!remote.data?.ad?.objects||!remote.data?.clientNetwork||!remote.data?.enrolled||!remote.data?.on||!remote.data?.lan))throw Error('Invalid lab data')
+  const mine=JSON.stringify(domainData())
+  let changed=false
+  if(remote&&remote.revision!==lastRevision){
+   if(lastRevision!==null&&mine!==lastData){syncIssue='Another tab updated LAB.TEST. Latest domain state loaded; please retry your last change.';s.login=false;s.file=false}
+   applyDomain(remote.data);lastRevision=remote.revision;lastData=JSON.stringify(domainData());changed=true
+  }else if(!remote&&lastRevision!==null){
+   applyDomain(initDomain());lastRevision=null;lastData=null;changed=true
+   syncIssue='Shared lab data was cleared. A fresh domain has been started.'
+  }
+  const current=JSON.stringify(domainData())
+  if(!remote||current!==lastData){
+   lastRevision=newEpoch();localStorage.setItem(domainKey,JSON.stringify({revision:lastRevision,data:domainData()}));lastData=current
+  }
+  sharedAvailable=true;refreshEndpoint();return changed
+ }catch(error){
+  sharedAvailable=false;syncIssue='Shared training domain is unavailable. Allow browser storage or use independent practice. No changes can sync.'
+  refreshEndpoint();return false
+ }
+}
+function initDomain(){const old=s;s=init();const data=domainData();s=old;return data}
+const domainReady=()=>sharedAvailable&&up(0)&&up(2)&&s.clientNetwork[s.endpoint].dns===ip(0)
+function domainProblem(){
+ return !sharedAvailable?'Browser storage is unavailable; shared LAB.TEST cannot connect.':!up(0)||!up(2)?'Reconnect the workstation and DC01 to the simulated network.':'Set preferred DNS to 192.168.10.10 in Device settings.'
+}
+function domainHosts(){
+ return [{name:'DC01',ip:ip(0),online:up(0),on:s.on[0],lan:s.lan[0],record:true,vm:0},{name:'SRV01',ip:ip(1),online:up(1),on:s.on[1],lan:s.lan[1],record:true,vm:1},{name:'LIN01',ip:ip(3),online:up(3),on:s.on[3],lan:s.lan[3],record:true,vm:3},...Object.entries(profiles).map(([k,p])=>({name:p.device,ip:profileIP(k),online:s.clientNetwork[k].on&&s.clientNetwork[k].lan,on:s.clientNetwork[k].on,lan:s.clientNetwork[k].lan,record:!!s.enrolled[k],key:k}))]
+}
+function lookupHost(h){return !sharedAvailable||!up(0)?'DNS unavailable. Check DC01 and shared lab storage.':!h?.record?'No DNS record. Enroll the workstation in LAB.TEST first.':h.name+'.lab.test → '+h.ip+' · '+(h.online?'Online':'Host offline, record retained')}
+
 const btn=(a,title,cl='')=>'<button type="button" data-act="'+a+'" class="'+cl+'">'+title+'</button>'
 const tile=(title,value)=>'<div class="item"><small>'+title+'</small><b>'+value+'</b></div>'
 function say(msg){
+ reconcileDomain();if(syncIssue){msg=syncIssue;syncIssue=''}
  s.log.unshift([new Date().toLocaleTimeString(),machines[vm][0],msg])
  s.log.length=Math.min(30,s.log.length)
  if(vm<2&&s.views[vm]===6&&s.on[vm])manager($('screen'))
@@ -360,22 +459,16 @@ async function togglePanel(){
 }
 // Connection checks are opened on demand from WII Start.
 function connectionView(){
- const faults=machines.map((m,i)=>!s.on[i]?'Powered off':!s.lan[i]?'NIC disconnected':'')
- const issue=faults[vm]?vm:faults.findIndex(Boolean)
- const reachable=up(vm)?faults.filter(x=>!x).length-1:0
- const hint=issue<0?'All machines are connected to the virtual switch. Select a machine to inspect it.':'Select '+machines[issue][0]+' and choose '+(!s.on[issue]?'Power on':'Connect NIC')+' to restore its connection.'
- return '<div class="connection-view"><div class="connection-summary"><b>'+machines[vm][0]+' · '+reachable+' of 3 peers reachable</b><p>'+hint+'</p></div>'+
- table(['Machine','IPv4 address','Connection'],machines.map(([name],i)=>[
-  i===vm?'<b>'+name+' · Current</b>':'<button type="button" data-vm="'+i+'">'+name+'</button>',
-  ip(i),'<span class="'+(faults[i]||!up(vm)?'warning':'healthy')+'">'+(faults[i]||(i===vm?'Connected':up(vm)?'Reachable':'Source offline'))+'</span>'
- ]))+'</div>'
+ const hosts=domainHosts(),current=machines[vm][0],reachable=up(vm)?hosts.filter(h=>h.online&&h.name!==current).length:0
+ return '<div class="connection-view"><div class="connection-summary"><b>'+current+' · '+reachable+' of 5 peers reachable</b><p>Manage workstation connections from Practice → Client PCs. Server and DNS status reflects the shared training domain.</p></div>'+
+ table(['Machine','IPv4 address','Connection'],hosts.map(h=>[h.name===current?'<b>'+h.name+' · Current</b>':h.vm!==undefined?'<button type="button" data-vm="'+h.vm+'">'+h.name+'</button>':h.name,h.ip,'<span class="'+(h.online&&up(vm)?'healthy':'warning')+'">'+(!h.on?'Powered off':!h.lan?'NIC disconnected':h.name===current?'Connected':up(vm)?'Reachable':'Source offline')+'</span>']))+'</div>'
 }
 function pcAuthFeedback(account, connected, entered=''){
  const state=LabDirectory.accountStatus(account)
- if(!connected)return {state:'danger',title:'Domain unavailable',detail:'Reconnect the workstation and DC01 to the virtual network before attempting sign-in.'}
+ if(!connected)return {state:'danger',title:'Domain unavailable',detail:domainProblem()}
  if(account?.id===4)return {state:'warning',title:'Protected lab administrator',detail:'Use a fictional employee account for workstation sign-in.'}
  if(state==='Disabled')return {state:'danger',title:'Account disabled',detail:'Sign-in is denied. An authorized IT administrator must enable the account in DC01.'}
- if(state==='Locked')return {state:'danger',title:'Account locked',detail:'3 of 3 failed sign-in attempts. '+(clientProfile?'Sign-in is denied. Reset this workstation session to practise again; the separate lab is not connected.':'Sign-in is denied until an authorized IT administrator unlocks the account in DC01.')}
+ if(state==='Locked')return {state:'danger',title:'Account locked',detail:'3 of 3 failed sign-in attempts. '+(solo?'Sign-in is denied. Reset this independent session to practise again.':'Sign-in is denied until an authorized IT administrator unlocks the account in DC01.')}
  if(state!=='Enabled')return {state:'warning',title:entered?'No directory account found':'Enter work account',detail:entered?'No matching fictional account. New starters need an authorized administrator to create their directory account.':'Enter a fictional employee sign-in name to check its status.'}
  const failed=Number(account.failed)||0
  return failed>0
@@ -390,23 +483,68 @@ function updatePCAccountFeedback(){
  const selected=$('domainAccount'),notice=$('pcAuthNotice')
  if(!selected||!notice)return
  const key=endpointAccount(selected.value),account=LabDirectory.user(s.ad,key)
- const connected=up(0)&&up(2),feedback=pcAuthFeedback(account,connected,selected.value.trim())
+ const connected=domainReady(),feedback=pcAuthFeedback(account,connected,selected.value.trim())
  const hint=$('pcPracticeHint')
  if(hint)hint.textContent=!account||account.id===4?'Use a fictional LAB.TEST employee account.':account.practiceCredential?'Use the practice password set for this account in DC01.':'Public starter password: '+LabDirectory.defaultPracticePassword
  notice.dataset.state=feedback.state
  $('pcAuthTitle').textContent=feedback.title
  $('pcAuthDetail').textContent=feedback.detail
  const request=$('pcResetNotice'),requestButton=$('pcResetRequest')
- if(request){request.hidden=!account?.resetRequest;request.textContent=account?.resetRequest==='pending'?(clientProfile?'Password reset requested · Recorded in this independent session only.':'Password reset requested · Pending helpdesk action.'):account?.resetRequest==='resolved'?'Password reset completed · Use the new practice password.':''}
+ if(request){request.hidden=!account?.resetRequest;request.textContent=account?.resetRequest==='pending'?(solo?'Password reset requested · Recorded in this independent session only.':'Password reset requested · Pending helpdesk action.'):account?.resetRequest==='resolved'?'Password reset completed · Use the new practice password.':''}
  if(requestButton){requestButton.disabled=!connected||!account||account.id===4||account.resetRequest==='pending';requestButton.textContent=account?.resetRequest==='pending'?'Reset requested':'Request password reset'}
 }
+const winApps={computer:{name:'Computer',symbol:'▣'},files:{name:'Files',symbol:'▤'},settings:{name:'Device settings',symbol:'⚙'},control:{name:'Control Panel',symbol:'◈'}}
+function deviceSettings(p,joined,back){
+ return '<h3>Device settings</h3><p>'+p.method+'</p>'+tile('Device name',p.device)+tile('Organization','LAB.TEST')+tile('IPv4 address',profileIP(s.endpoint))+'<label class="endpoint-label">Preferred DNS<select id="clientDNS"><option value="192.168.10.10" '+(s.clientNetwork[s.endpoint].dns===ip(0)?'selected':'')+'>192.168.10.10 · DC01</option><option value="192.168.10.99" '+(s.clientNetwork[s.endpoint].dns!==ip(0)?'selected':'')+'>192.168.10.99 · Incorrect DNS</option></select></label>'+btn('dns-test','Test DC01 name resolution')+'<p id="clientDNSResult" role="status"></p>'+tile('Directory connection',joined?'Enrolled in LAB.TEST':'Not enrolled')+(joined?'<p>Enrollment is complete for this training profile.</p>':btn('join',p.enroll,'solid'))+(back?btn('endpoint-access','Back to sign-in'):'')
+}
+function bindDNS(){if($('clientDNS'))$('clientDNS').onchange=e=>{s.clientNetwork[s.endpoint].dns=e.target.value;render();say('Preferred DNS updated.')}}
+function windowsApp(id){
+ const user=LabDirectory.user(s.ad,s.who),computer=s.ad.objects.find(o=>o.type==='Computer'&&o.name==='PC01');
+ if(id==='computer')return '<h3>Computer</h3>'+tile('Device','PC01 · Windows training profile')+tile('Signed in as',s.who+'@lab.test')+tile('Organization','LAB.TEST')+tile('Domain controller',domainReady()?'DC01 reachable':'DC01 unavailable')+'<h4>Computer policies</h4>'+LabDirectory.result(s.ad,computer)
+ if(id==='files')return '<h3>Shared files</h3>'+tile('Network folder','\\\\SRV01\\TeamDocs')+btn('open','Open TeamDocs','solid')+(s.file&&up(1)&&up(2)&&LabDirectory.shareRead(s)?'<p>Welcome.txt · Welcome to the team!</p>':'<p>Access depends on permissions configured in the training domain.</p>')
+ if(id==='settings')return deviceSettings(profiles.windows,s.joined,false)
+ if(id==='control'){
+  const blocked=LabDirectory.settings(s.ad,user)['Control Panel access']==='Blocked'
+  return '<h3>Control Panel</h3><div id="policyMessage" class="pc-auth-notice" data-state="'+(blocked?'danger':'ready')+'" role="status">'+(blocked?'Access blocked by Group Policy.':'System and Security · Devices and Printers')+'</div><h4>User policies</h4>'+LabDirectory.result(s.ad,user)
+ }
+ return ''
+}
+function appIcon(id){return '<span class="pc-app-icon" aria-hidden="true">'+winApps[id].symbol+'</span>'}
+function openPCApp(id){if(!Object.hasOwn(winApps,id)||!s.login)return;if(!s.pcApps.includes(id))s.pcApps.push(id);s.pcActive=id;render()}
+function windowsDesktop(screen){
+ const prefs=LabDirectory.settings(s.ad,LabDirectory.user(s.ad,s.who));
+ screen.className='desktop endpoint-screen';screen.dataset.platform='windows';screen.dataset.wallpaper=({'Ocean':'ocean','Forest':'forest'}[prefs['Desktop wallpaper']]||'default')
+ const a=s.pcActive,app=winApps[a],clock=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})
+ screen.innerHTML='<div class="pc-desktop"><div class="pc-stage"><div class="pc-shortcuts">'+Object.keys(winApps).map(id=>'<button type="button" class="pc-shortcut" data-act="pc-app-'+id+'">'+appIcon(id)+winApps[id].name+'</button>').join('')+'</div>'+
+ (app?'<section class="pc-window '+(s.pcMax.includes(a)?'maximized':'')+'" aria-label="'+app.name+' application"><div class="pc-window-header">'+appIcon(a)+'<b>'+app.name+'</b><button type="button" data-act="pc-min" aria-label="Minimize '+app.name+'">−</button><button type="button" data-act="pc-max" aria-label="'+(s.pcMax.includes(a)?'Restore':'Maximize')+' '+app.name+'">'+(s.pcMax.includes(a)?'❐':'□')+'</button><button type="button" data-act="pc-close" aria-label="Close '+app.name+'">×</button></div><div class="pc-window-body">'+windowsApp(a)+'</div></section>':'')+
+ '<div class="pc-launcher" id="pcLauncher" hidden><h3>Applications</h3>'+Object.keys(winApps).map(id=>'<button type="button" data-pc-app="'+id+'" data-act="pc-app-'+id+'">'+appIcon(id)+winApps[id].name+'</button>').join('')+'<p id="pcNoResults" hidden>No matching application</p>'+btn('logout','Sign out')+'</div></div>'+
+ '<div class="pc-taskbar"><button type="button" id="pcStart" data-act="pc-start" aria-expanded="false" aria-controls="pcLauncher">WII · Start</button><input id="pcSearch" type="search" aria-label="Search applications" placeholder="Search apps" autocomplete="off"><div class="pc-apps" aria-label="Open applications">'+s.pcApps.map(id=>'<button type="button" data-act="pc-task-'+id+'" aria-pressed="'+(a===id)+'">'+winApps[id].symbol+' '+winApps[id].name+'</button>').join('')+'</div><span class="pc-tray">'+(domainReady()?'● LAB.TEST':'○ Directory unavailable')+'<span id="pcDesktopClock">'+clock+'</span></span></div></div>'
+ const search=$('pcSearch'),launcher=$('pcLauncher');
+ search.oninput=()=>{launcher.hidden=false;$('pcStart').setAttribute('aria-expanded','true');filterPCApps(search.value)}
+ search.onfocus=()=>{launcher.hidden=false;$('pcStart').setAttribute('aria-expanded','true');filterPCApps(search.value)}
+ search.onkeydown=e=>{if(e.key==='Escape'){launcher.hidden=true;$('pcStart').setAttribute('aria-expanded','false');search.blur()}}
+ bindDNS()
+}
+function filterPCApps(query){
+ const q=query.trim().toLowerCase();let count=0
+ for(const b of $('pcLauncher').querySelectorAll('[data-pc-app]')){b.hidden=!winApps[b.dataset.pcApp].name.toLowerCase().includes(q);if(!b.hidden)count++}
+ $('pcNoResults').hidden=count>0
+}
+function windowsLock(screen){
+ const now=new Date(),time=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),date=now.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})
+ screen.className='desktop endpoint-screen';screen.dataset.platform='windows';screen.dataset.wallpaper='default'
+ screen.innerHTML='<div class="pc-lock"><time id="pcLockClock">'+time+'</time><span class="pc-lock-date" id="pcLockDate">'+date+'</span><p>PC01 · '+(s.joined?'LAB.TEST':'First device setup')+'</p>'+btn('pc-unlock','Continue to sign-in')+btn('endpoint-settings','Device settings')+'</div>'
+}
 function endpointView(screen){
- const p=profiles[s.endpoint],joined=s.joined,connected=up(0)&&up(2),users=s.ad.objects.filter(o=>o.type==='User'&&o.id!==4);
+ const p=profiles[s.endpoint],joined=s.joined,connected=domainReady(),users=s.ad.objects.filter(o=>o.type==='User'&&o.id!==4);
  const computer=s.ad.objects.find(o=>o.type==='Computer'&&o.name===p.device)
  const isWindows=s.endpoint==='windows'
+ if(isWindows&&s.login)return windowsDesktop(screen)
+ if(isWindows&&s.pcLocked&&!s.endpointSettings)return windowsLock(screen)
  let body='',wallpaper='default'
  if(s.endpointSettings){
-  body='<h3>Device settings</h3><p>'+p.method+'</p>'+tile('Device name',p.device)+tile('Organization','LAB.TEST')+tile('Preferred DNS',ip(0))+tile('Directory connection',joined?'Connected to training directory':'Not enrolled')+(joined?'<p>Enrollment is complete for this training profile.</p>':btn('join',p.enroll,'solid'))+btn('endpoint-access','Back to workspace')
+  body=deviceSettings(p,joined,true)
+  if(!connected)body+='<p class="pc-auth-notice" data-state="danger">'+domainProblem()+'</p>'
   if(!isWindows)body+='<p>Conceptual onboarding exercise. This does not configure a real macOS or Linux device.</p>'
  }else if(!s.login){
   const policy=isWindows?LabDirectory.settings(s.ad,computer):{}
@@ -414,23 +552,21 @@ function endpointView(screen){
   if(policy['Sign-in banner'])body+='<div class="ad-rule">'+policy['Sign-in banner']+'</div>'
   body+='<label class="endpoint-label">Work account<input id="domainAccount" class="endpoint-input" list="domainAccounts" autocomplete="off" maxlength="40" placeholder="name@lab.test" value="'+endpointAccount(s.who)+'"></label><datalist id="domainAccounts">'+users.map(o=>'<option value="'+o.account+'@lab.test">'+o.name+'</option>').join('')+'</datalist>'+
    '<label class="endpoint-label">Practice password<input type="password" id="pcPassword" class="endpoint-input" autocomplete="off" maxlength="64" placeholder="Enter fictional practice password"></label><p id="pcPracticeHint"></p>'+
-   '<button type="button" data-act="login" class="solid" '+(!joined?'disabled':'')+'>Sign in</button><button type="button" data-act="request-reset" id="pcResetRequest">Request password reset</button>'+
+   '<button type="button" data-act="login" class="solid" '+(!joined||!connected?'disabled':'')+'>Sign in</button><button type="button" data-act="request-reset" id="pcResetRequest">Request password reset</button>'+
    '<div id="pcResetNotice" class="endpoint-request" role="status" hidden></div><div id="pcAuthNotice" class="pc-auth-notice" role="status" aria-live="polite" aria-atomic="true"><strong id="pcAuthTitle">Account status</strong><p id="pcAuthDetail"></p></div>'+
    '<p>Use only fictional LAB.TEST accounts and practice passwords. Three incorrect attempts trigger the lab lockout rule.</p>'
  }else{
   const user=LabDirectory.user(s.ad,s.who)
   body='<h3>Work desktop</h3><div class="pc-auth-notice" data-state="ready" role="status"><strong>Sign-in successful</strong><p>Connected to the fictional organization.</p></div>'+tile('Signed in as',s.who+'@lab.test')+
     '<h4>Shared files</h4>'+btn('open','Open TeamDocs','solid')+(s.file&&up(1)&&up(2)&&LabDirectory.shareRead(s)?'<p>Welcome.txt · Welcome to the team!</p>':'')+btn('logout','Sign out')
-  if(isWindows){
-   const prefs=LabDirectory.settings(s.ad,user)
-   wallpaper=({'Ocean':'ocean','Forest':'forest'}[prefs['Desktop wallpaper']]||'default')
-   body+='<div style="padding:12px;margin:10px 0;background:'+({'Ocean':'#c9e6fa','Forest':'#d3edda'}[prefs['Desktop wallpaper']]||'#eef3fa')+'">'+btn('panel','Control Panel')+'<div id="policyMessage" role="status"></div></div><h4>User policies</h4>'+LabDirectory.result(s.ad,user)
-  }else body+='<p>Directory sign-in and shared-folder access are modeled here. Windows Group Policy settings are not applied to this training profile.</p>'
+  body+='<p>Directory sign-in and shared-folder access are modeled here. Windows Group Policy settings are not applied to this training profile.</p>'
  }
  if(isWindows&&!s.endpointSettings)body+='<h4>Computer policies · '+p.device+'</h4>'+LabDirectory.result(s.ad,computer)
  screen.className='desktop endpoint-screen';screen.dataset.platform=s.endpoint;screen.dataset.wallpaper=wallpaper
- screen.innerHTML='<div class="endpoint-shell"><div class="endpoint-bar"><strong>WII enterprise workspace</strong>'+(!clientProfile?btn('return-server','← Return to '+machines[s.returnServer][0],'return-server'):'')+'<div class="endpoint-platforms" aria-label="Workstation environment">'+Object.entries(profiles).map(([key,v])=>'<button type="button" data-act="profile-'+key+'" aria-pressed="'+(s.endpoint===key)+'">'+v.label+'</button>').join('')+'</div></div>'+
- '<div class="endpoint-grid"><aside class="endpoint-side"><h3>'+p.device+'</h3><small>'+p.os+'</small>'+tile('Network',connected?'DC01 reachable':'Directory unreachable')+tile('Device status',joined?'Enrolled':'Not enrolled')+btn('endpoint-settings','Device settings')+btn('endpoint-access','Workspace access')+'</aside><div class="endpoint-card inside">'+body+'</div></div><p class="endpoint-strip">One virtual workstation slot · Switch between three fictional profiles · No actual operating system or company network</p></div>'
+ if(isWindows){screen.innerHTML='<div class="pc-signin"><div class="endpoint-card inside"><div class="pc-avatar" aria-hidden="true">WII</div>'+body+'</div><div class="pc-login-links">'+btn('pc-lock','Back to lock screen')+(!s.endpointSettings?btn('endpoint-settings','Device settings'):'')+'</div></div>'}
+ else screen.innerHTML='<div class="endpoint-shell"><div class="endpoint-bar"><strong>WII enterprise workspace</strong><span>'+p.label+' · '+(solo?'Independent practice':'Shared LAB.TEST')+'</span></div>'+
+ '<div class="endpoint-grid"><aside class="endpoint-side"><h3>'+p.device+'</h3><small>'+p.os+'</small>'+tile('Network',connected?'DC01 reachable':'Directory unreachable')+tile('Device status',joined?'Enrolled':'Not enrolled')+btn('endpoint-settings','Device settings')+btn('endpoint-access','Workspace access')+'</aside><div class="endpoint-card inside">'+body+'</div></div></div>'
+ bindDNS()
  const accountSelect=$('domainAccount')
  if(accountSelect){
   accountSelect.addEventListener('input',()=>{s.who=endpointAccount(accountSelect.value);const p=$('pcPassword');if(p)p.value='';updatePCAccountFeedback()})
@@ -439,12 +575,13 @@ function endpointView(screen){
  }
 }
 function render(){
+ reconcileDomain();if(syncIssue)$('message').textContent=syncIssue
  const activeProfile=profiles[s.endpoint]||profiles.windows;machines[2][0]=activeProfile.device;machines[2][2]=activeProfile.os;machines[2][1]="Workstation";
 
  if(!s.log.length)$('events').replaceChildren()
  const m=machines[vm]
  const machineSelect=$('machineSelect')
- const machineOptions=machines.map(([name,role],i)=>'<option value="'+i+'">'+name+' · '+role+' · '+(!s.on[i]?'Off':s.lan[i]?'Running':'Isolated')+'</option>').join('')
+ const machineOptions=machines.map(([name,role],i)=>(clientProfile?i===2:i!==2)?'<option value="'+i+'">'+name+' · '+role+' · '+(!s.on[i]?'Off':s.lan[i]?'Running':'Isolated')+'</option>':'').join('')
  if(machineSelect.innerHTML!==machineOptions)machineSelect.innerHTML=machineOptions
  machineSelect.value=String(vm)
  $('toolbar').innerHTML='<div><b>'+m[0]+' · '+m[2]+'</b><small>'+ip(vm)+' · 2 vCPU · '+m[4]+' GB RAM</small></div><div class="controls"><button id="expandLab" aria-pressed="'+panel.classList.contains('expanded')+'">'+(panel.classList.contains('expanded')?'Exit full screen':'Full screen')+'</button>'+btn('network',s.lan[vm]?'Disconnect NIC':'Connect NIC')+btn('power',s.on[vm]?'Power off':'Power on')+'</div>'
@@ -469,7 +606,7 @@ const tools=[
  ['File shares','M2 6V4h8l2 3h10v13H2z M2 10h20'],
  ['Event log','M5 2h14v20H5z M9 7h6 M9 12h6 M9 17h4'],
  ['Server Manager','M3 3h18v6H3z M3 13h18v8H3z M7 6h1 M7 17h1 M12 17h5'],
- ['Client PCs','M2 4h20v13H2z M12 17v4 M7 21h10'],
+ ['Reserved',''],
  ['Connection checks','M5 17h14M8 17V9M12 17V5M16 17v-4']
 ]
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+tools[i][1]+'"/></svg>'
@@ -565,10 +702,6 @@ function restoreShareWizard(){
   else shareCache=null
  }
 }
-function switchEndpoint(key){
- if(!Object.hasOwn(profiles,key)||key===s.endpoint)return
- s.endpoint=key;s.joined=!!s.enrolled[key];s.login=false;s.file=false;s.endpointSettings=false;s.who=''
-}
 function switchWindow(v,{close=false,mode=null}={}){
  const prior=s.views[vm]
  if(!close&&!mode)rememberWindow()
@@ -583,7 +716,7 @@ function switchWindow(v,{close=false,mode=null}={}){
  else $('windowMinimize')?.focus({preventScroll:true})
 }
 function launchWindow(v,mode=null){
- if(!Number.isInteger(v)||v<0||v>=tools.length||vm>1)return
+ if(!Number.isInteger(v)||v<0||v>=tools.length||v===8||vm>1)return
  const target=v===5?1:[3,4].includes(v)?0:vm,changedHost=target!==vm
  if(changedHost){rememberWindow();vm=target;$('message').textContent='Switched to '+machines[vm][0]+' to manage this role.'}
  if(v===s.views[vm]&&!mode&&!changedHost){
@@ -601,7 +734,7 @@ function serverChrome(screen,v,content,title){
  const controls='<button id="windowMinimize" type="button" data-act="win-minimize" aria-label="Minimize '+title+'" title="Minimize">−</button><button id="windowMaximize" type="button" data-act="win-maximize" aria-label="'+(restored?'Maximize':'Restore')+' '+title+'" title="'+(restored?'Maximize':'Restore size')+'">'+(restored?'□':'❐')+'</button><button type="button" class="window-close" data-act="win-close" aria-label="Close '+title+'" title="Close">×</button>'
  const tabs=s.windows[vm].filter(id=>id!==8).map(id=>'<button type="button" data-act="win-focus'+id+'" class="task-app" aria-pressed="'+(id===v)+'" title="'+(id===v?'Minimize ':'Switch to ')+tools[id][0]+'">'+icon(id)+'<span>'+tools[id][0]+'</span><i aria-hidden="true"></i></button>').join('')
  screen.innerHTML='<div class="server-stage">'+(!active||restored?desk:'')+(active?'<div class="server-window'+(restored?' restored':'')+'"><div id="'+(v===3?'directoryBar':'serverWindowBar')+'" class="server-windowbar">'+icon(v)+'<b>'+title+'</b><span>'+host+'</span>'+controls+'</div><div class="server-windowbody">'+content+'</div></div>':'')+startMenu(vm)+'</div>'+
- '<div class="server-taskbar"><button id="serverStartButton" type="button" data-act="start" aria-expanded="false" aria-controls="serverStartMenu"><span class="start-brand">WII</span> Start</button><button type="button" class="client-task" data-act="view8" aria-pressed="'+(v===8)+'">'+icon(8)+'<span>Client PCs</span></button><div class="task-apps" aria-label="Open server applications">'+tabs+'</div><span class="task-spacer"></span><span class="task-status">'+(up(vm)?'● Connected':'○ Isolated')+'</span><span class="task-host">'+host+'</span></div>'
+ '<div class="server-taskbar"><button id="serverStartButton" type="button" data-act="start" aria-expanded="false" aria-controls="serverStartMenu"><span class="start-brand">WII</span> Start</button><div class="task-apps" aria-label="Open server applications">'+tabs+'</div><span class="task-spacer"></span><span class="task-status">'+(up(vm)?'● Connected':'○ Isolated')+'</span><span class="task-host">'+host+'</span></div>'
  $('serverSearch').oninput=filterStart
 }
 function manager(screen){
@@ -610,7 +743,6 @@ function manager(screen){
  function vmLink(i){return '<button data-vm="'+i+'">'+machines[i][0]+'</button>'}
  let title=tools[v][0],content=''
  if(v===0)return serverChrome(screen,0,'','Desktop')
- if(v===8)return serverChrome(screen,8,'<div class="connected-clients"><h3>Client PCs</h3><p>Choose a workstation connected to this lab session.</p><div class="wii-pc-grid"><button class="wii-pc-card" type="button" data-act="client-windows" aria-label="Open PC01 · Windows workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display windows" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span></span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">PC01 · Windows</span><span class="wii-pc-open">Open workstation</span></button><button class="wii-pc-card" type="button" data-act="client-mac" aria-label="Open MAC01 · macOS workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display mac" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span></span><span class="wii-mini-top">◉ &nbsp;10:24</span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">MAC01 · macOS</span><span class="wii-pc-open">Open workstation</span></button><button class="wii-pc-card" type="button" data-act="client-linux" aria-label="Open LNX01 · Linux workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display linux" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-brand">WII</span><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span><span class="wii-mini-rail-footer">◉<br>10:24</span></span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">LNX01 · Linux</span><span class="wii-pc-open">Open workstation</span></button></div><p class="client-note">One active workstation slot · Enrollment is retained for each profile. Switching profiles signs out of the previous workstation.</p></div>','Client PCs')
  if(v===9){
   content=connectionView()
  }else if(v===7){
@@ -621,12 +753,12 @@ function manager(screen){
   content=table(['Name','IPv4 address','Role','State'],serverRows)+'<h4>Installed roles</h4>'+table(['Server','Role','Management'],[['DC01','Domain services',toolButton(3,'Directory')],['DC01','DNS server',toolButton(4,'DNS')],['SRV01','File server',toolButton(5,'File shares')]])
  }else if(v===4){
   title='DNS records'
-  content='<h4>Forward lookup zone / lab.test</h4>'+table(['Host','Type','Address'],[0,1,...(s.joined?[2]:[]),3].map(i=>[machines[i][0],'A',ip(i)]))+
-   '<p>Choose a host to test name resolution via DC01.</p>'+machines.map(([n],i)=>btn('lookup'+i,n)).join(' ')+'<p id="lookup" role="status"></p>'
+  content='<h4>Forward lookup zone / lab.test</h4>'+table(['Host','Type','Address'],domainHosts().filter(h=>h.record).map(h=>[h.name,'A',h.ip]))+
+   '<p>Choose a host to test name resolution via DC01.</p>'+domainHosts().map(h=>btn('lookup-'+h.name,h.name)).join(' ')+'<p id="lookup" role="status"></p>'
  }else if(v===5){
   const principal=LabDirectory.get(s.ad,s.sharePrincipal)
   content='<h4>SRV01 / Shares</h4>'+table(['Folder','Volume','State'],[['TeamDocs','D:\\TeamDocs',s.share?'Shared':'Local only']])+
-  (s.share?'<h4>Share permissions</h4>'+table(['Path','Principal','Access'],[['\\\\SRV01\\TeamDocs',principal?'LAB\\'+principal.account:'Deleted principal','Read']])+'<p>Open Welcome.txt from '+vmLink(2)+' to verify access.</p>'+btn('wizard','Change access')+btn('unshare','Remove share'):btn('wizard','+ New share'))+
+  (s.share?'<h4>Share permissions</h4>'+table(['Path','Principal','Access'],[['\\\\SRV01\\TeamDocs',principal?'LAB\\'+principal.account:'Deleted principal','Read']])+'<p>Open Welcome.txt from Practice → Client PCs to verify access.</p>'+btn('wizard','Change access')+btn('unshare','Remove share'):btn('wizard','+ New share'))+
   '<p>Practice granting read permission to one fictional user or security group. Distribution groups cannot grant resource access.</p>'
  }else{
   title='Event log'
@@ -646,7 +778,7 @@ function manager(screen){
   if(vm){
    const principal=LabDirectory.get(s.ad,Number(data.get('principal')))
    if(!principal||!(principal.type==='User'&&principal.id!==4||principal.type==='Group'&&principal.groupType==='Security')||data.get('access')!=='Read'){$('validation').textContent='Choose a fictional user or Security group and grant Read access.';return}
-   s.share=true;s.sharePrincipal=principal.id;s.wizard=false;LabDirectory.syncLab(s);render();say('Read access granted to '+principal.account+'. Test on the active workstation.');return
+   s.share=true;s.sharePrincipal=principal.id;s.wizard=false;LabDirectory.syncLab(s);render();say('Read access granted to '+principal.account+'. Test from Practice → Client PCs.');return
   }
   if(data.get('display').trim().toLowerCase()!=='maya chen'||!['maya','maya@lab.test'].includes(data.get('account').trim().toLowerCase())){$('validation').textContent='Check the display name and sign-in name against the request.';return}
   try{LabDirectory.saveObject(s.ad,'User',{title:'Maya Chen',account:'maya',parent:1,state:'Enabled'});LabDirectory.syncLab(s);s.wizard=false;render();say('Maya is now a domain user. Select SRV01 to share TeamDocs.')}catch(err){$('validation').textContent=err.message}
@@ -664,16 +796,16 @@ function manager(screen){
 function run(input){
  const c=input.trim().toLowerCase()
  if(!c)return
- let out={'help':'hostname · whoami · ip addr · ls · pwd · clear\nping dc01 | srv01 | pc01 | lin01 or a lab IP','hostname':'lin01','whoami':'maya','pwd':'/home/maya','ls':'Documents  Downloads  lab-notes.txt','ip addr':'eth0  '+(s.lan[3]?'UP  '+ip(3)+'/24':'DOWN')}
+ let out={'help':'hostname · whoami · ip addr · ls · pwd · clear\nping dc01 | srv01 | pc01 | mac01 | lnx01 | lin01 or a lab IP','hostname':'lin01','whoami':'maya','pwd':'/home/maya','ls':'Documents  Downloads  lab-notes.txt','ip addr':'eth0  '+(s.lan[3]?'UP  '+ip(3)+'/24':'DOWN')}
  let result=Object.hasOwn(out,c)?out[c]:'Command unavailable in this simulation. Type help.'
  if(c.startsWith('ping ')){
  const target=c.slice(5).trim().replace(/\.lab\.test$/,'')
- const i=machines.findIndex(([n],k)=>n.toLowerCase()===target||ip(k)===target)
- if(i<0||(i===2&&!s.joined&&target!==ip(i)))result='Unknown lab host. Only the four simulated hosts are available.'
+ const h=domainHosts().find(h=>h.name.toLowerCase()===target||h.ip===target)
+ if(!h||(!h.record&&target!==h.ip))result='Unknown lab host. Only enrolled workstation names and simulated lab addresses are available.'
  else if(!up(3))result='Network unreachable. Connect the LIN01 network adapter.'
- else if(target!==ip(i)&&!up(0))result='Name resolution failed. Check DC01 or use the lab IP.'
- else if(!up(i))result='Request timed out. Check '+machines[i][0]+' power and network adapter.'
- else{result='64 bytes from '+ip(i)+': time=0.6 ms\n1 transmitted, 1 received, 0% packet loss';if(i===1)s.ping=true}
+ else if(target!==h.ip&&!up(0))result='Name resolution failed. Check DC01 or use the lab IP.'
+ else if(!h.online)result='Request timed out. Check '+h.name+' power and network adapter.'
+ else{result='64 bytes from '+h.ip+': time=0.6 ms\n1 transmitted, 1 received, 0% packet loss';if(h.vm===1)s.ping=true}
  }
  s.lines=c==='clear'?[]:[...s.lines,'maya@lin01:~$ '+input,result].slice(-30)
  render();$('cmd').focus({preventScroll:true});say('LIN01 · '+(c==='clear'?'Terminal cleared':result.split('\n')[0]))
@@ -683,7 +815,7 @@ async function authenticatePC(){
  if(pcAuthBusy||vm!==2||!s.joined||s.login)return;
  const select=$('domainAccount'),field=$('pcPassword'),button=$('screen').querySelector('button[data-act="login"]');
  if(!select||!field||!button)return;
- if(!up(0)||!up(2)){updatePCAccountFeedback();return say('Domain unavailable. Reconnect the workstation and DC01.')}
+ if(!domainReady()){updatePCAccountFeedback();return say(domainProblem())}
  const account=endpointAccount(select.value),password=field.value,session=s,profile=s.endpoint;
  const employee=LabDirectory.user(s.ad,account);
  if(!employee||employee.id===4||employee.locked||employee.disabled){updatePCAccountFeedback();return say('Sign-in denied. Review account status.')}
@@ -697,8 +829,8 @@ async function authenticatePC(){
  try{
   const attempt=await LabDirectory.attemptSignIn(session.ad,account,password);
   if(s!==session||vm!==2||s.endpoint!==profile)return;
-  if(!up(0)||!up(2)){updatePCAccountFeedback();return say('Domain unavailable. Reconnect the workstation and DC01.')}
-  s.who=account;s.login=attempt.ok;s.file=false;LabDirectory.syncLab(s);render();say(clientProfile&&LabDirectory.accountStatus(LabDirectory.user(s.ad,account))==='Locked'?'Account locked. Reset this independent workstation session to practise again.':attempt.message)
+  if(!domainReady()){updatePCAccountFeedback();return say(domainProblem())}
+  s.who=account;s.login=attempt.ok;s.file=false;if(attempt.ok){s.pcApps=[];s.pcActive='';s.pcMax=[];s.pcLocked=false}LabDirectory.syncLab(s);render();say(solo&&LabDirectory.accountStatus(LabDirectory.user(s.ad,account))==='Locked'?'Account locked. Reset this independent workstation session to practise again.':attempt.message)
   if(!attempt.ok)$('pcPassword')?.focus({preventScroll:true})
  }catch(err){
   if(s===session&&vm===2&&$('pcAuthNotice')){
@@ -710,14 +842,22 @@ async function authenticatePC(){
 function act(a){
  const name=machines[vm][0]
  if(pcAuthBusy)return;
- if(vm===2&&a.startsWith('profile-')){
-  if(clientProfile)return;
-  const key=a.slice(8);if(!profiles[key]||key===s.endpoint)return;
-  switchEndpoint(key);render();return say('Switched to '+profiles[key].label+' training profile.')
+ if(vm===2&&s.endpoint==='windows'){
+  if(a==='pc-unlock'){s.pcLocked=false;s.endpointSettings=false;return render()}
+  if(a==='pc-lock'){s.pcLocked=true;s.endpointSettings=false;return render()}
+  if(a==='pc-start'&&s.login){const launcher=$('pcLauncher');launcher.hidden=!launcher.hidden;$('pcStart').setAttribute('aria-expanded',String(!launcher.hidden));$('pcSearch').value='';filterPCApps('');return}
+  if(a.startsWith('pc-app-'))return openPCApp(a.slice(7))
+  if(s.login&&a.startsWith('pc-task-')){const id=a.slice(8);if(!s.pcApps.includes(id))return;s.pcActive=s.pcActive===id?'':id;return render()}
+  if(s.login&&a==='pc-min'){s.pcActive='';return render()}
+  if(s.login&&a==='pc-max'){const id=s.pcActive;if(!id)return;s.pcMax=s.pcMax.includes(id)?s.pcMax.filter(x=>x!==id):[...s.pcMax,id];return render()}
+  if(s.login&&a==='pc-close'){const id=s.pcActive;s.pcApps=s.pcApps.filter(x=>x!==id);s.pcMax=s.pcMax.filter(x=>x!==id);s.pcActive='';if(id==='files')s.file=false;return render()}
  }
- if(vm===2&&['endpoint-settings','endpoint-access'].includes(a)){s.endpointSettings=a==='endpoint-settings';return render()}
+ if(vm===2&&['endpoint-settings','endpoint-access'].includes(a)){
+  if(s.login&&s.endpoint==='windows')return openPCApp('settings')
+  s.pcLocked=false;s.endpointSettings=a==='endpoint-settings';return render()
+ }
  if(vm===2&&a==='request-reset'){
-  if(!up(0)||!up(2))return say('Directory unavailable. Reconnect the workstation and DC01.')
+  if(!domainReady())return say(domainProblem())
   const account=endpointAccount($('domainAccount')?.value)
   try{s.who=account;const created=LabDirectory.requestPasswordReset(s.ad,account);updatePCAccountFeedback();return say(created?'Password reset requested · '+account:'Password reset is already pending.')}catch(err){return say(err.message)}
  }
@@ -725,11 +865,6 @@ function act(a){
  if(vm<2&&a==='start-search')return toggleStartSearch()
  if(vm<2&&a==='start-checks')return launchWindow(9)
  if(vm<2&&a==='start-fullscreen'){toggleStart(false);return togglePanel()}
- if(vm===2&&a==='return-server'&&!clientProfile)return selectMachine(s.returnServer)
- if(vm<2&&a.startsWith('client-')){
-  const key=a.slice(7);if(!Object.hasOwn(profiles,key))return
-  rememberWindow();s.returnServer=vm;switchEndpoint(key);return selectMachine(2)
- }
  if(vm<2&&a==='win-minimize')return switchWindow(0)
  if(vm<2&&a==='win-close')return switchWindow(0,{close:true})
  if(vm<2&&a==='win-maximize'){
@@ -747,11 +882,13 @@ function act(a){
   return launchWindow(3,mode)
  }
  if(a.startsWith('view'))return launchWindow(Number(a.slice(4)))
- if(a.startsWith('lookup')){
-  const i=+a.slice(6)
-  const result=!up(0)?'DNS unavailable. Reconnect DC01.':i===2&&!s.joined?'No record. Enroll the active workstation in LAB.TEST first.':machines[i][0]+'.lab.test → '+ip(i)+' · '+(up(i)?'Online':'Host offline, record retained')
-  $('lookup').textContent=result
-  return say(result)
+ if(vm===2&&a==='dns-test'){
+  const result=domainReady()?lookupHost(domainHosts()[0]):domainProblem()
+  $('clientDNSResult').textContent=result;return say(result)
+ }
+ if(vm===0&&a.startsWith('lookup-')){
+  const result=lookupHost(domainHosts().find(h=>h.name===a.slice(7)))
+  $('lookup').textContent=result;return say(result)
  }
  if(a==='wizard'){
   if(!up(vm)||!up(0))return say('Connect this server and DC01 first.')
@@ -761,22 +898,24 @@ function act(a){
  if(a==='power'||a==='network'){
  if(vm===1)shareCache=null;
  if(vm===0)directoryCache=null;
- s.wizard=false;const flag=a==='power'?'on':'lan';s[flag][vm]=!s[flag][vm]
+ s.wizard=false;const flag=a==='power'?'on':'lan';s[flag][vm]=!s[flag][vm];if(vm===2)s.clientNetwork[s.endpoint][flag]=s[flag][vm]
  if(!s.on[2])s.login=false
  render();return say(name+' · '+(!s.on[vm]?'Powered off':up(vm)?'Online':'Network adapter disconnected'))
  }
  if(!up(vm))return say('Connect the network adapter on '+name+' first.')
  if(a==='panel'&&s.endpoint==='windows'){
   const u=s.ad.objects.find(o=>o.account===s.who)
+  if(!$('policyMessage'))return openPCApp('control');
   $('policyMessage').textContent=LabDirectory.settings(s.ad,u)['Control Panel access']==='Blocked'?'Access blocked by Group Policy.':'Control Panel · System and Security · Devices and Printers'
   return
  }
- if(a==='logout'){s.login=false;s.file=false;render();return say('Signed out of '+profiles[s.endpoint].device+'.')}
+ if(a==='logout'){s.login=false;s.file=false;s.pcApps=[];s.pcActive='';s.pcMax=[];s.pcLocked=s.endpoint==='windows';render();return say('Signed out of '+profiles[s.endpoint].device+'.')}
  if(a!=='user'&&!up(0))return say('DC01 is unreachable. Check its power and network adapter.')
- if(a==='join'){const p=profiles[s.endpoint];LabDirectory.join(s.ad,p.device);s.enrolled[s.endpoint]=true;s.joined=true;s.endpointSettings=false;render();return say(p.device+' connected to LAB.TEST training directory.')}
+ if(vm===2&&a==='join'){if(!domainReady())return say(domainProblem());const p=profiles[s.endpoint];LabDirectory.join(s.ad,p.device);s.enrolled[s.endpoint]=true;s.joined=true;s.endpointSettings=false;render();return say(p.device+' connected to LAB.TEST training directory.')}
  if(a==='login')return authenticatePC()
  if(a==='unshare'){s.share=false;s.sharePrincipal=null;s.file=false;s.wizard=false;render();return say('TeamDocs share removed.')}
  if(a==='open'){
+  if(!domainReady())return say(domainProblem());
   if(!up(1))return say('SRV01 is unreachable. Check its power and network adapter.');
   if(!s.share)return say('Publish TeamDocs on SRV01 first.');
   if(!s.login||!LabDirectory.shareRead(s)){s.file=false;render();return say('Access denied. Review the user or security-group permission on SRV01 and DC01.')}
@@ -784,9 +923,8 @@ function act(a){
  }
 }
 function selectMachine(i){
- if(pcAuthBusy||!Number.isInteger(i)||i<0||i>=machines.length||(clientProfile&&i!==2)){$('machineSelect').value=String(vm);return}
+ if(pcAuthBusy||!Number.isInteger(i)||i<0||i>=machines.length||(clientProfile?i!==2:i===2)){$('machineSelect').value=String(vm);return}
  if(i===vm)return
- if(vm<2&&i===2)s.returnServer=vm
  rememberWindow();vm=i;s.wizard=false;restoreShareWizard();render();$('message').textContent=machines[vm][0]+' · '+machines[vm][1];if(innerWidth<850)$('toolbar').scrollIntoView({block:'start'})
 }
 $('machineSelect').onchange=e=>selectMachine(Number(e.target.value))
@@ -797,8 +935,23 @@ document.querySelector('main').addEventListener('click',e=>{
  else if(b.dataset.act)act(b.dataset.act)
 })
 $('saveLab').onclick=()=>{snap=structuredClone({s:{...s,wizard:false},vm});$('restore').disabled=false;say('Snapshot saved for this session. Restore it to undo later changes.')}
-$('restore').onclick=()=>{if(snap){directoryCache=null;shareCache=null;pendingDirectoryMode=null;({s,vm}=structuredClone(snap));$('events').replaceChildren(...s.log.map(row=>{const li=document.createElement('li');li.textContent=row[2];return li}));render();say('All four machines restored to the saved snapshot.')}}
-$('resetLab').onclick=()=>{if(confirm(clientProfile?'Reset this independent workstation session?':'Reset the lab? Your session snapshot will remain available.')){directoryCache=null;shareCache=null;pendingDirectoryMode=null;s=init();vm=clientProfile?2:0;render();say(clientProfile?'Workstation session reset.':'Lab reset. Start on DC01.')}}
+$('restore').onclick=()=>{if(snap&&!clientProfile){directoryCache=null;shareCache=null;pendingDirectoryMode=null;({s,vm}=structuredClone(snap));s.epoch=newEpoch();s.login=false;s.file=false;$('events').replaceChildren(...s.log.map(row=>{const li=document.createElement('li');li.textContent=row[2];return li}));render();say('Shared training domain and client network settings restored to the saved snapshot.')}}
+$('resetLab').onclick=()=>{
+ const message=solo?'Reset this independent workstation session?':clientProfile?'Reset only this workstation enrollment and network settings? Directory accounts and other workstations will be preserved.':'Reset LAB.TEST, all shared directory accounts, DNS, permissions and client enrollments? Your local snapshot will remain available.'
+ if(!confirm(message))return
+ directoryCache=null;shareCache=null;pendingDirectoryMode=null
+ if(clientProfile&&!solo){s.clientNetwork[s.endpoint]={...defaultClients()[s.endpoint]};s.enrolled[s.endpoint]=false;s.who='';s.login=false;s.file=false;s.endpointSettings=false;s.pcLocked=s.endpoint==='windows';s.pcApps=[];s.pcActive='';s.pcMax=[]}
+ else{s=init();vm=clientProfile?2:0}
+ render();say(clientProfile?'Workstation reset.':'Shared training domain reset. Start on DC01.')
+}
+if(clientProfile==='windows')window.setInterval?.(()=>{
+ const now=new Date(),clock=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})
+ if($('pcLockClock'))$('pcLockClock').textContent=clock
+ if($('pcDesktopClock'))$('pcDesktopClock').textContent=clock
+ if($('pcLockDate'))$('pcLockDate').textContent=now.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})
+},15000)
+if(!solo)window.addEventListener('storage',e=>{if(e.key===domainKey||e.key===null){const changed=reconcileDomain();if(changed||!sharedAvailable){render();$('message').textContent=syncIssue||'LAB.TEST updated from another training tab.';syncIssue=''}}})
+
 render()
 })()
 </script><script>if(location.protocol!=="file:"&&new URLSearchParams(location.search).get("embed")!=="1"&&!document.documentElement.classList.contains("wii-client-only")){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>
