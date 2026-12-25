@@ -94,15 +94,6 @@ body:has(#labConsole.expanded){overflow:hidden}
 .expanded #screen{flex:1 0 auto}
 #labConsole.expanded>*{flex-shrink:0}
 #labConsole.expanded #toolbar{position:sticky;top:0;background:#172b37;z-index:10}
-#checks{background:#eef6f5;color:#203746;border-bottom:1px solid #c7dfdf}
-#checks summary{font-size:14px;font-weight:650;color:#106b60;cursor:pointer;padding:10px 18px}
-#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:10px;padding:0 16px 14px}
-#results button{color:#203746;background:white;border:1px solid #bed5d1;text-align:left}
-#results button:hover{background:#def1ef}
-#results small{margin-top:4px}
-#results b{color:#09685d}
-#results .fault b{color:#a13c17}
-#checks p{margin:0;padding:0 18px 12px;font-size:13px}
 @media(max-width:680px){#labConsole.expanded #toolbar{position:static}#toolbar .controls button{font-size:12px;padding:7px 9px}#toolbar .controls{gap:6px}}
 </style><link rel="stylesheet" href="navigation.css?v=8"><link rel="stylesheet" href="infrastructure.css"><link rel="stylesheet" href="directory.css?v=ad-console3"><link rel="stylesheet" href="client-monitors.css?v=1">
 <style>
@@ -176,14 +167,14 @@ body:has(#labConsole.expanded){overflow:hidden}
 html.wii-lab-embed body>nav.wii-permanent-nav,.wii-lab-embed body>nav,.wii-lab-embed .history,.wii-lab-embed .lab-legal{display:none!important}.wii-lab-embed main{max-width:none;margin:0;padding:10px}.wii-lab-embed .bench{margin:10px 0}.wii-lab-embed #directoryPane #domainExplorer{padding:6px}.wii-lab-embed .notice{font-size:12px;margin-bottom:8px}.wii-lab-embed #screen.manager.directory-view{min-height:420px}/* Independent workstation practice — hide server and lab navigation. */
 .wii-client-only main{padding:0}
 .wii-client-only main>header{display:none}
-.wii-client-only main>header>div:first-child,.wii-client-only .machine-select,.wii-client-only #saveLab,.wii-client-only #restore,.wii-client-only main>.notice,.wii-client-only #checks,.wii-client-only .endpoint-platforms,.wii-client-only .endpoint-strip{display:none!important}
+.wii-client-only main>header>div:first-child,.wii-client-only .machine-select,.wii-client-only #saveLab,.wii-client-only #restore,.wii-client-only main>.notice,.wii-client-only .endpoint-platforms,.wii-client-only .endpoint-strip{display:none!important}
 .wii-client-only #labSessionControls{justify-content:flex-end}
 .wii-client-only .console{border-radius:12px}
 .wii-client-only .bench{margin:0}
 .wii-client-only #screen.endpoint-screen{min-height:540px}
 /* WII original server desktop: one foreground window, taskbar retains other tools. */
 #screen.manager.server-desktop{position:relative;display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:0;background:#132e35;border:0;color:#eef8f5;overflow:hidden}
-.server-stage{height:clamp(510px,70vh,790px);flex:none;width:100%;position:relative;min-height:0;overflow:hidden;background:linear-gradient(145deg,#18383c 0%,#194a4c 52%,#102a38 100%)}
+.server-stage{height:var(--lab-screen-height);flex:none;width:100%;position:relative;min-height:0;overflow:hidden;background:linear-gradient(145deg,#18383c 0%,#194a4c 52%,#102a38 100%)}
 .server-wall{height:100%;position:relative;padding:22px;overflow:hidden;background:radial-gradient(ellipse at 72% 30%,#3b716b77,transparent 58%),linear-gradient(132deg,#1a363d,#24595b 58%,#182d40)}
 .server-wall:before,.server-wall:after{content:"";position:absolute;pointer-events:none;transform:rotate(-28deg);width:82%;height:44%;right:-22%;bottom:-8%;background:#6eb3a516;border:1px solid #8bd3c333;border-radius:55px}
 .server-wall:after{right:-18%;bottom:7%;background:#addbd10b}
@@ -238,8 +229,8 @@ html.wii-lab-embed body>nav.wii-permanent-nav,.wii-lab-embed body>nav,.wii-lab-e
 .start-search input::placeholder{color:#abbab7}
 #startEmpty{font-size:12px;color:#c5d2cc;margin:10px 7px}
 .manager-links{display:flex;gap:8px;flex-wrap:wrap}
-#labConsole.expanded #screen.server-desktop{flex:1 0 auto}.expanded .server-stage{height:max(510px,calc(100dvh - 250px))}
-@media(max-width:600px){.server-stage{height:540px}.server-wall{padding:14px}.server-watermark{bottom:26px}.server-start-menu{left:5px;width:calc(100% - 10px);grid-template-columns:38px minmax(0,.95fr) minmax(0,1fr)}.start-catalog,.start-pinned{padding:9px 5px}.start-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}#screen.manager .start-app,#screen.manager .start-tile{font-size:10px;padding:5px 4px;gap:4px}#screen.manager .start-tile{aspect-ratio:auto;min-height:77px}#screen.manager .start-app svg{width:17px;height:17px}#screen.manager .start-tile svg{width:20px;height:20px}.task-host{display:none}.task-current{max-width:130px;overflow:hidden;white-space:nowrap}.task-status{display:none}.server-taskbar{gap:5px;padding:6px}.server-windowbar span{display:none}}
+#labConsole.expanded #screen.server-desktop{flex:1 0 auto}.expanded .server-stage{height:auto;min-height:510px;flex:1 0 auto}
+@media(max-width:600px){.server-wall{padding:14px}.server-watermark{bottom:26px}.server-start-menu{left:5px;width:calc(100% - 10px);grid-template-columns:38px minmax(0,.95fr) minmax(0,1fr)}.start-catalog,.start-pinned{padding:9px 5px}.start-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}#screen.manager .start-app,#screen.manager .start-tile{font-size:10px;padding:5px 4px;gap:4px}#screen.manager .start-tile{aspect-ratio:auto;min-height:77px}#screen.manager .start-app svg{width:17px;height:17px}#screen.manager .start-tile svg{width:20px;height:20px}.task-host{display:none}.task-current{max-width:130px;overflow:hidden;white-space:nowrap}.task-status{display:none}.server-taskbar{gap:5px;padding:6px}.server-windowbar span{display:none}}
 @media(max-width:400px){.server-start-menu{grid-template-columns:36px minmax(0,1fr) minmax(0,1fr)}.start-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.start-catalog h4,.start-pinned h4{font-size:11px}.start-letter{padding-left:4px}}
 
 /* Taskbar and original application windows. One active window, multiple open tools. */
@@ -287,12 +278,21 @@ html.wii-lab-embed body>nav.wii-permanent-nav,.wii-lab-embed body>nav,.wii-lab-e
  #labSessionControls .machine-select select{flex:1}
  #labSessionControls button{font-size:13px;padding:9px 11px}
 }
+
+/* Reclaim space formerly occupied by the connection-check strip. */
+#labConsole{--lab-screen-height:clamp(640px,calc(70dvh + 180px),970px)}
+html:not(.wii-client-only) #screen.endpoint-screen,
+#screen.terminal{min-height:var(--lab-screen-height)}
+#labConsole.expanded #screen.endpoint-screen,
+#labConsole.expanded #screen.terminal{min-height:510px;flex:1 0 auto}
+#screen.manager .connection-summary{background:#e8f4ef;border:1px solid #c4dfd4;border-radius:8px;padding:14px 16px;margin:0 0 14px;color:#174c45}
+#screen.manager .connection-summary p{margin:5px 0 0;color:#476761;max-width:none}
+@media(max-width:600px){#labConsole{--lab-screen-height:clamp(600px,calc(74dvh + 70px),760px)}}
 </style><body><nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="navigation.js?v=whole-site1"></script><main><header><div><h1 style="font-size:12px;line-height:1.5;letter-spacing:normal;margin:0 0 8px"><strong>Virtual Lab</strong></h1></div></header>
 <div class="notice">Independent WII training simulation of directory administration. No real machines or credentials. Refreshing resets this lab session.</div>
 <div class="bench">
 <div class="console" id="labConsole">
 <div id="toolbar"></div>
-<details id="checks"><summary id="checkLabel">Connection checks</summary><p id="checkHint"></p><div id="results"></div></details>
 <div id="screen"></div>
 <div id="message" role="status">Choose a machine from the menu to explore its controls.</div>
 <div class="actions" id="labSessionControls" role="group" aria-label="Lab session controls"><label class="machine-select" for="machineSelect">Machine <select id="machineSelect"></select></label><button type="button" id="saveLab">Take snapshot</button><button type="button" id="restore" disabled>Restore</button><button type="button" id="resetLab">Reset lab</button></div>
@@ -358,12 +358,17 @@ async function togglePanel(){
  sizePanel(true)
  try{await panel.requestFullscreen?.()}catch{}
 }
-function diagnostics(){
+// Connection checks are opened on demand from WII Start.
+function connectionView(){
  const faults=machines.map((m,i)=>!s.on[i]?'Powered off':!s.lan[i]?'NIC disconnected':'')
  const issue=faults[vm]?vm:faults.findIndex(Boolean)
- $('checkLabel').textContent='Connection checks · '+machines[vm][0]+' · '+(up(vm)?faults.filter(x=>!x).length-1:0)+' of 3 peers reachable'
- $('checkHint').textContent=issue<0?'All machines are connected to the virtual switch. Select a machine to inspect it.':'Select '+machines[issue][0]+' and choose '+(!s.on[issue]?'Power on':'Connect NIC')+' to restore its connection.'
- $('results').innerHTML=machines.map(([name],i)=>'<button type="button" data-vm="'+i+'" class="'+(faults[i]?'fault':'')+'"><b>'+name+(i===vm?' · Current':'')+'</b><small>'+ip(i)+'</small><small>'+(faults[i]||(i===vm?'Connected':up(vm)?'Reachable':'Source offline'))+'</small></button>').join('')
+ const reachable=up(vm)?faults.filter(x=>!x).length-1:0
+ const hint=issue<0?'All machines are connected to the virtual switch. Select a machine to inspect it.':'Select '+machines[issue][0]+' and choose '+(!s.on[issue]?'Power on':'Connect NIC')+' to restore its connection.'
+ return '<div class="connection-view"><div class="connection-summary"><b>'+machines[vm][0]+' · '+reachable+' of 3 peers reachable</b><p>'+hint+'</p></div>'+
+ table(['Machine','IPv4 address','Connection'],machines.map(([name],i)=>[
+  i===vm?'<b>'+name+' · Current</b>':'<button type="button" data-vm="'+i+'">'+name+'</button>',
+  ip(i),'<span class="'+(faults[i]||!up(vm)?'warning':'healthy')+'">'+(faults[i]||(i===vm?'Connected':up(vm)?'Reachable':'Source offline'))+'</span>'
+ ]))+'</div>'
 }
 function pcAuthFeedback(account, connected, entered=''){
  const state=LabDirectory.accountStatus(account)
@@ -435,7 +440,6 @@ function endpointView(screen){
 }
 function render(){
  const activeProfile=profiles[s.endpoint]||profiles.windows;machines[2][0]=activeProfile.device;machines[2][2]=activeProfile.os;machines[2][1]="Workstation";
- diagnostics()
 
  if(!s.log.length)$('events').replaceChildren()
  const m=machines[vm]
@@ -465,7 +469,8 @@ const tools=[
  ['File shares','M2 6V4h8l2 3h10v13H2z M2 10h20'],
  ['Event log','M5 2h14v20H5z M9 7h6 M9 12h6 M9 17h4'],
  ['Server Manager','M3 3h18v6H3z M3 13h18v8H3z M7 6h1 M7 17h1 M12 17h5'],
- ['Client PCs','M2 4h20v13H2z M12 17v4 M7 21h10']
+ ['Client PCs','M2 4h20v13H2z M12 17v4 M7 21h10'],
+ ['Connection checks','M5 17h14M8 17V9M12 17V5M16 17v-4']
 ]
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+tools[i][1]+'"/></svg>'
 const status=i=>'<span class="'+(up(i)?'healthy':'warning')+'">'+(up(i)?'Online':s.on[i]?'Isolated':'Offline')+'</span>'
@@ -606,7 +611,9 @@ function manager(screen){
  let title=tools[v][0],content=''
  if(v===0)return serverChrome(screen,0,'','Desktop')
  if(v===8)return serverChrome(screen,8,'<div class="connected-clients"><h3>Client PCs</h3><p>Choose a workstation connected to this lab session.</p><div class="wii-pc-grid"><button class="wii-pc-card" type="button" data-act="client-windows" aria-label="Open PC01 · Windows workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display windows" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span></span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">PC01 · Windows</span><span class="wii-pc-open">Open workstation</span></button><button class="wii-pc-card" type="button" data-act="client-mac" aria-label="Open MAC01 · macOS workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display mac" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span></span><span class="wii-mini-top">◉ &nbsp;10:24</span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">MAC01 · macOS</span><span class="wii-pc-open">Open workstation</span></button><button class="wii-pc-card" type="button" data-act="client-linux" aria-label="Open LNX01 · Linux workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display linux" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-brand">WII</span><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span><span class="wii-mini-rail-footer">◉<br>10:24</span></span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">LNX01 · Linux</span><span class="wii-pc-open">Open workstation</span></button></div><p class="client-note">One active workstation slot · Enrollment is retained for each profile. Switching profiles signs out of the previous workstation.</p></div>','Client PCs')
- if(v===7){
+ if(v===9){
+  content=connectionView()
+ }else if(v===7){
   content='<div class="server-identity"><div><b>'+role+'</b><small>'+host+'.lab.test · '+ip(vm)+'</small></div>'+status(vm)+'</div><h4>Server pool</h4>'+table(['Name','IPv4 address','Role','State'],serverRows)+'<h4>Manage this server</h4><div class="manager-links">'+serverToolIds(vm).filter(id=>id!==7).map(id=>toolButton(id,tools[id][0])).join(' ')+'</div>'
  }else if(v===1){
   content=table(['Property','Configuration'],[['Computer name',host],['Domain','LAB.TEST'],['System','Windows Server · simulated'],['Processor / memory','2 vCPU · 4 GB'],['Ethernet',ip(vm)+'/24'],['Preferred DNS',ip(0)],['Connection',status(vm)]])+btn('network',s.lan[vm]?'Disconnect NIC':'Connect NIC')
@@ -716,9 +723,7 @@ function act(a){
  }
  if(a==='start'&&vm<2)return toggleStart()
  if(vm<2&&a==='start-search')return toggleStartSearch()
- if(vm<2&&a==='start-checks'){
-  toggleStart(false);const checks=$('checks');checks.open=true;checks.querySelector('summary')?.focus({preventScroll:true});checks.scrollIntoView({block:'nearest'});return
- }
+ if(vm<2&&a==='start-checks')return launchWindow(9)
  if(vm<2&&a==='start-fullscreen'){toggleStart(false);return togglePanel()}
  if(vm===2&&a==='return-server'&&!clientProfile)return selectMachine(s.returnServer)
  if(vm<2&&a.startsWith('client-')){
