@@ -9,173 +9,80 @@
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#f9f7f2;
- color:#202330;
- font:17px/1.55 system-ui,sans-serif;
- --green:#127569;
-}
-a{color:var(--green);text-decoration:none;font-weight:650}
-nav,main,footer{
- padding-inline:max(5%,calc((100% - 1180px)/2));
-}
-nav{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:20px;
- flex-wrap:wrap;
- padding-block:24px;
- position:relative;
-}
-.brand{
- display:flex;
- align-items:center;
- gap:10px;
- color:#173e39;
-}
-.brand b{
- background:#127569;
- color:white;
- padding:12px;
- border-radius:10px;
-}
-.brand small{
- display:block;
- font-size:9px;
- letter-spacing:1px;
-}
-nav .row{
- display:none;
- position:absolute;
- right:5%;
- top:100%;
- z-index:20;
- background:#fffefa;
- border:1px solid #c5d5ce;
- border-radius:10px;
- padding:12px;
- gap:8px;
- flex-wrap:wrap;
-}
-nav .row a{
- display:flex;
- align-items:center;
- gap:6px;
- padding:9px 12px;
- border-radius:8px;
- font-size:14px;
-}
-nav .row a:hover{
- background:#127569;
- color:white;
-}
+:root{--green:#127569;--ink:#173e39;--muted:#4f615c;--line:#cddbd6;--paper:#fff;--wash:#e5f0e9;--layout:1180px}
+body{margin:0;background:linear-gradient(#fff 0 450px,#edf2f0 450px);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+a{color:var(--green);font-weight:650;text-decoration:none}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:4px}
+body>nav,main,footer{padding-inline:max(5%,calc((100% - var(--layout))/2))}
+body>nav{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-block:12px;background:#fff}
+.brand{display:flex;align-items:center;gap:10px;color:#173e39;line-height:1.25;white-space:nowrap}
+.brand b{background:#127569;color:white;padding:10px 8px;border-radius:6px;font-size:16px}
+.brand span{font-size:17px;font-weight:650}
+.brand small{display:block;font-size:9px;letter-spacing:.7px}
+nav .row{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+nav .row a{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 10px;border-radius:6px;font-size:13px}
+nav .row a:hover{background:#127569;color:#fff}
 nav svg{width:20px;height:20px}
-.menu-toggle{
- background:transparent;
- color:#127569;
- border:1px solid #127569;
- border-radius:24px;
- padding:10px 20px;
- font:inherit;
- cursor:pointer;
-}
-.menu-toggle[aria-expanded="true"] + .row{
- display:flex;
-}
-.intro{
- border-top:1px solid #d5e1d9;
- padding:52px 0 36px;
-}
-.eyebrow{
- color:#127569;
- font-size:13px;
- font-weight:650;
-}
-h1{
- font-size:clamp(34px,4.5vw,54px);
- color:#173e39;
- line-height:1.15;
- letter-spacing:-.035em;
- margin:14px 0;
-}
-h1 em{color:#127569}
-.intro p{
- color:#656d69;
- font-size:16px;
- margin:0;
-}
-.practice-grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:20px;
- padding-bottom:32px;
-}
-.practice-card{
- display:flex;
- flex-direction:column;
- gap:14px;
- background:#fffefa;
- border:1px solid #c5d5ce;
- border-radius:14px;
- padding:16px;
- color:#173e39;
- transition:background .2s,border-color .2s;
-}
-.practice-card:hover{
- background:#edf4ef;
- border-color:#127569;
-}
-.practice-card:focus-visible{
- outline:2px solid #127569;
- outline-offset:4px;
-}
-.practice-art{
- background:#e5f0e9;
- border-radius:10px;
- overflow:hidden;
-}
-.practice-art svg{
- display:block;
- width:100%;
- height:auto;
-}
-.practice-card h2{
- font-size:clamp(20px,2.2vw,27px);
- line-height:1.25;
- font-weight:600;
- letter-spacing:-.025em;
- margin:0;
-}
-.practice-card p{
- color:#656d69;
- font-size:15px;
- font-weight:400;
- line-height:1.6;
- margin:0;
-}
-.practice-action{
- color:#127569;
- font-size:15px;
- margin-top:auto;
- padding-top:4px;
-}
-footer{
- background:#173e39;
- color:#b9d2ca;
- text-align:center;
- padding-block:28px;
- font-size:12px;
-}
-@media(max-width:760px){
- .practice-grid{grid-template-columns:1fr}
- .intro{padding:32px 0 24px}
- .practice-card{padding:14px}
-}
-@media(prefers-reduced-motion:reduce){
- .practice-card{transition:none}
-}
+.intro{border-top:1px solid var(--line);padding:60px 0 54px}
+.eyebrow{color:#1b7268;font-size:13px;font-weight:700;letter-spacing:.025em}
+h1{font-size:clamp(34px,4vw,54px);color:var(--ink);line-height:1.12;letter-spacing:-.035em;margin:14px 0 18px}
+h1 em{color:#1d7269}
+.intro p{color:var(--muted);font-size:15px;margin:0;max-width:75ch}
+.practice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.practice-card,.automation-panel{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:22px;color:var(--ink);box-shadow:0 2px 5px #173e3907;transition:box-shadow .18s,border-color .18s}
+.practice-card:hover,.practice-card[open]{border-color:#a8c5bc;box-shadow:0 9px 22px #173e3914}
+.practice-card summary{display:block;list-style:none;cursor:pointer;border-radius:5px}
+.practice-card summary::-webkit-details-marker{display:none}
+.practice-art{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1.56;background:var(--wash);border-radius:7px;overflow:hidden;container-type:inline-size}
+.practice-art svg{display:block;width:100%;height:100%;object-fit:contain}
+.practice-title{display:block;text-align:center;font-size:clamp(15px,1.45vw,20px);line-height:1.25;font-weight:700;letter-spacing:-.02em;text-transform:uppercase;padding:22px 0 19px;border-bottom:1px solid var(--line)}
+.practice-toggle{display:flex;justify-content:center;align-items:center;min-height:42px;color:#426c63}
+.practice-toggle::after{content:"";width:9px;height:9px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .18s}
+.practice-card[open] .practice-toggle{min-height:22px}
+.practice-card[open] .practice-toggle::after{transform:rotate(225deg) translate(-2px,-2px)}
+.practice-card[open] .practice-title{padding-bottom:18px}
+.practice-detail{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:4px}
+.practice-detail p,.automation-content p{font-size:14px;font-weight:400;line-height:1.55;color:var(--muted);margin:0}
+.practice-detail p{align-self:stretch}
+.practice-action{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 17px;background:#173e39;color:white;line-height:1.35;border:1px solid #173e39;border-radius:999px;font-size:13px;font-weight:650;text-align:center}
+.practice-action:hover{background:#127569;border-color:#127569;color:white}
+.automation-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,32%);gap:24px;align-items:center;margin:20px 0 56px}
+.automation-content{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.terminal-mark{width:46px;height:42px;border-radius:6px;background:linear-gradient(#4b8278 0 23%,#173e39 23%);display:grid;place-items:center;color:#fff;font:700 22px/1 ui-monospace,monospace}
+.automation-content h2{font-size:clamp(17px,1.65vw,22px);text-transform:uppercase;letter-spacing:-.015em;line-height:1.25;margin:5px 0}
+.automation-links{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-top:5px}
+.study-link{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.automation-panel .practice-art{aspect-ratio:1.95}
+.vm-art{width:86%;max-width:335px;background:#fff;border:1px solid #b1c9bf;border-radius:6px;overflow:hidden;box-shadow:0 5px 11px #173e3914;color:var(--ink);font-size:3.4cqw;line-height:1.5}
+.vm-head{display:block;background:#17665d;color:#fff;padding:3% 4%;font-weight:700}
+.vm-body{display:grid;grid-template-columns:28% 1fr;gap:3%;padding:4%}
+.vm-host{display:block;background:#e1eee9;padding:4%;font-size:.9em;white-space:nowrap}
+.vm-row{display:grid;grid-template-columns:1fr 1.45fr .8fr;gap:2%;padding:4% 2%;white-space:nowrap;border-bottom:1px solid #dce7e2}
+.vm-row:first-child{background:#edf4f1;font-weight:650}
+.vm-row:nth-child(2){background:#d1e9e1}
+.vm-row:last-child{border:0}
+.client-art{isolation:isolate}
+.mini-machine{position:absolute;border:1.15cqw solid #1b4843;border-radius:1.4cqw;background:#d2e8e1;box-shadow:0 .7cqw 1.4cqw #173e3922;width:48%;height:45%;overflow:visible}
+.mini-machine::after{content:"";position:absolute;bottom:-12%;left:40%;width:20%;height:12%;background:#1b4843;border-bottom:1cqw solid #1b4843;box-shadow:-1.5cqw .7cqw 0 -.4cqw #1b4843,1.5cqw .7cqw 0 -.4cqw #1b4843}
+.mini-machine.mac{left:31%;top:13%;background:#b8d7ce;border-color:#52837a;z-index:1}
+.mini-machine.windows{left:5%;top:37%;z-index:3;width:45%;height:43%}
+.mini-machine.linux{right:5%;top:42%;z-index:2;background:#28554e;width:47%;height:39%}
+.mini-title{display:block;height:13%;background:#4a8479;border-radius:.3cqw .3cqw 0 0}
+.mini-dots{display:block;color:#edf8f3;font-size:2.1cqw;line-height:1.1;letter-spacing:.12em;padding-left:1.5cqw}
+.mini-app{position:absolute;top:22%;left:11%;right:7%;bottom:10%;display:grid;grid-template-columns:28% 1fr;background:#fff;border-radius:.45cqw;overflow:hidden;box-shadow:0 0 0 .3cqw #a4c6bb}
+.mini-side{display:block;background:repeating-linear-gradient(to bottom,#31786e 0 2.25cqw,#5ca397 2.25cqw 2.6cqw)}
+.mini-lines{display:block;margin:11% 9%;background:repeating-linear-gradient(to bottom,#bcd7ce 0 .7cqw,transparent .7cqw 2.3cqw)}
+.mini-machine.mac .mini-app{left:17%;right:12%;bottom:13%;top:24%}
+.mini-machine.mac .mini-side{background:#d3e7e0}
+.mini-machine.linux .mini-app{background:#1b3835;grid-template-columns:1fr;box-shadow:none;left:6%;right:6%;top:20%}
+.mini-machine.linux .mini-side{display:none}
+.mini-machine.linux .mini-lines{margin:8%;background:repeating-linear-gradient(to bottom,#82b6a7 0 .48cqw,transparent .48cqw 2cqw)}
+.os-dot{position:absolute;z-index:5;display:grid;place-items:center;width:11.7%;aspect-ratio:1;background:#fff;border:1px solid #b8cbc4;border-radius:50%;font-size:3cqw;font-weight:800;color:#173e39;box-shadow:0 2px 4px #173e3920}
+.os-mac{top:8%;left:63%}.os-win{top:72%;left:38%;color:#176b9e}.os-linux{top:74%;right:4%;color:#394f45}
+footer{background:#173e39;color:#b9d2ca;text-align:center;padding-block:22px;font-size:12px}
+@media(max-width:900px){.practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.practice-card,.automation-panel{padding:18px}.intro{padding:42px 0 36px}.practice-title{font-size:18px}.automation-panel{grid-template-columns:minmax(0,1fr) minmax(0,35%)}}
+@media(max-width:560px){body{background:linear-gradient(#fff 0 340px,#edf2f0 340px)}body>nav{padding-block:10px;justify-content:center!important}.brand{margin-inline:auto}.intro{padding:30px 0 25px}.intro p{font-size:14px}.practice-grid{grid-template-columns:1fr;gap:14px}.practice-card,.automation-panel{padding:15px}.practice-title{padding:15px 0 13px}.practice-toggle{min-height:34px}.practice-card[open] .practice-title{padding-bottom:13px}.automation-panel{grid-template-columns:1fr;gap:18px;margin:14px 0 34px}.automation-panel .practice-art{grid-row:1}.practice-detail p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.practice-card,.practice-toggle::after{transition:none}}
 </style>
 <script>
 /* Compatibility for bookmarked routes from before the ticketing page split. */
@@ -204,10 +111,9 @@ footer{
 </header>
 
 <div class="practice-grid">
-
-<!-- Helpdesk Ticketing System -->
-<a class="practice-card" href="/ticketing">
-<div class="practice-art">
+<details class="practice-card" name="practice-module">
+<summary>
+<span class="practice-art" aria-hidden="true">
 <svg viewBox="0 0 400 208" aria-hidden="true">
  <rect width="400" height="208" fill="#e5f0e9"/>
  <rect x="36" y="22" width="328" height="164" rx="8" fill="#ffffff" stroke="#b1c9bf" stroke-width="1.5"/>
@@ -235,15 +141,18 @@ footer{
   <rect x="296" y="158" width="43" height="10" rx="5" fill="#c9eee5"/>
  </g>
 </svg>
-</div>
-<h2>Helpdesk Ticketing System</h2>
+</span>
+<span class="practice-title">Helpdesk Ticketing System</span>
+<span class="practice-toggle" aria-hidden="true"></span>
+</summary>
+<div class="practice-detail">
 <p>Investigate incidents, manage tickets and practise real-world troubleshooting.</p>
-<span class="practice-action">Start practising &rarr;</span>
-</a>
-
-<!-- Virtual Lab -->
-<a class="practice-card" href="/lab">
-<div class="practice-art">
+<a class="practice-action" href="/ticketing">Start practising &rarr;</a>
+</div>
+</details>
+<details class="practice-card" name="practice-module">
+<summary>
+<span class="practice-art" aria-hidden="true">
 <svg viewBox="0 0 400 208" aria-hidden="true">
  <rect width="400" height="208" fill="#e5f0e9"/>
  <path d="M200 88V116H78V142M200 116V142M200 116H322V142" fill="none" stroke="#79a89b" stroke-width="3"/>
@@ -276,40 +185,40 @@ footer{
   <text x="322" y="204">LNX01</text>
  </g>
 </svg>
-</div>
-<h2>Virtual Lab</h2>
+</span>
+<span class="practice-title">Virtual Lab</span>
+<span class="practice-toggle" aria-hidden="true"></span>
+</summary>
+<div class="practice-detail">
 <p>Manage enterprise servers, Active Directory and DNS. Open client workstations separately from Practice.</p>
-<span class="practice-action">Enter virtual lab &rarr;</span>
-</a>
-
-<!-- Client PCs -->
-<a class="practice-card" href="/client-pc">
-<div class="practice-art">
-<img src="/wii-windows-wallpaper.jpg" alt="" style="display:block;width:100%;aspect-ratio:400/208;object-fit:cover" loading="lazy">
+<a class="practice-action" href="/lab">Enter virtual lab &rarr;</a>
 </div>
-<h2>Client PCs</h2>
-<p>Open Windows, macOS or Linux workstations to practise device support, domain sign-in and DNS with DC01.</p>
-<span class="practice-action">Choose a client PC &rarr;</span>
-</a>
-
-<!-- Virtual Tool -->
-<a class="practice-card" href="/virtualization">
-<div class="practice-art">
-<div style="aspect-ratio:400/208;background:#e5f0e9;padding:6% 9%;display:grid;place-items:center" aria-hidden="true">
-<div style="background:#fff;width:100%;border:1px solid #b1c9bf;border-radius:7px;overflow:hidden;box-shadow:0 4px 10px #173e3914;color:#173e39;font-size:clamp(9px,1.1vw,13px)">
-<div style="background:#125f56;color:white;padding:6px 10px;font-weight:650">WII Virtual Machine Manager</div>
-<div style="display:grid;grid-template-columns:27% 1fr;padding:8px;gap:8px">
-<div style="background:#e3f2eb;padding:6px 4px;border-radius:3px"><b>Host</b><br>WII-HOST01<br>↳ DC01<br>↳ SRV01<br>↳ PC01</div>
-<div><div style="background:#edf4ef;padding:4px 6px">Name　 State　 RAM</div><div style="background:#d3efe5;padding:5px 6px">DC01　 ● Running　4 GB</div><div style="padding:5px 6px;border-bottom:1px solid #e3e9e5">SRV01　● Running　4 GB</div><div style="padding:5px 6px">PC01　○ Off　4 GB</div></div></div>
-</div></div></div>
-<h2>Virtual Tool</h2>
+</details>
+<details class="practice-card" name="practice-module">
+<summary>
+<span class="practice-art" aria-hidden="true"><span class="vm-art"><span class="vm-head">WII Virtual Machine Manager</span><span class="vm-body"><span class="vm-host"><b>Host</b><br>WII-HOST01<br>↳ DC01<br>↳ SRV01<br>↳ PC01</span><span><span class="vm-row"><b>Name</b><b>State</b><b>RAM</b></span><span class="vm-row"><span>DC01</span><span>● Running</span><span>4 GB</span></span><span class="vm-row"><span>SRV01</span><span>● Running</span><span>4 GB</span></span><span class="vm-row"><span>PC01</span><span>○ Off</span><span>4 GB</span></span></span></span></span></span>
+<span class="practice-title">Virtual Tool</span>
+<span class="practice-toggle" aria-hidden="true"></span>
+</summary>
+<div class="practice-detail">
 <p>Practise VirtualBox, VMware and Hyper-V workflows. Create virtual machines, configure hardware and switches, and manage checkpoints.</p>
-<span class="practice-action">Open Virtual Tool &rarr;</span>
-</a>
-
-<!-- Network Simulator -->
-<a class="practice-card" href="/network">
-<div class="practice-art">
+<a class="practice-action" href="/virtualization">Open Virtual Tool &rarr;</a>
+</div>
+</details>
+<details class="practice-card" name="practice-module" open>
+<summary>
+<span class="practice-art client-art" aria-hidden="true"><span class="mini-machine mac"><span class="mini-title"><span class="mini-dots">•••</span></span><span class="mini-app"><span class="mini-side"></span><span class="mini-lines"></span></span></span><span class="mini-machine windows"><span class="mini-title"><span class="mini-dots">•••</span></span><span class="mini-app"><span class="mini-side"></span><span class="mini-lines"></span></span></span><span class="mini-machine linux"><span class="mini-title"><span class="mini-dots">•••</span></span><span class="mini-app"><span class="mini-side"></span><span class="mini-lines"></span></span></span><span class="os-dot os-mac">mac</span><span class="os-dot os-win">WIN</span><span class="os-dot os-linux">LNX</span></span>
+<span class="practice-title">Workstation</span>
+<span class="practice-toggle" aria-hidden="true"></span>
+</summary>
+<div class="practice-detail">
+<p>Open Windows, macOS or Linux workstations to practise device support, domain sign-in and DNS with DC01.</p>
+<a class="practice-action" href="/client-pc">Choose a workstation &rarr;</a>
+</div>
+</details>
+<details class="practice-card" name="practice-module">
+<summary>
+<span class="practice-art" aria-hidden="true">
 <svg viewBox="0 0 400 208" aria-hidden="true">
  <rect width="400" height="208" fill="#e5f0e9"/>
  <rect x="20" y="18" width="360" height="172" rx="10" fill="#f9fcfa" stroke="#bdd5ca" stroke-width="1.5"/>
@@ -350,15 +259,18 @@ footer{
   <text x="313" y="180">Web server</text>
  </g>
 </svg>
-</div>
-<h2>Network Simulator</h2>
+</span>
+<span class="practice-title">Network Simulator</span>
+<span class="practice-toggle" aria-hidden="true"></span>
+</summary>
+<div class="practice-detail">
 <p>Troubleshoot network connections, DHCP, DNS, VLANs, routing, firewalls and VPN access.</p>
-<span class="practice-action">Open network simulator &rarr;</span>
-</a>
-
-<!-- Reference -->
-<a class="practice-card" href="/reference">
-<div class="practice-art">
+<a class="practice-action" href="/network">Open network simulator &rarr;</a>
+</div>
+</details>
+<details class="practice-card" name="practice-module">
+<summary>
+<span class="practice-art" aria-hidden="true">
 <svg viewBox="0 0 400 208" aria-hidden="true">
  <rect width="400" height="208" fill="#e5f0e9"/>
  <rect x="58" y="22" width="284" height="166" rx="7" fill="#ffffff" stroke="#b1c9bf" stroke-width="1.5"/>
@@ -378,15 +290,27 @@ footer{
   <text x="110" y="160">Hardware and software</text>
  </g>
 </svg>
-</div>
-<h2>Reference</h2>
+</span>
+<span class="practice-title">Reference</span>
+<span class="practice-toggle" aria-hidden="true"></span>
+</summary>
+<div class="practice-detail">
 <p>Access troubleshooting guides, technical documentation and knowledge base articles.</p>
-<span class="practice-action">Browse knowledge base &rarr;</span>
-</a>
-
-<!-- Tools and Study Guide -->
-<a class="practice-card" href="/tools">
-<div class="practice-art">
+<a class="practice-action" href="/reference">Browse knowledge base &rarr;</a>
+</div>
+</details>
+</div>
+<section class="automation-panel" aria-labelledby="automation-title">
+<div class="automation-content">
+<span class="terminal-mark" aria-hidden="true">&gt;_</span>
+<h2 id="automation-title">PowerShell &amp; Automation Lab</h2>
+<p>Practise PowerShell commands, review automation scripts and explore sample troubleshooting output.</p>
+<div class="automation-links">
+<a class="practice-action" href="/powershell/">Launch PowerShell Lab &rarr;</a>
+<a class="study-link" href="/tools">Study guide &amp; tools &rarr;</a>
+</div>
+</div>
+<span class="practice-art" aria-hidden="true">
 <svg viewBox="0 0 400 208" aria-hidden="true">
  <rect width="400" height="208" fill="#e5f0e9"/>
  <rect x="34" y="27" width="232" height="154" rx="7" fill="#173e39"/>
@@ -397,10 +321,10 @@ footer{
   <circle cx="74" cy="38" r="3.5"/>
  </g>
  <g font-family="monospace" font-size="12">
-  <text x="49" y="76" fill="#a5e0d2">PS &gt; Get-ADUser</text>
-  <text x="49" y="101" fill="#ffffff">Name     Enabled</text>
-  <text x="49" y="124" fill="#d1e3dc">User01   True</text>
-  <text x="49" y="147" fill="#d1e3dc">User02   True</text>
+  <text x="49" y="76" fill="#a5e0d2">PS &gt; Get-Service</text>
+  <text x="49" y="101" fill="#ffffff">Name     Status</text>
+  <text x="49" y="124" fill="#d1e3dc">Spooler  Running</text>
+  <text x="49" y="147" fill="#d1e3dc">WinRM    Stopped</text>
  </g>
  <rect x="281" y="43" width="89" height="124" rx="6" fill="#ffffff" stroke="#b1c9bf" stroke-width="1.5"/>
  <g fill="none" stroke="#127569" stroke-width="1.5">
@@ -412,13 +336,8 @@ footer{
   <path d="m295 129 4 4 8-10M316 129h40"/>
  </g>
 </svg>
-</div>
-<h2>Tools &amp; Study Guide</h2>
-<p>Explore PowerShell, Microsoft Entra ID, certification preparation and technical tools.</p>
-<span class="practice-action">Explore tools &rarr;</span>
-</a>
-
-</div>
+</span>
+</section>
 </main>
 
 <footer>
