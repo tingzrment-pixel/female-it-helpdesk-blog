@@ -5,6 +5,7 @@ try{Object.assign(data,JSON.parse(localStorage.getItem('wii1')))}catch{}
 let outdated=false
 function save(){try{if(localStorage.getItem('wii1')!==JSON.stringify(data))localStorage.setItem('wii1',JSON.stringify(data))}catch{$('#notice').textContent='Storage unavailable. Changes last only until you reload.'}}
 const board=!!$('#board')
+const workspace=!board&&window.WiiTicketingWorkspace
 
 let teamFilter=''
 
@@ -148,11 +149,12 @@ function edit(t,focus=true,creating=false){
  draft=creating?t:null;selected=creating?null:t;manual=!!t&&t.type!=null;dirty=false;changed=false
  activity(selected)
  form.hidden=!t&&!creating
- $('#intro').hidden=board||!form.hidden
+ $('#intro').hidden=workspace?true:board||!form.hidden
+ if(workspace)workspace.editorState(!form.hidden,!!selected)
  if(board)$('#teams').hidden=!!selected
  const generated=!!t?.description
  form.classList.toggle('full',!!selected)
- $('.queue').hidden=!!selected
+ $('.queue').hidden=!!selected||!!(workspace&&creating)
  $('#back').hidden=!selected
  $('#report').hidden=!generated
  $('#manualFields').hidden=generated
@@ -258,8 +260,9 @@ form.onsubmit=e=>{
  }
  dirty=false;save();feedback('HD-'+t.id+(selected?' updated':' created')+' · '+t.team)
  unfilter();if(board)teamFilter=t.team;edit(null,false)
+ if(workspace)workspace.reveal(t.id)
  const item=document.getElementById('row'+t.id)
- item.scrollIntoView({block:'nearest'});item.focus({preventScroll:true})
+ item?.scrollIntoView({block:'nearest'});item?.focus({preventScroll:true})
 }
 $('#remove').onclick=()=>{
  if(outdated){feedback('Refresh before deleting.');return}
@@ -270,9 +273,9 @@ $('#custom').onclick=()=>edit(null,true,true)
 $('#back').onclick=()=>{
  const id=selected.id
  edit(null,false)
- if(!selected)document.getElementById('row'+id)?.focus()
+ if(!selected){if(workspace)workspace.reveal(id);document.getElementById('row'+id)?.focus()}
 }
-$('#cancel').onclick=()=>{edit(null,false);if(form.hidden)$('#generate').focus()}
+$('#cancel').onclick=()=>{edit(null,false);if(form.hidden)(workspace?$('#new-ticket'):$('#generate')).focus()}
 $('#generate').onclick=()=>{
  const used=new Set(data.recentScenarios||[])
  let pool=scenarios.filter(s=>!used.has(s[4]))
@@ -298,8 +301,8 @@ function draw(){
    group.append(btn)
   }
  }
- const matches=queue.filter(t=>(!teamFilter||owner(t)===teamFilter)&&(cat===''||t.type===+cat)&&(!pr||priority(t)===+pr+1)&&['HD-'+t.id,t.title,t.requester,owner(t),types[t.type],t.description,t.issueText,t.tried,t.notes].join(' ').toLowerCase().includes(s))
- if(!board)for(const state of ['',...statuses]){
+ const matches=queue.filter(t=>(!teamFilter||owner(t)===teamFilter)&&(cat===''||t.type===+cat)&&(!pr||priority(t)===+pr+1)&&(workspace?workspace.matchesId(t,s):['HD-'+t.id,t.title,t.requester,owner(t),types[t.type],t.description,t.issueText,t.tried,t.notes].join(' ').toLowerCase().includes(s)))
+ if(!board&&!workspace)for(const state of ['',...statuses]){
  const b=document.createElement('button')
  b.setAttribute('aria-pressed',state===statusFilter)
  b.innerHTML=(state||'All')+'<span>'+matches.filter(t=>!state||t.status===state).length+'</span>'
@@ -309,6 +312,7 @@ function draw(){
  const visible=matches.filter(t=>!statusFilter||statusFilter===t.status)
 
  visible.sort((a,b)=>Number(a.status==='Resolved')-Number(b.status==='Resolved')||priority(a)-priority(b)||b.id-a.id)
+ if(workspace){workspace.render(visible,queue,edit);$('#clear').hidden=!s;return}
  for(const t of visible){
  const b=document.createElement('button')
  b.className='entry';b.id='row'+t.id;b.setAttribute('aria-pressed',selected===t)

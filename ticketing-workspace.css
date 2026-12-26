@@ -1,0 +1,77 @@
+/* WII service-desk workspace. Only loaded by /ticketing. */
+body.wii-ticketing {background:#eef4f1;color:#243b39;--green:#127569;font:14px/1.5 system-ui,sans-serif}
+.ticket-shell {display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%}
+.ticket-sidebar {background:#fff;border-right:1px solid #d9e5df;display:flex;flex-direction:column;gap:25px;padding:25px 14px 16px;position:sticky;top:0;height:100vh;min-height:580px}
+.ticket-brand {display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:9px;padding:0 5px;color:#183e39;text-decoration:none}
+.ticket-brand b {display:grid;place-items:center;width:38px;height:38px;border-radius:8px;font-size:15px;padding:0;flex:none}
+.ticket-brand span {font-size:14px;font-weight:750;white-space:nowrap}
+.ticket-brand small {font-size:8px;letter-spacing:.06em;line-height:1.6;font-weight:600}
+.ticket-side-nav {display:flex;flex-direction:column;justify-content:space-between;gap:20px;flex:1;min-height:0;overflow:auto}
+.side-heading {font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:750;margin:8px 12px 9px;color:#647b73}
+.side-link {display:flex;align-items:center;gap:11px;min-height:43px;padding:10px 12px;width:100%;border:0;border-radius:8px;color:#526a63;background:transparent;font:600 13px/1.35 system-ui;text-align:left;text-decoration:none;white-space:normal}
+.side-link svg,.ticket-header svg,.ticket-search svg {width:19px;height:19px;flex:none;margin:0}
+.side-link:hover,.side-link:focus-visible {background:#e4f3ed;color:#105e53;text-decoration:none}
+.side-link[aria-current] {background:#127569;color:#fff}
+.ticket-side-bottom {display:grid;gap:3px}
+.workspace-profile {display:flex;align-items:center;gap:9px;padding:11px 9px;border:1px solid #dce8e2;border-radius:9px;margin-top:10px;color:#294d45;font-size:12px}
+.workspace-profile small {display:block;font-size:10px;font-weight:400;color:#61766f}
+.profile-mark {display:grid;place-items:center;width:31px;height:31px;border-radius:7px;background:#d9eee5;color:#127569;font-weight:800}
+.ticket-menu {display:none}
+main.ticket-main {padding:0 24px 22px;min-width:0;max-width:1700px;width:100%;margin:0 auto}
+.ticket-header {margin:0 -24px 24px;padding:24px;gap:16px;background:#fff;border-bottom:1px solid #dce7e2;align-items:center}
+.ticket-header h1 {display:flex;align-items:center;gap:9px;font-size:27px;letter-spacing:-.045em;line-height:1.2;margin:0 0 4px;color:#203d36}
+.ticket-header h1 svg {width:24px;height:24px}
+.ticket-header p {font-size:13px;color:#60766f;margin:0;max-width:none}
+.ticket-header-actions {display:flex;gap:9px;flex-wrap:wrap}
+.ticket-header-actions button {display:flex;gap:7px;align-items:center;justify-content:center;border-radius:8px;padding:10px 15px;font-size:13px}
+.ticket-header-actions button.solid {padding:10px 15px}
+.ticket-main .workspace {display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.ticket-main .panel {border-color:#dbe7e0;border-radius:12px;box-shadow:0 3px 12px #144b4210}
+.ticket-main .queue {padding:16px;min-width:0}
+.queue-toolbar {display:flex;align-items:center;gap:12px;padding:0 0 15px;border-bottom:1px solid #e5ece8;margin-bottom:15px}
+.ticket-search {display:flex;align-items:center;gap:8px;border:1px solid #cfdfd7;background:#fff;border-radius:8px;padding:3px 11px;max-width:340px;width:100%;margin:0;color:#61766f}
+.ticket-search:focus-within {outline:2px solid #127569;outline-offset:2px}
+.ticket-search input {border:none;padding:8px 0;outline:none!important;font-size:13px;background:transparent}
+.ticket-main #clear {font-size:12px;border-color:#d3e2db;padding:8px 10px}
+.ticket-table-wrap {overflow:auto;border:1px solid #dde8e2;border-radius:9px}
+#ticket-table {border-collapse:collapse;width:100%;min-width:690px;text-align:left;font-size:13px;color:#2b423d}
+#ticket-table th {background:#edf5f0;color:#48665b;font-size:12px;font-weight:750;padding:14px 12px;white-space:nowrap;border-bottom:1px solid #dce8e1}
+#ticket-table th:nth-child(1){width:118px}#ticket-table th:nth-child(3){width:125px}#ticket-table th:nth-child(4){width:170px}#ticket-table th:nth-child(5){width:90px;text-align:center}
+#ticket-table td {padding:11px 12px;border-bottom:1px solid #e4ede7;vertical-align:middle;overflow-wrap:anywhere}
+#ticket-table tr:last-child td {border-bottom:none}
+#ticket-table tbody tr:nth-child(even){background:#fafcfb}
+#ticket-table tbody tr:hover {background:#f0f8f4}
+#ticket-table .ticket-id {font-weight:750;color:#17685c;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ticket-table .ticket-subject {font-weight:550;line-height:1.4}
+#ticket-table .ticket-date {font-size:12px;color:#526d62;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ticket-table .ticket-date small {display:block;font-size:11px}
+#ticket-table .ticket-action{text-align:center}
+#ticket-table .rank {border:1px solid currentColor;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:650}
+#ticket-table .open-ticket {border:1px solid #cdded5;border-radius:7px;background:white;padding:6px 10px;color:#12695e;font-size:12px;font-weight:700}
+#ticket-table .open-ticket:hover{background:#127569;color:#fff;border-color:#127569}
+#ticket-table .empty-row {padding:42px 14px;text-align:center;color:#687f74;white-space:normal}
+.ticket-pager {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:17px 0 2px;font-size:12px;color:#536b61}
+.ticket-pager label {display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap}
+.ticket-pager select {width:auto;padding:6px 9px;font-size:13px;border-color:#cfded6;border-radius:7px}
+#ticket-pages {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#ticket-pages button {min-width:31px;height:32px;padding:4px 8px;border:1px solid #dce7e1;border-radius:6px;font-size:12px;color:#375c50;background:white}
+#ticket-pages button[aria-current="page"],#ticket-pages button:not(:disabled):hover {background:#127569;color:#fff;border-color:#127569}
+#ticket-pages button:disabled {opacity:.45;cursor:default}
+#total {font-weight:600;font-variant-numeric:tabular-nums}
+.ticket-main #intro {padding:18px 20px;gap:7px}
+.ticket-main #intro p {margin:0;font-size:13px}
+.ticket-main .new-options {display:flex;gap:10px;flex-wrap:wrap;margin-top:5px}
+.ticket-main #editor {width:100%;max-width:1100px;margin:0 auto}
+.ticket-main #editor:not(.full) .ticketGrid {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,1fr);gap:24px}
+.ticket-main #notice {font-size:12px;padding:13px 0}
+#ticket-info {width:min(500px,92vw);border-radius:12px;padding:22px;box-shadow:0 18px 50px #213f3630}
+#ticket-info h2 {font-size:22px;margin:0}
+.info-top {display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #dfebe3;padding-bottom:12px}
+.info-top button {padding:4px 12px;border-radius:7px}
+#ticket-info-content p {margin:12px 0}
+.ticket-stats {display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+.ticket-stat {background:#edf6f0;border-radius:8px;padding:12px;color:#36584c}
+.ticket-stat b {display:block;font-size:22px;color:#127569}
+@media(max-width:950px){.ticket-shell{grid-template-columns:190px minmax(0,1fr)}.ticket-sidebar{padding-inline:9px}.ticket-brand span{font-size:12px}.ticket-brand small{font-size:7px}main.ticket-main{padding-inline:16px}.ticket-header{margin-inline:-16px;padding:20px 16px}.ticket-main .queue{padding:12px}}
+@media(max-width:760px){.ticket-shell{display:block}.ticket-sidebar{height:auto;min-height:0;position:relative;padding:12px 15px;display:grid;grid-template-columns:1fr auto;gap:12px;border-right:0;border-bottom:1px solid #dbe7e0}.ticket-menu{display:block;font-size:12px;border-radius:7px;padding:8px 10px}.ticket-side-nav{display:none;grid-column:1/-1}.ticket-sidebar.is-open .ticket-side-nav{display:flex}.ticket-side-main,.ticket-side-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.side-heading,.workspace-profile{grid-column:1/-1}.ticket-header{margin-bottom:15px}.ticket-main #editor:not(.full) .ticketGrid{display:block}.ticket-header-actions{width:100%}.ticket-pager{justify-content:flex-start}#total{margin-left:auto}.ticket-header h1{font-size:24px}}
+@media(max-width:400px){.ticket-header-actions button{flex:1;font-size:12px;padding:9px}.ticket-pager #ticket-pages{order:3;width:100%;justify-content:center}.queue-toolbar{flex-wrap:wrap}.ticket-search{max-width:none}}
