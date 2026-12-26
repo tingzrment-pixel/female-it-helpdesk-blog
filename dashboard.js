@@ -27,6 +27,33 @@ function gauge(stat,index){
 }
 const duration=m=>m<60?m+' min':m/60+' hr'
 const score=s=>s.total?s.met+' of '+s.total:'—'
+
+// Count only real ticket timestamps in the selected view; never seed or write storage.
+function activity(rows,now,active,error){
+ const chart=$('activityChart'),activeNow=$('activeNow')
+ if(!chart||!activeNow)return
+ activeNow.textContent=error?'—':String(active)
+ if(error){chart.textContent='Ticket storage unavailable.';return}
+ const today=new Date(now);today.setHours(0,0,0,0)
+ const days=Array.from({length:7},(_,i)=>{
+  const start=new Date(today);start.setDate(start.getDate()-6+i)
+  const end=new Date(start);end.setDate(end.getDate()+1)
+  const inDay=t=>Number.isFinite(t)&&t>=+start&&t<+end&&t<=now
+  return {label:start.toLocaleDateString(undefined,{weekday:'short'}),date:start.toLocaleDateString(),
+   received:rows.filter(t=>inDay(t.createdAt)).length,
+   resolved:rows.filter(t=>t.status==='Resolved'&&inDay(t.statusHistory?.[0]?.at)).length}
+ })
+ const peak=Math.max(1,...days.flatMap(d=>[d.received,d.resolved]))
+ const total=days.reduce((n,d)=>n+d.received+d.resolved,0)
+ const summary=days.map(d=>d.date+': '+d.received+' received, '+d.resolved+' resolved').join('; ')
+ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')
+ const bars=days.map((d,i)=>{
+  const x=11+i*28, h1=57*d.received/peak,h2=57*d.resolved/peak
+  return `<g><title>${esc(d.date)}: ${d.received} received, ${d.resolved} resolved</title><rect x="${x}" y="${67-h1}" width="9" height="${h1}" fill="#6fd2bd" rx="2"/><rect x="${x+11}" y="${67-h2}" width="9" height="${h2}" fill="#adc8e8" rx="2"/><text x="${x+10}" y="84" text-anchor="middle" font-size="9">${esc(d.label)}</text></g>`
+ }).join('')
+ chart.innerHTML=`<svg viewBox="0 0 210 91" role="img" aria-label="${esc(summary)}"><path d="M6 10H207M6 29H207M6 48H207M6 67H207" fill="none" stroke="#43736c" stroke-width=".7"/>${bars}</svg>`+(total?'':'<p>No timed activity in the last 7 days.</p>')
+}
+
 function draw(){
  let all=[],error=false
  try{
@@ -58,6 +85,7 @@ function draw(){
   return `<div class="teamLine" title="${description}" role="img" aria-label="${name}, ${group.length} tickets, ${description}"><span>${name}</span><div>${values.map((n,j)=>n?`<i style="width:${100*n/max}%;background:${palette[j]}"></i>`:'').join('')}</div><b>${group.length}</b></div>`
  }).join('')
  $('gauges').innerHTML=sla.map(gauge).join('')
+ activity(rows,now,active,error)
  $('opssummary').textContent=untimed?untimed+' without arrival times excluded from SLA results.':days?'Only tickets received in this period are included.':'The dark mark shows the 95% target. Pending checks are excluded.'
  const heads=$('targets').closest('table').querySelectorAll('th')
  $('targets').innerHTML=ranks.map((rank,i)=>{
