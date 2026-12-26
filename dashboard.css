@@ -24,37 +24,6 @@ h1,h2,h3,p { margin: 0; }
 p { color: var(--muted); }
 [hidden] { display: none !important; }
 .row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
-/* Header: retain the shared navigation script and links, with a homepage-only horizontal treatment. */
-body.dashboard-home > nav.home-nav {
-  width: var(--width); margin: 22px auto 0; padding: 9px 16px;
-  display: flex; align-items: center; gap: 15px !important; flex-wrap: wrap;
-  background: #fff; border: 1px solid #dce8e4; border-radius: 10px;
-  box-shadow: 0 4px 14px #1f5a5020; z-index: 10; position: relative;
-}
-.home-nav .brand { display: flex; align-items: center; gap: 8px; line-height: 1.2; color: #183e3b; white-space: nowrap; font-size: 15px; }
-.home-nav .brand b { color: white; background: #21796c; display:grid; place-items:center; width:38px;height:38px;border-radius:7px;font-size:14px; }
-.home-nav .brand small { display: block; font-size: 8px; font-weight: 550; letter-spacing: .065em; margin-top: 3px; }
-body.dashboard-home > nav.home-nav.wii-permanent-nav .wii-permanent-links { margin-left: auto !important; gap: 4px !important; flex:1; }
-body.dashboard-home > nav.home-nav .row a,
-body.dashboard-home > nav.home-nav.wii-permanent-nav .wii-permanent-links a {
-  display: flex !important; flex-direction: row !important; align-items:center !important; gap: 6px !important;
-  padding: 8px 10px !important; font-size: 13px !important; font-family: system-ui,sans-serif !important; color: #334b4b !important;
-  border-radius: 5px !important; white-space:nowrap; line-height:1.3; text-decoration:none; font-weight:550 !important;
-}
-body.dashboard-home > nav.home-nav .row a svg, body.dashboard-home > nav.home-nav.wii-permanent-nav .wii-permanent-links a svg {width:16px !important;height:16px !important; margin:0 !important;color:#297b70 !important; }
-body.dashboard-home > nav.home-nav .row a:is(:hover,:focus-visible,[aria-current]), body.dashboard-home > nav.home-nav.wii-permanent-nav .wii-permanent-links a:is(:hover,:focus-visible,[aria-current]) { background:#e7f2ed !important;color:#145a51 !important; }
-.home-search { color:#245b54; display:grid;place-items:center;width:35px;height:35px;border-radius:6px;flex:none; }
-.home-search svg { width:19px;height:19px; }
-.home-search:hover {background:#e7f2ed;}
-/* Hero: the illustration is decorative, not a screenshot of the live dashboard. */
-#top { width: var(--width); margin:auto; display:grid; grid-template-columns: .92fr 1.08fr; align-items:center; gap: clamp(24px,5vw,80px); padding: clamp(35px,5vw,75px) 12px clamp(30px,4vw,56px); }
-#top .hero-copy { position:relative;z-index:1; }
-#top h1 { font-size: clamp(40px,5.2vw,75px);letter-spacing:-.055em;line-height:1.06;font-weight:800;color:#19313d;margin:0 0 16px; }
-#top h1 em { color:#287f73; font-style:italic;font-weight:800; }
-#top p { font-size:clamp(15px,1.3vw,18px);max-width:48ch;line-height:1.5;margin:0 0 10px;color:#344b52; }
-#top .brand-promise {font-weight:550;}
-#top .welcome-actions {display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;}
-#top .hero-art { display:block; width:100%;height:auto;max-height:420px;object-fit:contain;object-position:center; }
 #dashboard { width: var(--width); margin:0 auto; scroll-margin-top:20px; }
 .ops-console { background:#fff; border:1px solid #d5e4df; border-radius:13px; box-shadow:0 10px 26px #24594d12; overflow:hidden; }
 .ops-chrome { display:flex;align-items:center;gap:6px;padding:12px 15px;border-bottom:1px solid var(--line);background:#fff; }
@@ -215,8 +184,8 @@ dialog label input:not([type=checkbox]),dialog textarea {width:100%;}
 body:has(dialog[open]) {overflow:hidden;}
 @media(max-width:1180px) { .metric {padding-right:12px;padding-top:42px;} .opsgrid {grid-template-columns:minmax(0,1fr) minmax(0,1fr);} #dashboard .trend {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;align-items:center;} .trend h3,.trend-legend,.trend-bottom,.trend p {grid-column:1;} #activityChart {grid-column:2;grid-row:1/5;max-width:310px;width:100%;justify-self:center;} }
 @media(min-width:1181px) { .metric {padding-right:12px;padding-top:15px;} .metric::before,.metric::after {opacity:.85;} .metric {padding-right:37px;} }
-@media(max-width:800px) { body.dashboard-home{--width:94%;} body.dashboard-home>nav.home-nav{margin-top:12px;gap:8px!important;padding:9px 12px;} body.dashboard-home>nav.home-nav.wii-permanent-nav .wii-permanent-links{order:3;flex:1 1 100%;justify-content:center!important;width:100%!important;} .home-search{margin-left:auto;} #top{grid-template-columns:1fr 1fr;gap:10px;padding:30px 4px;} #top h1{font-size:clamp(32px,5.5vw,48px);} #top p{font-size:14px;} .ops-layout{grid-template-columns:1fr;} .ops-sidebar{flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:6px;gap:8px;} .ops-rail{display:flex;flex-wrap:wrap;gap:3px;flex:1;} .ops-sidebar a{padding:7px;flex:1 1 74px;} .ops-sidebar .rail-help{flex:0 1 auto;} .metric{padding-top:42px;}  }
-@media(max-width:550px) { #top{grid-template-columns:1fr;gap:15px;padding:35px 10px 20px;} #top h1{font-size:clamp(38px,10vw,53px);} #top .hero-art{max-height:245px;} .home-nav .row{justify-content:center;gap:0;} body.dashboard-home>nav.home-nav.wii-permanent-nav .wii-permanent-links a{font-size:11px!important;padding:7px 5px!important;} .ops-sidebar .rail-help{display:none;} .ops-main{padding:10px;} .opshead{gap:9px;} .opscontrols{width:100%;} .opscontrols select{flex:1;width:50%;} .metrics,.opsgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;} .metric{padding:12px 10px;font-size:12px;} .metric::before,.metric::after{display:none;} .metric b{font-size:32px;} .opsgrid{grid-template-columns:1fr;} #dashboard .trend{grid-column:auto;display:block;} #activityChart{max-width:none;} .teamLine{grid-template-columns:103px 1fr 20px;}  }
+@media(max-width:800px) { body.dashboard-home{--width:94%;}       .ops-layout{grid-template-columns:1fr;} .ops-sidebar{flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:6px;gap:8px;} .ops-rail{display:flex;flex-wrap:wrap;gap:3px;flex:1;} .ops-sidebar a{padding:7px;flex:1 1 74px;} .ops-sidebar .rail-help{flex:0 1 auto;} .metric{padding-top:42px;}  }
+@media(max-width:550px) {      .ops-sidebar .rail-help{display:none;} .ops-main{padding:10px;} .opshead{gap:9px;} .opscontrols{width:100%;} .opscontrols select{flex:1;width:50%;} .metrics,.opsgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;} .metric{padding:12px 10px;font-size:12px;} .metric::before,.metric::after{display:none;} .metric b{font-size:32px;} .opsgrid{grid-template-columns:1fr;} #dashboard .trend{grid-column:auto;display:block;} #activityChart{max-width:none;} .teamLine{grid-template-columns:103px 1fr 20px;}  }
 /* Readable small labels and alternating road direction on desktop. */
 .ops-sidebar a {font-size:11px;}
 #workLegend {font-size:11px;}
