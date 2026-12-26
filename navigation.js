@@ -90,60 +90,64 @@
     style.textContent = `
         body > nav.wii-permanent-nav {
             display:flex !important; align-items:center !important; justify-content:space-between !important;
-            flex-wrap:wrap !important; gap:10px !important; position:relative !important; z-index:40 !important; overflow:visible !important;
+            flex-wrap:wrap !important; gap:10px !important; padding-block:5px !important; position:relative !important; z-index:40 !important; overflow:visible !important;
         }
         body > nav.wii-permanent-nav .wii-permanent-links {
             display:flex !important; position:static !important; visibility:visible !important;
             opacity:1 !important; transform:none !important; align-items:center !important;
             justify-content:flex-end !important; flex-wrap:nowrap !important; flex:0 0 auto !important;
             width:auto !important; max-width:none !important; height:auto !important; max-height:none !important;
-            overflow:visible !important; padding:5px !important; margin:0 0 0 auto !important; gap:4px !important;
+            overflow:visible !important; padding:3px !important; margin:0 0 0 auto !important; gap:4px !important;
             border:1px solid #d9e7e1 !important; border-radius:10px !important;
             box-shadow:0 4px 13px #144b4220 !important; background:#fff !important;
         }
         body > nav.wii-permanent-nav .wii-permanent-links > :is(a,button) {
             display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:center !important;
-            gap:6px !important; color:#176c62 !important; background:transparent !important; font:650 14px/1.3 system-ui,sans-serif !important;
+            gap:5px !important; color:#176c62 !important; background:transparent !important; font:650 12px/1.3 system-ui,sans-serif !important;
             text-transform:none !important; letter-spacing:normal !important; white-space:nowrap !important;
-            padding:9px 12px !important; margin:0 !important; border:0 !important; border-radius:6px !important;
-            text-decoration:none !important; min-height:36px !important; cursor:pointer !important;
+            padding:6px 10px !important; margin:0 !important; border:0 !important; border-radius:6px !important;
+            text-decoration:none !important; min-height:34px !important; cursor:pointer !important;
         }
         body > nav.wii-permanent-nav .wii-permanent-links > .wii-home-toggle,
         body > nav.wii-permanent-nav .wii-permanent-links > a:is(:hover,:focus-visible,[aria-current]) {
             background:#08766a !important; color:#fff !important;
         }
-        body > nav.wii-permanent-nav .wii-permanent-links svg {display:block !important;width:19px !important;height:19px !important;margin:0 !important;flex-shrink:0 !important;color:inherit !important;}
-        body > nav.wii-permanent-nav .wii-home-toggle svg:last-child {width:14px !important;height:14px !important;transition:transform .16s;}
+        body > nav.wii-permanent-nav .wii-permanent-links svg {display:block !important;width:18px !important;height:18px !important;margin:0 !important;flex-shrink:0 !important;color:inherit !important;}
+        body > nav.wii-permanent-nav .wii-home-toggle svg:last-child {width:12px !important;height:12px !important;transition:transform .16s;}
         body > nav.wii-permanent-nav .wii-home-toggle[aria-expanded="true"] svg:last-child {transform:rotate(180deg);}
         body > nav.wii-permanent-nav .search-label {position:absolute !important;width:1px !important;height:1px !important;overflow:hidden !important;clip-path:inset(50%) !important;white-space:nowrap !important;}
         body > nav.wii-permanent-nav .wii-home-dropdown {
             position:absolute !important; top:100%; left:max(4%,calc((100% - 1280px)/2)); right:max(4%,calc((100% - 1280px)/2));
-            display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)); padding:8px; gap:0;
+            display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)); padding:4px; gap:0;
             background:#fff; border:1px solid #c9e0d7; border-radius:0 0 12px 12px;
             box-shadow:0 15px 25px -12px #194d4350; z-index:50; margin:0;
         }
         body > nav.home-nav.wii-permanent-nav .wii-home-dropdown {left:0;right:0;}
         body > nav.wii-permanent-nav .wii-home-dropdown[hidden] {display:none !important;}
         body > nav.wii-permanent-nav .wii-home-dropdown > a {
-            display:flex !important; align-items:center !important; justify-content:center !important; gap:10px;
+            display:flex !important; align-items:center !important; justify-content:center !important; gap:8px;
             text-decoration:none !important; color:#17403c; background:transparent; border-radius:6px;
-            margin:0; padding:15px 9px; min-width:0; min-height:48px;
+            margin:0; padding:8px 9px; min-width:0; min-height:40px;
         }
         body > nav.wii-permanent-nav .wii-home-dropdown > a + a {border-left:1px solid #dce8e2;}
-        body > nav.wii-permanent-nav .wii-home-dropdown h4 {font:700 16px/1.25 system-ui,sans-serif !important; color:inherit !important; margin:0 !important; letter-spacing:normal !important; text-transform:none !important; text-align:left;}
-        body > nav.wii-permanent-nav .wii-home-dropdown svg {width:24px !important;height:24px !important;flex:none;color:#08766a;}
+        body > nav.wii-permanent-nav .wii-home-dropdown h4 {font:700 14px/1.25 system-ui,sans-serif !important; color:inherit !important; margin:0 !important; letter-spacing:normal !important; text-transform:none !important; text-align:left;}
+        body > nav.wii-permanent-nav .wii-home-dropdown svg {width:20px !important;height:20px !important;flex:none;color:#08766a;}
         body > nav.wii-permanent-nav .wii-home-dropdown > a:is(:hover,:focus-visible,[aria-current]) {background:#e2f1eb;color:#095a50;}
         body > nav.wii-permanent-nav :is(.wii-permanent-links,.wii-home-dropdown) :is(a,button):focus-visible {outline:2px solid #127569;outline-offset:2px;}
         @media(max-width:760px) {
             body > nav.wii-permanent-nav .wii-home-dropdown {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}
-            body > nav.wii-permanent-nav .wii-home-dropdown > a {justify-content:flex-start;padding:11px 9px;}
+            body > nav.wii-permanent-nav .wii-home-dropdown > a {justify-content:flex-start;padding:8px 9px;min-height:44px;}
             body > nav.wii-permanent-nav .wii-home-dropdown > a + a {border-left:0;}
             body > nav.wii-permanent-nav .wii-home-dropdown h4 {font-size:14px !important;}
         }
         @media(max-width:420px) {
-            body > nav.wii-permanent-nav .wii-permanent-links > :is(a,button) {padding:7px 8px !important;font-size:13px !important;}
+            body > nav.wii-permanent-nav .wii-permanent-links > :is(a,button) {padding:6px 8px !important;font-size:12px !important;}
             body > nav.wii-permanent-nav .wii-home-dropdown svg {width:20px !important;height:20px !important;}
             body > nav.wii-permanent-nav .wii-home-dropdown > a {gap:7px;}
+        }
+        @media(pointer:coarse) {
+            body > nav.wii-permanent-nav .wii-permanent-links > :is(a,button) {min-height:44px !important;min-width:44px !important;}
+            body > nav.wii-permanent-nav .wii-home-dropdown > a {min-height:44px;}
         }
         @media(prefers-reduced-motion:reduce) {body > nav.wii-permanent-nav .wii-home-toggle svg:last-child {transition:none;}}
     `;
