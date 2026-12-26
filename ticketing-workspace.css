@@ -99,9 +99,28 @@ main.ticket-main {padding:0 24px 22px;min-width:0;max-width:1700px;width:100%;ma
 .dash-track{height:9px;border-radius:8px;background:#e7efea;overflow:hidden}
 .dash-fill{height:100%;background:#127569;border-radius:8px}
 .dash-fill.blue{background:#698ba1}.dash-fill.amber{background:#d3a250}.dash-fill.green{background:#54a07a}.dash-fill.red{background:#c16a65}
-#dash-sla{display:grid;gap:22px;margin:20px 0}
-.dash-sla-row{display:grid;gap:7px}.dash-sla-row .dash-track{height:12px}.dash-sla-row small{font-size:11px;color:#61766f}
-.dash-sla-row .dash-bar-label b{font-size:25px;color:#127569;letter-spacing:-.045em}
+#dash-sla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 14px}
+.dash-dial{text-align:center;min-width:0;color:#203841;font-size:13px;line-height:1.4}
+.dash-dial>b{font-size:13px;display:block}
+.dash-dial-graphic svg{display:block;width:100%;max-width:200px;height:auto;margin:8px auto 3px;text-anchor:middle;font:13px system-ui;fill:#50636b}
+.dash-dial-rate{font-size:30px;font-weight:750;fill:#203841;letter-spacing:-1px}
+.dash-dial-status,.dash-dial small{display:block;font-size:12px;line-height:1.4}
+.dash-dial-status{font-weight:700}.dash-dial small{color:#576d71}
+.dash-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#dash-sla-note{border-top:1px solid #e4ece8;padding-top:10px;line-height:1.45}
+.dash-panel.dash-trend{background:#154a47;color:#fff;border-color:#154a47;display:flex;flex-direction:column}
+.dash-panel.dash-trend h2{color:#f8fffd}
+.dash-trend-legend{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 4px;color:#e3f1ed;font-size:12px}
+.dash-trend-legend span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px;background:#6fd2bd}
+.dash-trend-legend span:last-child::before{background:#adc8e8}
+#dash-activity{margin:6px 0 14px;min-height:86px}
+#dash-activity svg{display:block;width:100%;height:auto;max-height:171px;font:11px system-ui;fill:#d4e9e4}
+.dash-trend-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #49736e;padding-top:12px;font-size:13px}
+.dash-trend-bottom b{font-size:28px;line-height:1.2;color:#dbf7ee;font-variant-numeric:tabular-nums}
+.dash-panel.dash-trend p{color:#c5e4dc;font-size:12px}
+.dash-workload{grid-column:1/-1}.dash-workload .dash-bars{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
 .dash-note{font-size:11px!important;line-height:1.5;color:#61766f;margin:0;max-width:none}
 @media(max-width:1050px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){.dash-metrics{grid-template-columns:1fr}.dash-kpis{gap:9px}.dash-kpi{padding:13px}.dash-kpi b{font-size:29px}.dash-panel{padding:15px}.dash-overview h2{font-size:19px}}
+
+@media(max-width:550px){.dash-workload .dash-bars{grid-template-columns:1fr}.dash-dial>b{font-size:12px}.dash-dial small{font-size:11px}}
