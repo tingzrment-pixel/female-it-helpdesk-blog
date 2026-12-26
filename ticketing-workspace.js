@@ -11,19 +11,23 @@
     return !q || ('hd'+t.id).toLowerCase().includes(q) || String(t.id).includes(q);
   };
   const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+  const requester=t=>typeof t.requester==='string'&&t.requester.trim()?t.requester.trim():'Not provided';
+  const ticketStatus=t=>statuses.includes(t.status)?t.status:'Not recorded';
   const countPages=()=>Math.max(1,Math.ceil(visible.length/size));
   function go(n,focus=false){page=Math.max(1,Math.min(countPages(),n));paint();if(focus)$('ticket-pages').querySelector('[aria-current="page"]')?.focus({preventScroll:true})}
   function paint(){
     const list=$('list');list.replaceChildren();
     for(const t of visible.slice((page-1)*size,page*size)){
-      const row=el('tr'), id=el('td','HD-'+t.id,'ticket-id'), subject=el('td',t.title||'Untitled ticket','ticket-subject');
+      const row=el('tr'), id=el('td',null,'ticket-id'), subject=el('td',t.title||'Untitled ticket','ticket-subject');
+      const b=el('button','HD-'+t.id,'open-ticket');b.type='button';b.id='row'+t.id;b.setAttribute('aria-label','Open ticket HD-'+t.id);b.onclick=()=>openTicket(t);id.append(b);
+      const requestedBy=el('td',requester(t),'ticket-requester');
       const p=priority(t), pr=el('td'), badge=el('span','P'+p+' · '+ranks[p-1],'rank p'+p);pr.append(badge);
       const when=el('td',validTime(t)?date.format(Number(t.createdAt)):'Not recorded','ticket-date');
       if(validTime(t))when.append(el('small',time.format(Number(t.createdAt))));
-      const action=el('td',null,'ticket-action'), b=el('button','Open','open-ticket');b.type='button';b.id='row'+t.id;b.setAttribute('aria-label','Open ticket HD-'+t.id);b.onclick=()=>openTicket(t); action.append(b);
-      row.append(id,subject,pr,when,action);list.append(row);
+      const status=el('td',null,'ticket-status'), state=el('span',ticketStatus(t),'ticket-state state-'+statuses.indexOf(t.status));status.append(state);
+      row.append(id,subject,requestedBy,pr,when,status);list.append(row);
     }
-    if(!visible.length){const row=el('tr'), cell=el('td',all.length?'No tickets match this ticket number.':'Your queue is empty. Create a new practice ticket to get started.','empty-row');cell.colSpan=5;row.append(cell);list.append(row)}
+    if(!visible.length){const row=el('tr'), cell=el('td',all.length?'No tickets match this ticket number.':'Your queue is empty. Create a new practice ticket to get started.','empty-row');cell.colSpan=6;row.append(cell);list.append(row)}
     $('total').textContent=visible.length+(visible.length===1?' item':' items')+' total'+(visible.length!==all.length?' · '+all.length+' in queue':'');
     $('export-tickets').disabled=!visible.length;
     const controls=$('ticket-pages');controls.replaceChildren();
@@ -63,7 +67,7 @@
   };
   // Export is local only, with spreadsheet-formula prefixes neutralized.
   const csvCell=v=>{let s=String(v??'');if(/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-  const csv=rows=>[['Ticket ID','Subject','Priority','Request Date','Status'],...rows.map(t=>['HD-'+t.id,t.title,'P'+priority(t)+' '+ranks[priority(t)-1],validTime(t)?new Date(Number(t.createdAt)).toISOString():'Not recorded',t.status])].map(row=>row.map(csvCell).join(',')).join('\r\n');
+  const csv=rows=>[['Ticket ID','Subject','Requester','Priority','Request Date','Status'],...rows.map(t=>['HD-'+t.id,t.title,requester(t),'P'+priority(t)+' '+ranks[priority(t)-1],validTime(t)?new Date(Number(t.createdAt)).toISOString():'Not recorded',ticketStatus(t)])].map(row=>row.map(csvCell).join(',')).join('\r\n');
   $('export-tickets').onclick=()=>{
     if(!visible.length)return;
     const url=URL.createObjectURL(new Blob(['\uFEFF',csv(visible)],{type:'text/csv;charset=utf-8'}));
