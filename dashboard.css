@@ -5,7 +5,7 @@ body.dashboard-home {
   --ink: #192e37;
   --muted: #50676c;
   --line: #dbe6e1;
-  --width: min(90%, 1360px);
+  --width: min(90%, 1180px);
   margin: 0; min-height: 100vh; display: flex; flex-direction: column;
   color: var(--ink); background: radial-gradient(ellipse at 76% 16%, #e7f3ee 0, transparent 43%), linear-gradient(180deg,#f9fbfa 0%,#eef6f3 50%,#f7faf9 100%);
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -148,7 +148,7 @@ body.dashboard-home > nav.home-nav .row a:is(:hover,:focus-visible,[aria-current
 .roadmap-action {display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center;margin:12px 0 0;}
 .roadmap-action p {color:#28766b;font-size:13px;font-style:italic;}
 /* Preserve the existing dark green copyright footer and original legacy dialog. */
-footer {padding:28px max(5%,(100% - 1360px)/2);}
+footer {padding:28px max(5%,(100% - 1180px)/2);}
 dialog {border:0;border-radius:18px;width:min(650px,94%);padding:28px;background:#fffefa;color:var(--ink);overflow-wrap:anywhere;}
 dialog::backdrop {background:#132627a8;}
 dialog h2 {font-size:30px;line-height:1.15;margin:16px 0;}
