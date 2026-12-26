@@ -24,15 +24,69 @@
     const card=el('div',null,'panel dash-kpi '+tone);
     card.append(el('span',label),el('b',String(value)),el('small',caption));return card;
   }
-  function bars(container,items,total){
-    const group=$(container);group.replaceChildren();
+  // Charts represent the actual current queue; no synthetic workload history.
+  const colors={teal:'#127569',blue:'#698ba1',amber:'#d3a250',green:'#54a07a',red:'#c16a65'};
+  const escape=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const valueList=items=>items.map(item=>item.label+': '+item.value).join('; ');
+  function scale(items){
+    const peak=Math.max(1,...items.map(item=>item.value));
+    const raw=peak/4,power=10**Math.floor(Math.log10(raw));
+    const step=Math.max(1,([1,2,5,10].find(n=>n*power>=raw)||10)*power);
+    const top=Math.ceil(peak/step)*step;
+    return {top,ticks:Array.from({length:Math.round(top/step)+1},(_,i)=>i*step)};
+  }
+  function legend(items,withPercent=false,total=0){
+    const list=el('div',null,'dash-chart-legend');
     for(const item of items){
-      const line=el('div',null,'dash-bar-row'), label=el('div',null,'dash-bar-label');
-      label.append(el('span',item.label),el('b',String(item.value)));
-      const track=el('div',null,'dash-track'),fill=el('div',null,'dash-fill '+(item.tone||''));
-      track.setAttribute('aria-hidden','true');fill.style.width=(total?Math.min(100,item.value/total*100):0)+'%';
-      track.append(fill);line.append(label,track);group.append(line);
+      const line=el('div',null,'dash-chart-key'),dot=el('i',null,'dash-chart-swatch');
+      dot.style.background=colors[item.tone]||colors.teal;
+      dot.setAttribute('aria-hidden','true');
+      line.append(dot,el('span',item.label),el('b',String(item.value)+(withPercent&&total?' · '+percent(item.value/total):'')));
+      list.append(line);
     }
+    return list;
+  }
+  function chartGraphic(label,items,viewBox,body,cls=''){
+    const graphic=el('div',null,'dash-chart-graphic '+cls);
+    graphic.innerHTML=`<svg viewBox="${viewBox}" role="img" aria-label="${escape(label)}: ${escape(valueList(items))}">${body}</svg>`;
+    return graphic;
+  }
+  function axis(ticks,top,left,right,bottom,height){
+    return ticks.map(n=>{
+      const y=bottom-height*n/top;
+      return `<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" class="dash-gridline"/><text x="${left-6}" y="${y+3.5}" text-anchor="end" class="dash-axis-label">${n}</text>`;
+    }).join('');
+  }
+  function statusChart(items){
+    const {top,ticks}=scale(items),left=37,right=347,bottom=157,height=126,step=(right-left)/items.length;
+    const blocks=items.map((item,i)=>{
+      const x=left+(i+.5)*step,h=height*item.value/top,y=bottom-h;
+      return `<g><title>${escape(item.label)}: ${item.value} tickets</title><rect x="${x-18}" y="${y}" width="36" height="${h}" rx="4" fill="${colors[item.tone]}"/><text x="${x}" y="${y-7}" text-anchor="middle" class="dash-chart-number">${item.value}</text><text x="${x}" y="180" text-anchor="middle" class="dash-axis-label">${escape(item.label)}</text></g>`;
+    }).join('');
+    $('dash-status').replaceChildren(chartGraphic('Ticket status bar chart',items,'0 0 360 195',axis(ticks,top,left,right,bottom,height)+blocks),legend(items));
+  }
+  function priorityChart(items){
+    const total=items.reduce((sum,item)=>sum+item.value,0),cx=100,cy=100,r=87;
+    const polar=f=>[cx+r*Math.cos(f*2*Math.PI-Math.PI/2),cy+r*Math.sin(f*2*Math.PI-Math.PI/2)];
+    let fraction=0,slices='';
+    if(!total)slices='<circle cx="100" cy="100" r="87" fill="#e7efea"/><text x="100" y="104" text-anchor="middle" class="dash-axis-label">No tickets</text>';
+    for(const item of items){
+      if(!item.value)continue;
+      const portion=item.value/total,[x1,y1]=polar(fraction),[x2,y2]=polar(fraction+portion),color=colors[item.tone];
+      const title='<title>'+escape(item.label)+': '+item.value+' ('+percent(portion)+')</title>';
+      slices+=portion===1?`<circle cx="100" cy="100" r="87" fill="${color}">${title}</circle>`:`<path d="M100 100 L${x1} ${y1} A87 87 0 ${portion>.5?1:0} 1 ${x2} ${y2} Z" fill="${color}" stroke="white" stroke-width="1.5">${title}</path>`;
+      fraction+=portion;
+    }
+    $('dash-priorities').replaceChildren(chartGraphic('Priority breakdown pie chart',items,'0 0 200 200',slices,'dash-pie-graphic'),legend(items,true,total));
+  }
+  function teamChart(items){
+    const {top,ticks}=scale(items),left=46,right=608,bottom=160,height=125,pad=35;
+    const points=items.map((item,i)=>({x:left+pad+i*(right-left-2*pad)/Math.max(1,items.length-1),y:bottom-height*item.value/top,item}));
+    const short=['Level 1','Level 2','Level 3','IAM','Network','Vendor'];
+    const line=points.map(p=>p.x+','+p.y).join(' ');
+    const marks=points.map(({x,y,item},i)=>`<g><title>${escape(item.label)}: ${item.value} unresolved tickets</title><circle cx="${x}" cy="${y}" r="4.5" fill="#127569" stroke="white" stroke-width="1.5"/><text x="${x}" y="${y-10}" text-anchor="middle" class="dash-chart-number">${item.value}</text><text x="${x}" y="185" text-anchor="middle" class="dash-axis-label">${escape(short[i]||item.label)}</text></g>`).join('');
+    const body=axis(ticks,top,left,right,bottom,height)+`<polyline points="${line}" fill="none" stroke="#127569" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+marks;
+    $('dash-teams').replaceChildren(chartGraphic('Current unresolved tickets by team line chart',items,'0 0 630 200',body,'dash-team-graphic'),legend(items));
   }
   // The same 95% target and dated activity rules as the WII Home dashboard.
   const percent=x=>Number((x*100).toFixed(1))+'%';
@@ -93,9 +147,9 @@
       metric('Resolved',resolved,'Completed requests','green'),
       metric('Overdue',summary.overdue,'Active tickets past an SLA deadline','red')
     );
-    bars('dash-status',desk.statuses.map((label,i)=>({label,value:rows.filter(t=>t.status===label).length,tone:['teal','blue','amber','green'][i]})),rows.length);
-    bars('dash-priorities',desk.ranks.map((label,i)=>({label:'P'+(i+1)+' · '+label,value:rows.filter(t=>rank(t)===i+1).length,tone:['red','amber','teal','blue'][i]})),rows.length);
-    bars('dash-teams',desk.teams.map(label=>({label,value:active.filter(t=>desk.owner(t)===label).length,tone:'teal'})),active.length);
+    statusChart(desk.statuses.map((label,i)=>({label,value:rows.filter(t=>t.status===label).length,tone:['teal','blue','amber','green'][i]})));
+    priorityChart(desk.ranks.map((label,i)=>({label:'P'+(i+1)+' · '+label,value:rows.filter(t=>rank(t)===i+1).length,tone:['red','amber','teal','blue'][i]})));
+    teamChart(desk.teams.map(label=>({label,value:active.filter(t=>desk.owner(t)===label).length,tone:'teal'})));
     $('dash-sla').replaceChildren(...summary.sla.map(gauge));
     const unrecorded=rows.length-valid.length;
     $('dash-sla-note').textContent='The dark mark shows the 95% target. Pending checks are excluded.'+(unrecorded?' '+unrecorded+' ticket(s) without recorded arrival excluded.':'');

@@ -92,13 +92,23 @@ main.ticket-main {padding:0 24px 22px;min-width:0;max-width:1700px;width:100%;ma
 .dash-kpi.amber{border-top-color:#ce963a}.dash-kpi.green{border-top-color:#378c60}.dash-kpi.red{border-top-color:#bd605c}
 .dash-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .dash-panel{padding:19px 20px;min-width:0}.dash-panel h2{font-size:17px;color:#25473e;letter-spacing:-.025em}
-.dash-bars{display:grid;gap:12px;margin-top:19px}
-.dash-bar-row{display:grid;gap:5px}
-.dash-bar-label{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#456259;font-size:12px}
-.dash-bar-label b{font-variant-numeric:tabular-nums;color:#25473e}
-.dash-track{height:9px;border-radius:8px;background:#e7efea;overflow:hidden}
-.dash-fill{height:100%;background:#127569;border-radius:8px}
-.dash-fill.blue{background:#698ba1}.dash-fill.amber{background:#d3a250}.dash-fill.green{background:#54a07a}.dash-fill.red{background:#c16a65}
+/* Data charts: vertical status bars, priority pie, and team workload line. */
+.dash-chart{margin-top:16px;min-width:0}
+.dash-chart-graphic{min-width:0;overflow-x:auto}
+.dash-chart-graphic svg{display:block;width:100%;height:auto;margin:0 auto;overflow:visible;font:12px system-ui,sans-serif;fill:#456259}
+.dash-gridline{stroke:#e0e9e4;stroke-width:1}
+.dash-axis-label{font-size:11px;fill:#526d62}
+.dash-chart-number{font-size:12px;fill:#25473e;font-weight:750}
+.dash-chart-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:10px}
+.dash-chart-key{display:flex;align-items:center;gap:6px;min-width:0;color:#456259;font-size:12px;line-height:1.35}
+.dash-chart-key span{min-width:0;overflow-wrap:anywhere}
+.dash-chart-key b{margin-left:auto;color:#25473e;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dash-chart-swatch{display:block;width:9px;height:9px;flex:none;border-radius:2px}
+.dash-pie{display:grid;grid-template-columns:minmax(125px,1fr) minmax(145px,1.1fr);align-items:center;gap:12px}
+.dash-pie-graphic svg{max-width:220px}
+.dash-pie .dash-chart-legend{grid-template-columns:1fr;gap:13px;margin:0}
+.dash-team-graphic svg{max-width:850px;min-width:430px}
+.dash-line-chart .dash-chart-legend{grid-template-columns:repeat(3,minmax(0,1fr))}
 #dash-sla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 14px}
 .dash-dial{text-align:center;min-width:0;color:#203841;font-size:13px;line-height:1.4}
 .dash-dial>b{font-size:13px;display:block}
@@ -118,9 +128,12 @@ main.ticket-main {padding:0 24px 22px;min-width:0;max-width:1700px;width:100%;ma
 .dash-trend-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #49736e;padding-top:12px;font-size:13px}
 .dash-trend-bottom b{font-size:28px;line-height:1.2;color:#dbf7ee;font-variant-numeric:tabular-nums}
 .dash-panel.dash-trend p{color:#c5e4dc;font-size:12px}
-.dash-workload{grid-column:1/-1}.dash-workload .dash-bars{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+.dash-workload{grid-column:1/-1}
 .dash-note{font-size:11px!important;line-height:1.5;color:#61766f;margin:0;max-width:none}
 @media(max-width:1050px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){.dash-metrics{grid-template-columns:1fr}.dash-kpis{gap:9px}.dash-kpi{padding:13px}.dash-kpi b{font-size:29px}.dash-panel{padding:15px}.dash-overview h2{font-size:19px}}
 
-@media(max-width:550px){.dash-workload .dash-bars{grid-template-columns:1fr}.dash-dial>b{font-size:12px}.dash-dial small{font-size:11px}}
+@media(max-width:550px){.dash-line-chart .dash-chart-legend{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-pie{grid-template-columns:1fr}.dash-pie .dash-chart-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dash-dial>b{font-size:12px}.dash-dial small{font-size:11px}}
+
+@media(min-width:551px) and (max-width:1100px){.dash-pie{grid-template-columns:1fr}.dash-pie .dash-chart-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
+@media(max-width:380px){.dash-chart-legend,.dash-pie .dash-chart-legend,.dash-line-chart .dash-chart-legend{grid-template-columns:1fr}}
