@@ -165,7 +165,9 @@ body:has(#labConsole.expanded){overflow:hidden}
 #screen .pc-auth-notice[data-state="warning"]{background:#fff3dd;border-color:#e6c995;border-left-color:#a65f0b;color:#74440b}
 #screen .pc-auth-notice[data-state="danger"]{background:#fce8e6;border-color:#e2b7b2;border-left-color:#b92d27;color:#882721}
 html.wii-lab-embed body>nav.wii-permanent-nav,.wii-lab-embed body>nav,.wii-lab-embed .history,.wii-lab-embed .lab-legal{display:none!important}.wii-lab-embed main{max-width:none;margin:0;padding:10px}.wii-lab-embed .bench{margin:10px 0}.wii-lab-embed #directoryPane #domainExplorer{padding:6px}.wii-lab-embed .notice{font-size:12px;margin-bottom:8px}.wii-lab-embed #screen.manager.directory-view{min-height:420px}/* Independent workstation practice — hide server and lab navigation. */
-.wii-client-only main{padding:0}
+/* Client iframe height must follow its content, not its own viewport. */
+html.wii-client-only body{display:block;min-height:0}
+html.wii-client-only main{padding:0;min-height:0;flex:none}
 .wii-client-only main>header{display:none}
 .wii-client-only main>header>div:first-child,.wii-client-only .machine-select,.wii-client-only #saveLab,.wii-client-only #restore,.wii-client-only main>.notice,.wii-client-only .endpoint-platforms,.wii-client-only .endpoint-strip{display:none!important}
 .wii-client-only #labSessionControls{justify-content:flex-end}

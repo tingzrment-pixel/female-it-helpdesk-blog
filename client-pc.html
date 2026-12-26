@@ -24,7 +24,7 @@ h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.04em;line-height:1.14;color:#
 a:focus-visible{outline:3px solid #127569;outline-offset:3px}
 .client-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .client-heading h1{margin:0}
-#workstation{border:0;width:100%;height:740px;min-height:560px;display:block;background:#f9f7f2}
+#workstation{border:0;width:100%;height:740px;min-height:0;display:block;background:#f9f7f2}
 .session-note{color:#52635e;font-size:14px;margin:12px 0 20px}
 footer{text-align:center;background:#173e39;color:#b9d2ca;padding-block:23px;font-size:12px}
 [hidden]{display:none!important}
@@ -70,14 +70,35 @@ footer{text-align:center;background:#173e39;color:#b9d2ca;padding-block:23px;fon
  document.title=profiles[os]+' | Women in IT Support'
  const frame=document.getElementById('workstation')
  frame.title=profiles[os]+' practice session'
- let observer
+ let stopSizing=()=>{}
  frame.addEventListener('load',()=>{
-  observer?.disconnect()
+  stopSizing()
   try{
-   const main=frame.contentDocument.querySelector('main')
-   if(!main)return
-   const resize=()=>{frame.style.height=Math.max(560,Math.ceil(main.getBoundingClientRect().height)+4)+'px'}
-   observer=new ResizeObserver(resize);observer.observe(main);resize()
+   const doc=frame.contentDocument,consoleEl=doc?.getElementById('labConsole')
+   if(!consoleEl)return
+   let pending=null
+   // Measure the normal-flow console, never the iframe viewport or its flex-filling main.
+   // Keep the normal height while full-screen mode is active (including the CSS fallback).
+   const resize=()=>{
+    pending=null
+    if(consoleEl.classList.contains('expanded')||doc.fullscreenElement)return
+    const height=Math.ceil(consoleEl.getBoundingClientRect().height)
+    if(!Number.isFinite(height)||height<=0)return
+    const next=height+'px'
+    if(frame.style.height!==next)frame.style.height=next
+   }
+   const schedule=()=>{if(pending===null)pending=requestAnimationFrame(resize)}
+   const observer=new ResizeObserver(schedule)
+   const modeObserver=new MutationObserver(schedule)
+   observer.observe(consoleEl,{box:'border-box'})
+   modeObserver.observe(consoleEl,{attributes:true,attributeFilter:['class']})
+   doc.addEventListener('fullscreenchange',schedule)
+   stopSizing=()=>{
+    observer.disconnect();modeObserver.disconnect()
+    doc.removeEventListener('fullscreenchange',schedule)
+    if(pending!==null)cancelAnimationFrame(pending)
+   }
+   resize()
   }catch{}
  })
  frame.src='/lab?embed=1&client='+os+(solo?'&mode=solo':'')
