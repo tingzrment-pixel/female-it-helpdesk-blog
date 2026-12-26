@@ -43,7 +43,7 @@
     visible=matches;all=queue;openTicket=edit;
     const q=$('search').value.trim().toLowerCase();
     if(lastSearch!==q){page=1;lastSearch=q}
-    page=Math.max(1,Math.min(page,countPages()));paint()
+    page=Math.max(1,Math.min(page,countPages()));paint();window.WiiTicketDashboard?.update(queue)
   }
   function reveal(id){const n=visible.findIndex(t=>t.id===id);if(n>=0)go(Math.floor(n/size)+1)}
   function editorState(active,selected){
@@ -57,6 +57,7 @@
     if(!intro.hidden)$('generate').focus()
   };
   $('ticket-settings').onclick=()=>{
+    window.WiiTicketDashboard?.showTickets();
     if($('ticket-queue').hidden){info('Settings',[el('p','Return to the ticket queue to change the number of rows shown per page.')]);return}
     $('ticket-page-size').scrollIntoView({block:'nearest'});$('ticket-page-size').focus()
   };
@@ -72,7 +73,7 @@
   function info(title,children){$('ticket-info-title').textContent=title;$('ticket-info-content').replaceChildren(...children);if(!dialog.open)dialog.showModal()}
   $('ticket-info-close').onclick=()=>dialog.close();
   const stat=(label,val)=>{const box=el('div',null,'ticket-stat');box.append(el('span',label),el('b',String(val)));return box};
-  const dashboardLink=()=>{const a=el('a','Open IT Operations Dashboard →');a.href='/#dashboard';return a};
+  const dashboardLink=()=>{const a=el('a','Open ticketing dashboard →');a.href='#dashboard';a.onclick=()=>dialog.close();return a};
   $('ticket-analytics').onclick=()=>{
     const stats=el('div',null,'ticket-stats');stats.append(stat('Tickets',all.length),...statuses.map(s=>stat(s,all.filter(t=>t.status===s).length)));
     info('Ticket analytics',[stats,dashboardLink()])

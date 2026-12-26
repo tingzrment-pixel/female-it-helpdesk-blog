@@ -75,3 +75,33 @@ main.ticket-main {padding:0 24px 22px;min-width:0;max-width:1700px;width:100%;ma
 @media(max-width:950px){.ticket-shell{grid-template-columns:190px minmax(0,1fr)}.ticket-sidebar{padding-inline:9px}.ticket-brand span{font-size:12px}.ticket-brand small{font-size:7px}main.ticket-main{padding-inline:16px}.ticket-header{margin-inline:-16px;padding:20px 16px}.ticket-main .queue{padding:12px}}
 @media(max-width:760px){.ticket-shell{display:block}.ticket-sidebar{height:auto;min-height:0;position:relative;padding:12px 15px;display:grid;grid-template-columns:1fr auto;gap:12px;border-right:0;border-bottom:1px solid #dbe7e0}.ticket-menu{display:block;font-size:12px;border-radius:7px;padding:8px 10px}.ticket-side-nav{display:none;grid-column:1/-1}.ticket-sidebar.is-open .ticket-side-nav{display:flex}.ticket-side-main,.ticket-side-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.side-heading,.workspace-profile{grid-column:1/-1}.ticket-header{margin-bottom:15px}.ticket-main #editor:not(.full) .ticketGrid{display:block}.ticket-header-actions{width:100%}.ticket-pager{justify-content:flex-start}#total{margin-left:auto}.ticket-header h1{font-size:24px}}
 @media(max-width:400px){.ticket-header-actions button{flex:1;font-size:12px;padding:9px}.ticket-pager #ticket-pages{order:3;width:100%;justify-content:center}.queue-toolbar{flex-wrap:wrap}.ticket-search{max-width:none}}
+
+/* Dedicated dashboard, inside the existing WII ticketing shell. */
+.ticket-dash-action{display:inline-flex;align-items:center;gap:16px;padding:10px 15px;background:#127569;color:white;border-radius:8px;font-size:13px}
+.ticket-dash-action:hover{background:#104e48;text-decoration:none}
+.ticket-dash-body{display:grid;gap:17px}
+.dash-overview{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dash-overview h2{font-size:21px;color:#203d36}
+.dash-overview p,.dash-panel p{font-size:12px;color:#61766f;margin:6px 0 0}
+.dash-updated{font-size:12px;color:#61766f;font-variant-numeric:tabular-nums}
+.dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dash-kpi{padding:18px 16px;border-top:3px solid #127569;display:grid;gap:7px;align-content:start}
+.dash-kpi span{font-size:12px;color:#526d62;font-weight:650}
+.dash-kpi b{font-size:34px;line-height:1.1;letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:#213e36}
+.dash-kpi small{font-size:11px;color:#64786e}
+.dash-kpi.amber{border-top-color:#ce963a}.dash-kpi.green{border-top-color:#378c60}.dash-kpi.red{border-top-color:#bd605c}
+.dash-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.dash-panel{padding:19px 20px;min-width:0}.dash-panel h2{font-size:17px;color:#25473e;letter-spacing:-.025em}
+.dash-bars{display:grid;gap:12px;margin-top:19px}
+.dash-bar-row{display:grid;gap:5px}
+.dash-bar-label{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#456259;font-size:12px}
+.dash-bar-label b{font-variant-numeric:tabular-nums;color:#25473e}
+.dash-track{height:9px;border-radius:8px;background:#e7efea;overflow:hidden}
+.dash-fill{height:100%;background:#127569;border-radius:8px}
+.dash-fill.blue{background:#698ba1}.dash-fill.amber{background:#d3a250}.dash-fill.green{background:#54a07a}.dash-fill.red{background:#c16a65}
+#dash-sla{display:grid;gap:22px;margin:20px 0}
+.dash-sla-row{display:grid;gap:7px}.dash-sla-row .dash-track{height:12px}.dash-sla-row small{font-size:11px;color:#61766f}
+.dash-sla-row .dash-bar-label b{font-size:25px;color:#127569;letter-spacing:-.045em}
+.dash-note{font-size:11px!important;line-height:1.5;color:#61766f;margin:0;max-width:none}
+@media(max-width:1050px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.dash-metrics{grid-template-columns:1fr}.dash-kpis{gap:9px}.dash-kpi{padding:13px}.dash-kpi b{font-size:29px}.dash-panel{padding:15px}.dash-overview h2{font-size:19px}}
