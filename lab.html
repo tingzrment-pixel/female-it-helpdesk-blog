@@ -389,6 +389,15 @@ const requestedClient=new URLSearchParams(location.search).get('client')
 const clientProfile=Object.hasOwn(profiles,requestedClient)?requestedClient:null
 const solo=!!clientProfile&&new URLSearchParams(location.search).get('mode')==='solo'
 const domainKey='wii.enterprise.lab.v1'
+const virtualManagerKey='wii.virtualization.v1'
+function hardwareLabel(i){
+ const m=machines[i];let cpu=2,ram=m[4]
+ try{
+  const cfg=!solo&&(i!==2||s.endpoint==='windows')&&JSON.parse(localStorage.getItem(virtualManagerKey)||'null')?.configs?.[m[0]]
+  if(cfg&&Number.isInteger(cfg.vcpu)&&cfg.vcpu>=1&&cfg.vcpu<=16&&Number.isInteger(cfg.memory)&&cfg.memory>=1&&cfg.memory<=32){cpu=cfg.vcpu;ram=cfg.memory}
+ }catch{}
+ return ip(i)+' · '+cpu+' vCPU · '+ram+' GB RAM'
+}
 const defaultClients=()=>Object.fromEntries(Object.keys(profiles).map(k=>[k,{on:true,lan:true,dns:'192.168.10.10'}]))
 const newEpoch=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)
 const init=()=>{const state={ad:LabDirectory.init(),who:"",endpoint:clientProfile||'windows',enrolled:{windows:false,mac:false,linux:false},clientNetwork:defaultClients(),epoch:newEpoch(),pcApps:[],pcActive:'',pcMax:[],endpointSettings:false,views:[0,0],windows:[[],[]],restored:[[],[]],wizard:false,log:[],on:[true,true,true,true],lan:[true,true,true,true],user:false,share:false,sharePrincipal:null,joined:false,login:false,file:false,ping:false,lines:['Ubuntu Server  ·  LIN01','Type help to see the simulated commands.']}
@@ -400,7 +409,7 @@ const init=()=>{const state={ad:LabDirectory.init(),who:"",endpoint:clientProfil
  }
  return state
 }
-let s=init(),vm=clientProfile?2:0,snap=null,pendingDirectoryMode=null,directoryCache=null,shareCache=null
+let s=init(),vm=clientProfile?2:({'#srv01':1,'#lin01':3}[location.hash]??0),snap=null,pendingDirectoryMode=null,directoryCache=null,shareCache=null
 if(!clientProfile&&location.hash==="#directory"){s.views[0]=3;s.windows[0].push(3)}
 if(clientProfile){
  document.title=profiles[clientProfile].label+' Client PC | Women in IT Support'
@@ -611,7 +620,7 @@ function render(){
  const machineOptions=machines.map(([name,role],i)=>(clientProfile?i===2:i!==2)?'<option value="'+i+'">'+name+' · '+role+' · '+(!s.on[i]?'Off':s.lan[i]?'Running':'Isolated')+'</option>':'').join('')
  if(machineSelect.innerHTML!==machineOptions)machineSelect.innerHTML=machineOptions
  machineSelect.value=String(vm)
- $('toolbar').innerHTML='<div><b>'+m[0]+' · '+m[2]+'</b><small>'+ip(vm)+' · 2 vCPU · '+m[4]+' GB RAM</small></div><div class="controls"><button id="expandLab" aria-pressed="'+panel.classList.contains('expanded')+'">'+(panel.classList.contains('expanded')?'Exit full screen':'Full screen')+'</button>'+btn('network',s.lan[vm]?'Disconnect NIC':'Connect NIC')+btn('power',s.on[vm]?'Power off':'Power on')+'</div>'
+ $('toolbar').innerHTML='<div><b>'+m[0]+' · '+m[2]+'</b><small>'+hardwareLabel(vm)+'</small></div><div class="controls"><button id="expandLab" aria-pressed="'+panel.classList.contains('expanded')+'">'+(panel.classList.contains('expanded')?'Exit full screen':'Full screen')+'</button>'+btn('network',s.lan[vm]?'Disconnect NIC':'Connect NIC')+btn('power',s.on[vm]?'Power off':'Power on')+'</div>'
  const screen=$('screen')
  screen.className=vm===3?'terminal':'desktop'
  if(!s.on[vm]){screen.className='offline';screen.innerHTML='<b>'+m[0]+' is powered off</b>'+btn('power','Power on','solid');return}
@@ -973,7 +982,7 @@ if(clientProfile==='windows')window.setInterval?.(()=>{
  const now=new Date(),clock=now.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})
  if($('pcDesktopClock'))$('pcDesktopClock').textContent=clock
 },15000)
-if(!solo)window.addEventListener('storage',e=>{if(e.key===domainKey||e.key===null){const changed=reconcileDomain();if(changed||!sharedAvailable){render();$('message').textContent=syncIssue||'LAB.TEST updated from another training tab.';syncIssue=''}}})
+if(!solo)window.addEventListener('storage',e=>{if(e.key===virtualManagerKey){const field=$('toolbar').querySelector('small');if(field)field.textContent=hardwareLabel(vm);return}if(e.key===domainKey||e.key===null){const changed=reconcileDomain();if(changed||!sharedAvailable){render();$('message').textContent=syncIssue||'LAB.TEST updated from another training tab.';syncIssue=''}}})
 
 render()
 })()

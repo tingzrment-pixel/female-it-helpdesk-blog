@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtualization Lab | Women in IT Support</title>
+<meta name="description" content="Practise VirtualBox, VMware and Hyper-V concepts in the original WII browser-based virtual machine manager.">
+<link rel="canonical" href="https://womeninitsupport.pages.dev/virtualization">
+<link rel="icon" href="/favicon.ico?v=4">
+<link rel="stylesheet" href="/virtualization.css?v=1">
+<script defer src="/directory.js?v=ad-console3"></script>
+<script defer src="/virtualization.js?v=1"></script>
+<script defer src="/audience.js?v=2"></script>
+</head>
+<body>
+<main>
+<a class="back" href="/practice">← Back to Practice</a>
+<h1>Virtualization Lab</h1>
+<p class="subtitle">Create, configure and manage virtual machines.</p>
+<div id="platforms" class="platforms" role="group" aria-label="Virtualization platform"></div>
+<div class="training">Training simulation · LAB.TEST <span id="storage-status"></span></div>
+<section class="console" aria-label="Virtual machine manager">
+<header class="console-title"><strong id="host-title">Hyper-V · WII training host</strong><span><i class="online-dot"></i> Simulated host online</span></header>
+<div id="toolbar" class="toolbar" role="group" aria-label="Machine actions"></div>
+<div class="workspace">
+<aside class="host-tree" aria-label="Host navigation"><div class="tree-heading">HOST</div><div id="tree"></div></aside>
+<section id="inventory" class="inventory" aria-label="Host inventory"></section>
+<aside id="details" class="details" aria-label="Selected machine"></aside>
+</div>
+<footer class="console-footer"><span id="count"></span><span>Training host</span></footer>
+</section>
+<div class="bottom-panels">
+<section class="panel" aria-label="Machine checkpoints"><h2 id="checkpoint-heading">Checkpoints</h2><div id="checkpoints"></div></section>
+<section class="panel" aria-label="Recent activity"><h2 id="activity-heading">Recent activity</h2><div id="activity"></div></section>
+</div>
+<p class="info" id="feedback" role="status" aria-live="polite"></p>
+<details class="learn"><summary>About this training environment</summary><p>All three platform modes operate the same fictional WII training host. Platform-specific terms illustrate common workflows; the applications themselves are not installed or emulated. DC01, SRV01, PC01 and LIN01 share their power and network-adapter state with Virtual Lab and connected Client PCs. Custom machines use a simplified boot and network console. Machine checkpoints save virtual hardware, power and connection state only, not directory accounts, files, or passwords. Use the Virtual Lab snapshot for a full training domain restore. All changes are stored in your own browser; do not enter real passwords or upload actual operating systems.</p><p>VirtualBox, VMware and Hyper-V are names used for educational reference. WII is not affiliated with Oracle, Broadcom or Microsoft.</p><button type="button" data-action="reset-manager">Reset virtualization settings</button></details>
+<noscript>Enable JavaScript to use the virtual machine manager.</noscript>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title"><form id="dialog-form"><header><h2 id="dialog-title"></h2><button type="button" class="dialog-close" data-action="cancel" aria-label="Close dialog">×</button></header><div id="dialog-body"></div><p id="dialog-error" class="error" role="alert"></p><footer id="dialog-actions"></footer></form></dialog>
+</body>
+</html>
