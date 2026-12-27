@@ -9,16 +9,99 @@
   const rank=t=>{const p=desk.priority(t);return p>=1&&p<=4?p:3};
   function applyView(focus=false){
     dashboard=location.hash==='#dashboard';
-    $('dashboard').hidden=!dashboard;$('tickets').hidden=dashboard;
-    for(const [id,active] of [['ticket-nav-dashboard',dashboard],['ticket-nav-tickets',!dashboard]]){
-      const a=$(id);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    const kb=location.hash==='#knowledge-base'&&!!$('knowledge-base');
+    $('dashboard').hidden=!dashboard;$('tickets').hidden=dashboard||kb;
+    if($('knowledge-base'))$('knowledge-base').hidden=!kb;
+    for(const [id,active] of [['ticket-nav-dashboard',dashboard],['ticket-nav-tickets',!dashboard&&!kb],['ticket-nav-kb',kb]]){
+      const a=$(id);if(!a)continue;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     }
-    if(dashboard)render();
-    if(focus){const sidebar=document.querySelector('.ticket-sidebar');sidebar?.classList.remove('is-open');$('ticket-menu').setAttribute('aria-expanded','false');$(dashboard?'dashboard-heading':$('editor').hidden?'tickets-heading':'caption').focus()}
+    if(dashboard)render();if(kb)loadKnowledgeBase();
+    if(focus){const sidebar=document.querySelector('.ticket-sidebar');sidebar?.classList.remove('is-open');$('ticket-menu').setAttribute('aria-expanded','false');$(kb?'kb-heading':dashboard?'dashboard-heading':$('editor').hidden?'tickets-heading':'caption').focus()}
   }
   function showTickets(){
-    if(location.hash==='#dashboard')location.hash='#tickets';
+    if(['#dashboard','#knowledge-base'].includes(location.hash))location.hash='#tickets';
     applyView();
+  }
+  // Read the current, authenticated WII reference page rather than duplicating a catalogue.
+  let kbRows=null,kbLoading=false,kbPage=1;
+  const kbEl=(tag,text,cls)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node};
+  function sourceName(host){
+    if(host==='youtu.be'||host==='youtube.com'||host.endsWith('.youtube.com'))return 'YouTube';
+    if(host==='microsoft.com'||host.endsWith('.microsoft.com'))return 'Microsoft';
+    if(host==='apple.com'||host.endsWith('.apple.com'))return 'Apple Support';
+    if(host==='cisa.gov'||host.endsWith('.cisa.gov'))return 'CISA';
+    if(host==='atlassian.com'||host.endsWith('.atlassian.com'))return 'Atlassian';
+    if(host==='dell.com'||host.endsWith('.dell.com'))return 'Dell Support';
+    if(host==='ncsc.gov.uk'||host.endsWith('.ncsc.gov.uk'))return 'NCSC';
+    if(host==='google.com'||host.endsWith('.google.com'))return 'Google';
+    return host;
+  }
+  function parseGuides(html){
+    const template=document.createElement('template');template.innerHTML=html;
+    const found=[],seen=new Set();
+    for(const detail of template.content.querySelectorAll('details[id^="KB-"]')){
+      const id=detail.id;if(!/^KB-[0-9]{3}$/.test(id)||seen.has(id))continue;
+      const title=detail.querySelector('summary');if(!title)continue;
+      const subjectNode=title.cloneNode(true);subjectNode.querySelectorAll('strong').forEach(n=>n.remove());
+      const subject=subjectNode.textContent.trim();if(!subject)continue;
+      const sources=[],hrefs=new Set();
+      for(const link of detail.querySelectorAll('a[href]')){
+        let u;try{u=new URL(link.getAttribute('href'));}catch{continue;}
+        if(u.protocol!=='https:'||u.username||u.password||hrefs.has(u.href))continue;
+        hrefs.add(u.href);sources.push({label:sourceName(u.hostname),url:u.href,title:link.textContent.trim()});
+      }
+      // The existing catalogue has no named per-guide author field.
+      const creator=detail.getAttribute('data-created-by')?.trim()||'Women in IT Support (publisher)';
+      seen.add(id);found.push({id,subject,sources,creator});
+    }
+    return found.sort((a,b)=>a.id.localeCompare(b.id));
+  }
+  function kbLink(label,href,title){
+    const a=kbEl('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';if(title)a.title=title;return a;
+  }
+  function kbMessage(message){
+    const row=kbEl('tr'),cell=kbEl('td',message,'kb-empty');cell.colSpan=4;row.append(cell);$('kb-list').replaceChildren(row);$('kb-pages').replaceChildren();$('kb-total').textContent='';
+  }
+  function paintKb(){
+    if(!kbRows)return;
+    const q=$('kb-search').value.trim().toLowerCase();
+    const rows=kbRows.filter(g=>[g.id,g.id.replace('-',''),g.subject,...g.sources.map(x=>x.label),g.creator].some(v=>v.toLowerCase().includes(q)));
+    const size=Number($('kb-page-size').value)||15,max=Math.max(1,Math.ceil(rows.length/size));
+    kbPage=Math.min(max,Math.max(1,kbPage));
+    $('kb-list').replaceChildren();
+    for(const g of rows.slice((kbPage-1)*size,kbPage*size)){
+      const row=kbEl('tr'),id=kbEl('td'),subject=kbEl('td'),source=kbEl('td'),author=kbEl('td',g.creator,'kb-author'),labels=kbEl('div',null,'kb-source');
+      const href='/reference#'+g.id;id.append(kbLink(g.id,href));subject.append(kbLink(g.subject,href));
+      if(g.sources.length)for(const s of g.sources)labels.append(kbLink(s.label,s.url,s.title));
+      else labels.append(kbEl('span','WII guide'));
+      source.append(labels);row.append(id,subject,source,author);$('kb-list').append(row);
+    }
+    if(!rows.length)kbMessage('No articles match your search.');
+    $('kb-total').textContent=rows.length+(rows.length===1?' article':' articles')+' total'+(rows.length!==kbRows.length?' · '+kbRows.length+' in catalogue':'');
+    const pages=$('kb-pages');pages.replaceChildren();
+    function control(label,n,disabled=false,current=false,aria=''){
+      const b=kbEl('button',label);b.type='button';b.disabled=disabled;b.setAttribute('aria-label',aria||'Page '+n);if(current)b.setAttribute('aria-current','page');
+      b.addEventListener('click',()=>{kbPage=n;paintKb();pages.querySelector('[aria-current="page"]')?.focus();});pages.append(b);
+    }
+    control('‹',kbPage-1,kbPage===1,false,'Previous page');
+    for(let i=1;i<=max;i++)control(String(i),i,false,i===kbPage);
+    control('›',kbPage+1,kbPage===max,false,'Next page');
+  }
+  async function loadKnowledgeBase(){
+    if(kbRows||kbLoading)return;
+    kbLoading=true;$('kb-retry').hidden=true;kbMessage('Loading knowledge base…');
+    try{
+      const response=await fetch('/reference',{credentials:'same-origin',cache:'no-store'});
+      if(!response.ok||response.redirected)throw Error('Unavailable');
+      const rows=parseGuides(await response.text());if(!rows.length)throw Error('No guides');
+      kbRows=rows;paintKb();
+    }catch{kbMessage('Knowledge base is unavailable. Retry or sign in again.');$('kb-retry').hidden=false;}
+    finally{kbLoading=false;}
+  }
+  if($('knowledge-base')){
+    $('kb-search').addEventListener('input',()=>{kbPage=1;paintKb()});
+    $('kb-page-size').addEventListener('change',()=>{kbPage=1;paintKb()});
+    $('kb-retry').addEventListener('click',loadKnowledgeBase);
   }
   function metric(label,value,caption,tone){
     const card=el('div',null,'panel dash-kpi '+tone);

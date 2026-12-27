@@ -143,3 +143,22 @@ main.ticket-main {padding:0 24px 22px;min-width:0;max-width:1700px;width:100%;ma
 
 @media(min-width:551px) and (max-width:1100px){.dash-pie{grid-template-columns:1fr}.dash-pie .dash-chart-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
 @media(max-width:380px){.dash-chart-legend,.dash-pie .dash-chart-legend,.dash-line-chart .dash-chart-legend{grid-template-columns:1fr}}
+
+
+/* Knowledge base: match the service desk table without affecting ticket columns. */
+#kb-table{border-collapse:collapse;width:100%;min-width:590px;text-align:left;font-size:13px;color:#2b423d}
+#kb-table th{background:#edf5f0;color:#48665b;font-size:12px;font-weight:750;padding:14px 12px;white-space:nowrap;border-bottom:1px solid #dce8e1}
+#kb-table th:first-child{width:110px}#kb-table th:nth-child(3){width:190px}#kb-table th:nth-child(4){width:170px}
+#kb-table td{padding:12px;border-bottom:1px solid #e4ede7;vertical-align:middle;overflow-wrap:anywhere}
+#kb-table tbody tr:nth-child(even){background:#fafcfb}#kb-table tbody tr:hover{background:#f0f8f4}#kb-table tr:last-child td{border-bottom:0}
+#kb-table td:first-child a{font-weight:750;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+#kb-table td:nth-child(2) a{font-weight:600;color:#234c42}
+#kb-table .kb-source{display:flex;flex-wrap:wrap;gap:5px}
+#kb-table .kb-source a,#kb-table .kb-source span{font-size:11px;font-weight:650;border:1px solid #cddfd5;border-radius:6px;padding:3px 6px;background:#f2f7f4;color:#285f50}
+#kb-table .kb-author{color:#526d62;font-size:12px}
+#kb-table .kb-empty{padding:40px 14px;text-align:center;color:#687f74}
+#kb-pages{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#kb-pages button{min-width:31px;height:32px;padding:4px 8px;border:1px solid #dce7e1;border-radius:6px;font-size:12px;color:#375c50;background:white}
+#kb-pages button[aria-current="page"],#kb-pages button:not(:disabled):hover{background:#127569;color:white;border-color:#127569}
+#kb-pages button:disabled{opacity:.45;cursor:default}
+#knowledge-base a:focus-visible,#kb-pages button:focus-visible{outline:2px solid #127569;outline-offset:2px}
