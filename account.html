@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login or Sign up | Women in IT Support</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box}
+:root{--green:#127569;--ink:#213d39;font-family:system-ui,sans-serif;color:var(--ink);background:#f9f7f2}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--green);text-decoration:none;font-weight:650}
+a:hover{text-decoration:underline}
+body>nav{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(92%,1280px);margin:22px auto 0;padding:9px 16px;border-bottom:1px solid #dce7e2}
+.brand{display:flex;align-items:center;gap:8px;color:#183e3b;font-size:15px;line-height:1.2;text-decoration:none}
+.brand b{display:grid;place-items:center;width:38px;height:38px;border-radius:7px;background:#21796c;color:white;font-size:14px}
+.brand small{display:block;font-size:8px;letter-spacing:.065em;margin-top:3px}
+nav .row{display:flex;gap:8px;align-items:center}
+main{width:min(92%,760px);margin:clamp(50px,8vw,110px) auto;flex:1}
+h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.04em;margin:0 0 12px}
+p{line-height:1.65;margin:0 0 20px;color:#536962}
+.account-panel{background:#fff;border:1px solid #c9ded5;border-radius:14px;padding:clamp(22px,4vw,34px);box-shadow:0 16px 30px -20px #28574f55}
+.account-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0}
+.account-options section{border:1px solid #dce9e3;background:#f6faf8;border-radius:10px;padding:20px}
+h4{font-size:17px;margin:0 0 8px}
+.account-options p{font-size:14px;margin:0}
+.account-notice{border-left:3px solid var(--green);background:#e6f3ed;padding:12px 15px;border-radius:4px;font-size:14px;line-height:1.55;margin:0 0 24px}
+.guest{display:inline-block;background:var(--green);color:white;padding:12px 18px;border-radius:8px}
+footer{color:#fff;background:#173e39;padding:18px max(4%,calc((100% - 1280px)/2));font-size:13px}
+:focus-visible{outline:2px solid #127569;outline-offset:3px}
+@media(max-width:620px){.account-options{grid-template-columns:1fr}body>nav{margin-top:12px;padding:9px 8px}.brand{font-size:13px}.brand b{width:33px;height:33px;font-size:12px}.brand small{font-size:7px}}
+</style>
+<link rel="stylesheet" href="/testing-disclaimer.css?v=1">
+</head>
+<body>
+<nav class="home-nav" aria-label="Main navigation"><a class="brand" href="/"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="/">Home</a><a href="/reference">Search</a></div></nav>
+<script src="/navigation.js?v=home-menu3"></script>
+<main>
+<div class="account-panel">
+<h1>Login or Sign up</h1>
+<div class="account-notice" role="status"><b>Account access is not available yet.</b> Secure login and registration have not been enabled. No email address or password is collected on this page.</div>
+<div class="account-options">
+<section aria-labelledby="login"><h4 id="login">Login</h4><p>Once accounts are enabled, returning learners will be able to sign in here.</p></section>
+<section aria-labelledby="signup"><h4 id="signup">Sign up</h4><p>Registration will become available when secure account services are ready.</p></section>
+</div>
+<p>Keep learning without an account. Your existing practice activity stays in this browser; it is not synced across devices.</p>
+<a class="guest" href="/practice">Continue as guest</a>
+</div>
+<aside class="wii-testing-disclaimer" aria-label="Development and testing disclaimer"><strong>Disclaimer:</strong> Women in IT Support is currently under development and testing. Some features may be incomplete, temporarily unavailable, or may not work as expected. Our practice tools are educational simulations. Please use fictional practice data, not real workplace information or passwords. Thank you for your patience as we improve the website.</aside>
+</main>
+<footer>© 2026 Women in IT Support</footer>
+</body>
+</html>

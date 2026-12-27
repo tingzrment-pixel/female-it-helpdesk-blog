@@ -1,0 +1,145 @@
+/* WII service-desk workspace. Only loaded by /ticketing. */
+body.wii-ticketing {background:#eef4f1;color:#243b39;--green:#127569;font:14px/1.5 system-ui,sans-serif}
+.ticket-shell {display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh;width:100%}
+.ticket-sidebar {background:#fff;border-right:1px solid #d9e5df;display:flex;flex-direction:column;gap:25px;padding:25px 14px 16px;position:sticky;top:0;height:100vh;min-height:580px}
+.ticket-brand {display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:9px;padding:0 5px;color:#183e39;text-decoration:none}
+.ticket-brand b {display:grid;place-items:center;width:38px;height:38px;border-radius:8px;font-size:15px;padding:0;flex:none}
+.ticket-brand span {font-size:14px;font-weight:750;white-space:nowrap}
+.ticket-brand small {font-size:8px;letter-spacing:.06em;line-height:1.6;font-weight:600}
+.ticket-side-nav {display:flex;flex-direction:column;justify-content:space-between;gap:20px;flex:1;min-height:0;overflow:auto}
+.side-heading {font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:750;margin:8px 12px 9px;color:#647b73}
+.side-link {display:flex;align-items:center;gap:11px;min-height:43px;padding:10px 12px;width:100%;border:0;border-radius:8px;color:#526a63;background:transparent;font:600 13px/1.35 system-ui;text-align:left;text-decoration:none;white-space:normal}
+.side-link svg,.ticket-header svg,.ticket-search svg {width:19px;height:19px;flex:none;margin:0}
+.side-link:hover,.side-link:focus-visible {background:#e4f3ed;color:#105e53;text-decoration:none}
+.side-link[aria-current] {background:#127569;color:#fff}
+.ticket-side-bottom {display:grid;gap:3px}
+.workspace-profile {display:flex;align-items:center;gap:9px;padding:11px 9px;border:1px solid #dce8e2;border-radius:9px;margin-top:10px;color:#294d45;font-size:12px}
+.workspace-profile small {display:block;font-size:10px;font-weight:400;color:#61766f}
+.profile-mark {display:grid;place-items:center;width:31px;height:31px;border-radius:7px;background:#d9eee5;color:#127569;font-weight:800}
+.ticket-menu {display:none}
+main.ticket-main {padding:0 24px 22px;min-width:0;max-width:1700px;width:100%;margin:0 auto}
+.ticket-header {margin:0 -24px 24px;padding:24px;gap:16px;background:#fff;border-bottom:1px solid #dce7e2;align-items:center}
+.ticket-header h1 {display:flex;align-items:center;gap:9px;font-size:27px;letter-spacing:-.045em;line-height:1.2;margin:0 0 4px;color:#203d36}
+.ticket-header h1 svg {width:24px;height:24px}
+.ticket-header p {font-size:13px;color:#60766f;margin:0;max-width:none}
+.ticket-header-actions {display:flex;gap:9px;flex-wrap:wrap}
+.ticket-header-actions button {display:flex;gap:7px;align-items:center;justify-content:center;border-radius:8px;padding:10px 15px;font-size:13px}
+.ticket-header-actions button.solid {padding:10px 15px}
+.ticket-main .workspace {display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.ticket-main .panel {border-color:#dbe7e0;border-radius:12px;box-shadow:0 3px 12px #144b4210}
+.ticket-main .queue {padding:16px;min-width:0}
+.queue-toolbar {display:flex;align-items:center;gap:12px;padding:0 0 15px;border-bottom:1px solid #e5ece8;margin-bottom:15px}
+.ticket-search {display:flex;align-items:center;gap:8px;border:1px solid #cfdfd7;background:#fff;border-radius:8px;padding:3px 11px;max-width:340px;width:100%;margin:0;color:#61766f}
+.ticket-search:focus-within {outline:2px solid #127569;outline-offset:2px}
+.ticket-search input {border:none;padding:8px 0;outline:none!important;font-size:13px;background:transparent}
+.ticket-main #clear {font-size:12px;border-color:#d3e2db;padding:8px 10px}
+.ticket-table-wrap {overflow:auto;border:1px solid #dde8e2;border-radius:9px}
+#ticket-table {border-collapse:collapse;width:100%;min-width:810px;text-align:left;font-size:13px;color:#2b423d}
+#ticket-table th {background:#edf5f0;color:#48665b;font-size:12px;font-weight:750;padding:14px 12px;white-space:nowrap;border-bottom:1px solid #dce8e1}
+#ticket-table th:nth-child(1){width:106px}#ticket-table th:nth-child(3){width:150px}#ticket-table th:nth-child(4){width:120px}#ticket-table th:nth-child(5){width:145px}#ticket-table th:nth-child(6){width:124px}
+#ticket-table td {padding:11px 12px;border-bottom:1px solid #e4ede7;vertical-align:middle;overflow-wrap:anywhere}
+#ticket-table tr:last-child td {border-bottom:none}
+#ticket-table tbody tr:nth-child(even){background:#fafcfb}
+#ticket-table tbody tr:hover {background:#f0f8f4}
+#ticket-table .ticket-id {font-weight:750;color:#17685c;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ticket-table .ticket-subject {font-weight:550;line-height:1.4}
+#ticket-table .ticket-date {font-size:12px;color:#526d62;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ticket-table .ticket-date small {display:block;font-size:11px}
+#ticket-table .ticket-requester{color:#385950;line-height:1.4}
+#ticket-table .ticket-state{display:inline-block;white-space:nowrap;border:1px solid #cad7d2;border-radius:6px;padding:4px 8px;background:#f0f4f2;color:#52645e;font-size:11px;font-weight:700}
+#ticket-table .state-0{background:#e5f1fb;color:#245c83;border-color:#bdd7ed}
+#ticket-table .state-1{background:#dff3ee;color:#14685a;border-color:#add9cd}
+#ticket-table .state-2{background:#fff1db;color:#83530e;border-color:#ebd2a3}
+#ticket-table .state-3{background:#e6f2e1;color:#36652a;border-color:#bcd6b6}
+#ticket-table .rank {border:1px solid currentColor;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:650}
+#ticket-table .open-ticket {border:0;border-radius:4px;background:transparent;padding:3px 0;color:#12695e;font-size:13px;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+#ticket-table .open-ticket:hover{background:transparent;color:#0b473f;text-decoration-thickness:2px}
+#ticket-table .open-ticket:focus-visible{outline:2px solid #127569;outline-offset:3px}
+#ticket-table .empty-row {padding:42px 14px;text-align:center;color:#687f74;white-space:normal}
+.ticket-pager {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:17px 0 2px;font-size:12px;color:#536b61}
+.ticket-pager label {display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap}
+.ticket-pager select {width:auto;padding:6px 9px;font-size:13px;border-color:#cfded6;border-radius:7px}
+#ticket-pages {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#ticket-pages button {min-width:31px;height:32px;padding:4px 8px;border:1px solid #dce7e1;border-radius:6px;font-size:12px;color:#375c50;background:white}
+#ticket-pages button[aria-current="page"],#ticket-pages button:not(:disabled):hover {background:#127569;color:#fff;border-color:#127569}
+#ticket-pages button:disabled {opacity:.45;cursor:default}
+#total {font-weight:600;font-variant-numeric:tabular-nums}
+.ticket-main #intro {padding:18px 20px;gap:7px}
+.ticket-main #intro p {margin:0;font-size:13px}
+.ticket-main .new-options {display:flex;gap:10px;flex-wrap:wrap;margin-top:5px}
+.ticket-main #editor {width:100%;max-width:1100px;margin:0 auto}
+.ticket-main #editor:not(.full) .ticketGrid {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,1fr);gap:24px}
+.ticket-main #notice {font-size:12px;padding:13px 0}
+#ticket-info {width:min(500px,92vw);border-radius:12px;padding:22px;box-shadow:0 18px 50px #213f3630}
+#ticket-info h2 {font-size:22px;margin:0}
+.info-top {display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #dfebe3;padding-bottom:12px}
+.info-top button {padding:4px 12px;border-radius:7px}
+#ticket-info-content p {margin:12px 0}
+.ticket-stats {display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}
+.ticket-stat {background:#edf6f0;border-radius:8px;padding:12px;color:#36584c}
+.ticket-stat b {display:block;font-size:22px;color:#127569}
+@media(max-width:950px){.ticket-shell{grid-template-columns:190px minmax(0,1fr)}.ticket-sidebar{padding-inline:9px}.ticket-brand span{font-size:12px}.ticket-brand small{font-size:7px}main.ticket-main{padding-inline:16px}.ticket-header{margin-inline:-16px;padding:20px 16px}.ticket-main .queue{padding:12px}}
+@media(max-width:760px){.ticket-shell{display:block}.ticket-sidebar{height:auto;min-height:0;position:relative;padding:12px 15px;display:grid;grid-template-columns:1fr auto;gap:12px;border-right:0;border-bottom:1px solid #dbe7e0}.ticket-menu{display:block;font-size:12px;border-radius:7px;padding:8px 10px}.ticket-side-nav{display:none;grid-column:1/-1}.ticket-sidebar.is-open .ticket-side-nav{display:flex}.ticket-side-main,.ticket-side-bottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.side-heading,.workspace-profile{grid-column:1/-1}.ticket-header{margin-bottom:15px}.ticket-main #editor:not(.full) .ticketGrid{display:block}.ticket-header-actions{width:100%}.ticket-pager{justify-content:flex-start}#total{margin-left:auto}.ticket-header h1{font-size:24px}}
+@media(max-width:400px){.ticket-header-actions button{flex:1;font-size:12px;padding:9px}.ticket-pager #ticket-pages{order:3;width:100%;justify-content:center}.queue-toolbar{flex-wrap:wrap}.ticket-search{max-width:none}}
+
+/* Dedicated dashboard, inside the existing WII ticketing shell. */
+.ticket-dash-action{display:inline-flex;align-items:center;gap:16px;padding:10px 15px;background:#127569;color:white;border-radius:8px;font-size:13px}
+.ticket-dash-action:hover{background:#104e48;text-decoration:none}
+.ticket-dash-body{display:grid;gap:17px}
+.dash-overview{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dash-overview h2{font-size:21px;color:#203d36}
+.dash-overview p,.dash-panel p{font-size:12px;color:#61766f;margin:6px 0 0}
+.dash-updated{font-size:12px;color:#61766f;font-variant-numeric:tabular-nums}
+.dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dash-kpi{padding:18px 16px;border-top:3px solid #127569;display:grid;gap:7px;align-content:start}
+.dash-kpi span{font-size:12px;color:#526d62;font-weight:650}
+.dash-kpi b{font-size:34px;line-height:1.1;letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:#213e36}
+.dash-kpi small{font-size:11px;color:#64786e}
+.dash-kpi.amber{border-top-color:#ce963a}.dash-kpi.green{border-top-color:#378c60}.dash-kpi.red{border-top-color:#bd605c}
+.dash-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.dash-panel{padding:19px 20px;min-width:0}.dash-panel h2{font-size:17px;color:#25473e;letter-spacing:-.025em}
+/* Data charts: vertical status bars, priority pie, and team workload line. */
+.dash-chart{margin-top:16px;min-width:0}
+.dash-chart-graphic{min-width:0;overflow-x:auto}
+.dash-chart-graphic svg{display:block;width:100%;height:auto;margin:0 auto;overflow:visible;font:12px system-ui,sans-serif;fill:#456259}
+.dash-gridline{stroke:#e0e9e4;stroke-width:1}
+.dash-axis-label{font-size:11px;fill:#526d62}
+.dash-chart-number{font-size:12px;fill:#25473e;font-weight:750}
+.dash-chart-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:10px}
+.dash-chart-key{display:flex;align-items:center;gap:6px;min-width:0;color:#456259;font-size:12px;line-height:1.35}
+.dash-chart-key span{min-width:0;overflow-wrap:anywhere}
+.dash-chart-key b{margin-left:auto;color:#25473e;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dash-chart-swatch{display:block;width:9px;height:9px;flex:none;border-radius:2px}
+.dash-pie{display:grid;grid-template-columns:minmax(125px,1fr) minmax(145px,1.1fr);align-items:center;gap:12px}
+.dash-pie-graphic svg{max-width:220px}
+.dash-pie .dash-chart-legend{grid-template-columns:1fr;gap:13px;margin:0}
+.dash-team-graphic svg{max-width:850px;min-width:430px}
+.dash-line-chart .dash-chart-legend{grid-template-columns:repeat(3,minmax(0,1fr))}
+#dash-sla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 14px}
+.dash-dial{text-align:center;min-width:0;color:#203841;font-size:13px;line-height:1.4}
+.dash-dial>b{font-size:13px;display:block}
+.dash-dial-graphic svg{display:block;width:100%;max-width:200px;height:auto;margin:8px auto 3px;text-anchor:middle;font:13px system-ui;fill:#50636b}
+.dash-dial-rate{font-size:30px;font-weight:750;fill:#203841;letter-spacing:-1px}
+.dash-dial-status,.dash-dial small{display:block;font-size:12px;line-height:1.4}
+.dash-dial-status{font-weight:700}.dash-dial small{color:#576d71}
+.dash-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#dash-sla-note{border-top:1px solid #e4ece8;padding-top:10px;line-height:1.45}
+.dash-panel.dash-trend{background:#154a47;color:#fff;border-color:#154a47;display:flex;flex-direction:column}
+.dash-panel.dash-trend h2{color:#f8fffd}
+.dash-trend-legend{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 4px;color:#e3f1ed;font-size:12px}
+.dash-trend-legend span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px;background:#6fd2bd}
+.dash-trend-legend span:last-child::before{background:#adc8e8}
+#dash-activity{margin:6px 0 14px;min-height:86px}
+#dash-activity svg{display:block;width:100%;height:auto;max-height:171px;font:11px system-ui;fill:#d4e9e4}
+.dash-trend-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #49736e;padding-top:12px;font-size:13px}
+.dash-trend-bottom b{font-size:28px;line-height:1.2;color:#dbf7ee;font-variant-numeric:tabular-nums}
+.dash-panel.dash-trend p{color:#c5e4dc;font-size:12px}
+.dash-workload{grid-column:1/-1}
+.dash-note{font-size:11px!important;line-height:1.5;color:#61766f;margin:0;max-width:none}
+@media(max-width:1050px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.dash-metrics{grid-template-columns:1fr}.dash-kpis{gap:9px}.dash-kpi{padding:13px}.dash-kpi b{font-size:29px}.dash-panel{padding:15px}.dash-overview h2{font-size:19px}}
+
+@media(max-width:550px){.dash-line-chart .dash-chart-legend{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-pie{grid-template-columns:1fr}.dash-pie .dash-chart-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.dash-dial>b{font-size:12px}.dash-dial small{font-size:11px}}
+
+@media(min-width:551px) and (max-width:1100px){.dash-pie{grid-template-columns:1fr}.dash-pie .dash-chart-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
+@media(max-width:380px){.dash-chart-legend,.dash-pie .dash-chart-legend,.dash-line-chart .dash-chart-legend{grid-template-columns:1fr}}
