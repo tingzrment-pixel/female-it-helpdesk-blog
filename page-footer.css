@@ -1,0 +1,61 @@
+/* WII full-page footer. Does not load on Home. */
+body > .wii-page-end {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  margin: auto 0 0;
+  background: #f8f6f1;
+  color: #213d39;
+  font: 400 15px/1.7 system-ui, sans-serif;
+}
+.wii-page-end .wii-footer-context {
+  box-sizing: border-box;
+  width: min(calc(100% - 40px), 1476px);
+  margin: 0 auto;
+  padding: 12px 0 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.wii-page-end .wii-footer-context a {color: #106e63; text-decoration: underline;}
+.wii-page-end .wii-footer-back {text-align: right;}
+.wii-page-end .wii-disclaimer-band {
+  box-sizing: border-box;
+  padding: 20px 20px 55px;
+}
+.wii-page-end .wii-testing-disclaimer {
+  width: 100%;
+  max-width: 1476px;
+  margin: 0 auto;
+  padding: 19px 20px;
+  border: 1px solid #c5ded5;
+  border-left: 3px solid #127569;
+  border-radius: 7px;
+  background: #eff6f2;
+  color: #1b403b;
+  font: 400 15px/1.7 system-ui, sans-serif;
+}
+.wii-page-end footer.wii-page-copyright {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 24px 16px;
+  background: #173b37;
+  color: #fff;
+  text-align: center;
+  font: 400 14px/24px system-ui, sans-serif;
+}
+/* Keep the embedded lab and workstation viewport exactly as before. */
+html.wii-lab-embed body > .wii-page-end,
+html.wii-client-only body > .wii-page-end {display: none !important;}
+@media(max-width:600px) {
+  .wii-page-end .wii-footer-context {width: calc(100% - 32px);}
+  .wii-page-end .wii-disclaimer-band {padding: 16px 16px 32px;}
+  .wii-page-end .wii-testing-disclaimer {padding: 14px; font-size: 14px;}
+  .wii-page-end footer.wii-page-copyright {padding: 20px 12px; font-size: 13px;}
+}

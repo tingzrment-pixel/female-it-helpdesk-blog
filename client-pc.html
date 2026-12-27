@@ -30,7 +30,7 @@ footer{text-align:center;background:#173e39;color:#b9d2ca;padding-block:23px;fon
 [hidden]{display:none!important}
 @media(max-width:760px){main{padding-top:20px}.client-heading{align-items:flex-start}}
 </style>
-<link rel="stylesheet" href="/testing-disclaimer.css?v=1">
+<link rel="stylesheet" href="/testing-disclaimer.css?v=1"><link rel="stylesheet" href="/page-footer.css?v=1">
 </head>
 <body>
 <nav><a class="brand" href="/"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="/#dashboard">Dashboard</a><a href="/practice" aria-current="page">Practice</a><a href="/learning">Learning Path</a><a href="/mission-vision">Mission &amp; Vision</a></div></nav>
@@ -49,9 +49,13 @@ footer{text-align:center;background:#173e39;color:#b9d2ca;padding-block:23px;fon
 <iframe id="workstation" title="Client PC practice" allowfullscreen></iframe>
 </section>
 <noscript><p>Enable JavaScript to run the client workstation simulation.</p></noscript>
-<aside class="wii-testing-disclaimer" aria-label="Development and testing disclaimer"><strong>Disclaimer:</strong> Women in IT Support is currently under development and testing. Some features may be incomplete, temporarily unavailable, or may not work as expected. Our practice tools are educational simulations. Please use fictional practice data, not real workplace information or passwords. Thank you for your patience as we improve the website.</aside>
 </main>
-<footer>&copy; 2026 Women in IT Support. All rights reserved.</footer>
+<div class="wii-page-end">
+<div class="wii-disclaimer-band"><aside class="wii-testing-disclaimer" aria-label="Development and testing disclaimer"><strong>Disclaimer:</strong> Women in IT Support is currently under development and testing. Some features may be incomplete, temporarily unavailable, or may not work as expected. Our practice tools are educational simulations. Please use fictional practice data, not real workplace information or passwords. Thank you for your patience as we improve the website.</aside></div>
+<footer class="wii-page-copyright">&copy; 2026 Women in IT Support. All rights reserved.</footer>
+</div>
+
+
 <script>
 (function(){
  const profiles={windows:'Windows · PC01',mac:'macOS · MAC01',linux:'Linux · LNX01'}
