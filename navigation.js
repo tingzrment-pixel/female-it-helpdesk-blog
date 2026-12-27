@@ -27,6 +27,7 @@
     home.setAttribute('aria-expanded', 'false');
     home.setAttribute('aria-controls', 'wii-home-dropdown');
     home.setAttribute('aria-label', 'Home navigation');
+    home.title = 'Click to open menu; double-click to return Home';
     links.appendChild(home);
 
     const search = document.createElement('a');
@@ -67,6 +68,11 @@
         if (focus) home.focus();
     }
     home.addEventListener('click', () => setOpen(panel.hidden));
+    home.addEventListener('dblclick', event => {
+        event.preventDefault();
+        setOpen(false);
+        location.assign('/');
+    });
     document.addEventListener('click', event => {
         if (!panel.hidden && !nav.contains(event.target)) setOpen(false);
     });
