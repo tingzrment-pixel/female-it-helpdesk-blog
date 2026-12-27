@@ -45,7 +45,7 @@ footer{color:#fff;background:#173e39;padding:18px max(4%,calc((100% - 1280px)/2)
 <h4>Sign in</h4><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
 <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
 <fieldset id="complete-profile" hidden disabled><legend>Complete your registration</legend><label>Job title (or Student)<input name="job_title" maxlength="100" required></label><label>Country<input name="country" maxlength="100" required></label><label class="consent"><input name="consent" type="checkbox" required> I agree to the profile data use described below.</label></fieldset>
-<div class="auth-actions"><button type="submit" class="guest">Sign in</button><button type="button" id="signup-tab" class="auth-switch">Create account</button></div><div class="auth-secondary"><button type="button" id="reset">Forgot password?</button><button type="button" id="resend">Resend verification email</button></div></form>
+<div class="auth-actions"><button type="submit" class="guest" id="login-submit">Sign in</button><button type="button" id="signup-tab" class="auth-switch">Create account</button></div></form>
 <form id="signup-form" hidden>
 <h4>Create an account</h4><label>Company or personal email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
 <label>Choose a password (12 or more characters)<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
@@ -53,6 +53,27 @@ footer{color:#fff;background:#173e39;padding:18px max(4%,calc((100% - 1280px)/2)
 <label>Country<input name="country" maxlength="100" required autocomplete="country-name"></label>
 <label class="consent"><input name="consent" type="checkbox" required> I agree to the profile data use described below.</label>
 <div class="auth-actions"><button type="submit" class="guest">Create account</button><button type="button" id="login-tab" class="auth-switch">Back to sign in</button></div></form>
+<section id="verification-stage" class="auth-stage" hidden>
+<h2 id="verification-title" tabindex="-1">Verify your email</h2>
+<p id="verification-copy"></p>
+<div class="auth-actions"><button type="button" class="guest" id="verify-back">Back to sign in</button><button type="button" id="resend-toggle" class="auth-switch">Resend verification email</button></div>
+<form id="resend-form" hidden>
+<label>Registered email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+<label>Confirm your password<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
+<div class="auth-actions"><button type="submit" class="guest">Resend verification email</button><button type="button" id="resend-cancel" class="auth-switch">Cancel</button></div>
+</form>
+</section>
+<section id="signin-failed" class="auth-stage" hidden>
+<h2 id="failed-title" tabindex="-1">Unable to sign in</h2>
+<p>We couldn't match those sign-in details. If you haven't registered, please create an account. If you already have an account, check your registered email and password or reset your password.</p>
+<p class="auth-attempt"><span>Entered email:</span> <strong id="attempt-email"></strong></p>
+<div class="auth-actions"><button type="button" class="guest" id="retry-login">Try again</button><button type="button" class="auth-switch" id="failed-create">Create account</button><button type="button" class="auth-switch" id="reset">Forgot password?</button></div>
+</section>
+<section id="reset-stage" class="auth-stage" hidden>
+<h2 id="reset-title" tabindex="-1">Reset your password</h2>
+<p>Enter your registered email address. If an account exists, a password reset link will be requested.</p>
+<form id="reset-form"><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label><div class="auth-actions"><button type="submit" class="guest">Send reset email</button><button type="button" id="reset-back" class="auth-switch">Back to sign in</button></div></form>
+</section>
 </div>
 <div id="auth-status" class="account-notice auth-feedback" role="status" aria-live="polite" hidden></div>
 <div id="signed-in" hidden><p>You're signed in. Practice data is stored in this browser, not synced to your account. Use separate browser profiles to keep practice activity separate.</p><a class="guest" id="continue" href="/">Continue to website</a> <button type="button" id="logout">Sign out</button></div>

@@ -32,12 +32,15 @@ async function authApi(req,env,url){const db=env.WII_ACCOUNTS;const path=url.pat
   if(path==='/auth/signup'){
    if(creds.password.length<12)throw Error('input');profile(data);
    const result=await firebase(env,'signUp',{...creds,returnSecureToken:true});
-   await saveProfile(db,result.localId,data);await verifyEmail(env,result.idToken,url.origin);
-   return json(201,{message:'Account created. Check your inbox and verify your email before signing in.'});
+   await saveProfile(db,result.localId,data);
+   // Account and profile were created; failure to send mail must not imply that registration failed.
+   try { await verifyEmail(env,result.idToken,url.origin); }
+   catch { return json(201,{message:'Account created. The verification email could not be requested. Please resend it before signing in.',verificationRequested:false}); }
+   return json(201,{message:'Account created. Check your inbox and verify your email before signing in.',verificationRequested:true});
   }
   const result=await firebase(env,'signInWithPassword',{...creds,returnSecureToken:true});
   const lookup=await firebase(env,'lookup',{idToken:result.idToken});const user=lookup.users?.[0];
-  if(!user||user.localId!==result.localId||user.disabled)return json(401,{message:'Unable to sign in.'});
+  if(!user||user.localId!==result.localId||user.disabled)return json(401,{message:'Unable to sign in with those details.'});
   if(path==='/auth/resend'){if(!user.emailVerified)await verifyEmail(env,result.idToken,url.origin);return json(200,{message:'If verification is still needed, an email has been requested.'});}
   if(!user.emailVerified)return json(403,{code:'VERIFY_EMAIL',message:'Verify your email before signing in. You can request another verification email.'});
   if(!await db.prepare('SELECT uid FROM user_profiles WHERE uid=?').bind(user.localId).first()){
