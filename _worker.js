@@ -12,6 +12,23 @@ const cookie=(token,age)=>`${SESSION}=${token}; Path=/; Max-Age=${age}; Secure; 
 function readCookie(req){const value=(req.headers.get('cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(SESSION+'='))?.slice(SESSION.length+1);return /^[a-f0-9]{64}$/.test(value||'')?value:null;}
 async function session(req,db){const token=readCookie(req);if(!token)return null;return db.prepare('SELECT p.uid FROM auth_sessions s JOIN user_profiles p ON p.uid=s.uid WHERE s.token_hash=? AND s.expires_at>?').bind(await hash(token),now()).first();}
 function safeNext(value){if(typeof value!=='string'||value.length>1000||!/^\/(?!\/)/.test(value)||/[\\\x00-\x20]/.test(value)||/%(?:2f|5c|00|0a|0d)/i.test(value))return '/';try{const u=new URL(value,'https://local.invalid');if(u.origin!=='https://local.invalid'||/^\/(?:auth(?:\/|$)|account(?:\.html)?(?:\/|$)|counts(?:\/|$)|welcome(?:\.html)?(?:\/|$))/.test(u.pathname))return '/';return u.pathname+u.search+u.hash;}catch{return '/';}}
+// Store a single allowlisted learning screen, never arbitrary URLs or ticket data.
+const resumeScreens=new Set(['/','/practice','/ticketing','/helpdesk','/learning','/mission-vision','/reference','/lab','/client-pc','/network','/virtualization','/tools','/entra','/active-directory-practice','/helpdesk-ticket-practice','/dns-dhcp-troubleshooting','/legacy-exercises','/exam-prep','/powershell']);
+const resumeHashes={'/':/^#(?:dashboard|helpdesk-roadmap|practice-preview|top)$/,'/ticketing':/^#(?:dashboard|tickets|draft)$/,'/learning':/^#(?:stage-[1-5]|module-(?:intro|hardware|software|os|network|infra|helpdesk|itsm|sla|security|troubleshooting|remote|cli|documentation|professional))$/,'/mission-vision':/^#(?:mission|vision)$/,'/lab':/^#(?:dc01|srv01|lin01)$/,'/reference':/^#(?:KB-[0-9]{3}|page-[1-9][0-9]?)$/,'/legacy-exercises':/^#stage-[1-4]$/,'/powershell':/^#task-[1-4]$/};
+function resumeScreen(value){
+ if(typeof value!=='string'||value.length>1000||safeNext(value)!==value)return null;
+ const u=new URL(value,'https://local.invalid');
+ const p=u.pathname.replace(/\/index\.html$/,'').replace(/\.html$/,'').replace(/\/$/,'')||'/';
+ const route=p==='/index'?'/':p;
+ if(!resumeScreens.has(route))return null;
+ let query='';
+ if(route==='/client-pc'){const os=u.searchParams.get('os');if(['windows','mac','linux'].includes(os))query='?os='+os;if(u.searchParams.get('mode')==='solo')query+=(query?'&':'?')+'mode=solo';}
+ const fragment=resumeHashes[route]?.test(u.hash)?u.hash:'';
+ return route+query+fragment;
+}
+const resumeTag=async req=>{const token=readCookie(req);return token?await hash('wii-resume:'+token):null;};
+async function rememberScreen(db,uid,value){const screen=resumeScreen(value);if(!screen)return false;await db.prepare('INSERT INTO user_resume(uid,screen,updated_at) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET screen=excluded.screen,updated_at=excluded.updated_at').bind(uid,screen,now()).run();return true;}
+async function rememberedScreen(db,uid){try{const row=await db.prepare('SELECT screen FROM user_resume WHERE uid=?').bind(uid).first();return resumeScreen(row?.screen)||'/';}catch{return '/';}}
 function redirect(path){return new Response(null,{status:303,headers:{...authHeaders,Location:path}});}
 async function asset(req,env,path){const target=path?new Request(new URL(path,req.url),{method:req.method,headers:req.headers}):req;const r=await env.ASSETS.fetch(target);const h=new Headers(r.headers);for(const [k,v] of Object.entries(authHeaders))h.set(k,v);return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h});}
 async function readJson(req){if(req.headers.get('content-type')?.split(';')[0]!=='application/json')throw Error('input');const stream=req.body?.getReader();if(!stream)throw Error('input');let len=0;const chunks=[];try{while(true){const {done,value}=await stream.read();if(done)break;len+=value.length;if(len>8192){await stream.cancel();throw Error('input');}chunks.push(value);}}finally{stream.releaseLock();}const bytes=new Uint8Array(len);let at=0;for(const c of chunks){bytes.set(c,at);at+=c.length;}const data=JSON.parse(new TextDecoder().decode(bytes));if(!data||typeof data!=='object'||Array.isArray(data))throw Error('input');return data;}
@@ -21,10 +38,11 @@ function profile(data){const job=typeof data.job_title==='string'?data.job_title
 async function saveProfile(db,uid,data){const [job,country]=profile(data);await db.prepare('INSERT INTO user_profiles(uid,job_title,country,created_at) VALUES(?,?,?,?) ON CONFLICT(uid) DO NOTHING').bind(uid,job,country,now()).run();}
 async function verifyEmail(env,idToken,site){await firebase(env,'sendOobCode',{requestType:'VERIFY_EMAIL',idToken,continueUrl:site+'/account'});}
 async function authApi(req,env,url){const db=env.WII_ACCOUNTS;const path=url.pathname;
- if(path==='/auth/status'&&req.method==='GET')return json(200,{signedIn:!!await session(req,db)});
+ if(path==='/auth/status'&&req.method==='GET'){const active=await session(req,db);return json(200,{signedIn:!!active,...(active?{resumeTag:await resumeTag(req)}:{})});}
  if(req.method!=='POST'||req.headers.get('origin')!==url.origin)return json(403,{message:'Request not allowed.'});
  let data;try{data=await readJson(req);}catch{return json(400,{message:'Invalid request.'});}
  try{
+  if(path==='/auth/resume'){const active=await session(req,db);if(!active||data.resumeTag!==await resumeTag(req))return json(401,{message:'Sign in required.'});if(!await rememberScreen(db,active.uid,data.screen))return json(400,{message:'Screen not supported.'});return json(200,{saved:true});}
   if(path==='/auth/logout'){const old=readCookie(req);if(old)await db.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await hash(old)).run();return json(200,{message:'Signed out.'},cookie('',0));}
   if(path==='/auth/reset'){const email=typeof data.email==='string'?data.email.trim():'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)throw Error('input');try{await firebase(env,'sendOobCode',{requestType:'PASSWORD_RESET',email,continueUrl:url.origin+'/account'});}catch(e){if(!['EMAIL_NOT_FOUND','USER_NOT_FOUND'].includes(e.code))throw e;}return json(200,{message:'If the account exists, a password reset email has been requested.'});}
   if(!['/auth/signup','/auth/signin','/auth/resend'].includes(path))return json(404,{message:'Not found.'});
@@ -51,7 +69,7 @@ async function authApi(req,env,url){const db=env.WII_ACCOUNTS;const path=url.pat
   const old=readCookie(req);if(old)await db.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await hash(old)).run();
   const token=hex(crypto.getRandomValues(new Uint8Array(32)));const ts=now();
   await db.batch([db.prepare('INSERT INTO auth_sessions(token_hash,uid,created_at,expires_at) VALUES(?,?,?,?)').bind(await hash(token),user.localId,ts,ts+TTL),db.prepare('UPDATE user_profiles SET last_sign_in=? WHERE uid=?').bind(ts,user.localId)]);
-  return json(200,{message:'Signed in.',next:safeNext(data.next)},cookie(token,TTL));
+  return json(200,{message:'Signed in.',next:await rememberedScreen(db,user.localId)},cookie(token,TTL));
  }catch(e){if(e.message==='input')return json(400,{message:'Check your email, password and profile fields.'});if(['INVALID_LOGIN_CREDENTIALS','INVALID_PASSWORD','EMAIL_NOT_FOUND','USER_DISABLED','INVALID_EMAIL'].includes(e.code))return json(401,{message:'Unable to sign in with those details.'});if(e.code==='EMAIL_EXISTS')return json(409,{message:'Unable to create account. Try signing in or requesting a password reset.'});if(['TOO_MANY_ATTEMPTS_TRY_LATER','QUOTA_EXCEEDED'].includes(e.code))return json(429,{message:'Please wait before trying again.'});if(e.code==='WEAK_PASSWORD')return json(400,{message:'Choose a stronger password.'});return json(503,{message:'Account service temporarily unavailable. If you already registered, try signing in or resending verification.'});}
 }
 async function gate(req,env){const url=new URL(req.url),p=url.pathname;
