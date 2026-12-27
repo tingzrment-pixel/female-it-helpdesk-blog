@@ -1,4 +1,28 @@
 (function () {
+    // Shared logout action also supports standalone practice interfaces.
+    async function signOut(button) {
+        if (button.disabled) return;
+        button.disabled = true;
+        try {
+            const response = await fetch('/auth/logout', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:'{}'});
+            if (!response.ok) throw new Error('Sign out failed');
+            location.assign('/');
+        } catch {
+            button.disabled = false;
+            window.alert('Unable to sign out. Please try again.');
+        }
+    }
+    async function isSignedIn() {
+        try {
+            const response = await fetch('/auth/status', {credentials:'same-origin', cache:'no-store'});
+            return response.ok && (await response.json()).signedIn === true;
+        } catch { return null; }
+    }
+    const dedicated = document.querySelectorAll('[data-wii-signout]');
+    if (dedicated.length) {
+        for (const button of dedicated) button.addEventListener('click', () => signOut(button));
+        isSignedIn().then(active => { if (active === true) for (const button of dedicated) button.hidden = false; });
+    }
     const nav = document.querySelector('body > nav');
     if (!nav) return;
     const links = nav.querySelector('.row');
@@ -61,10 +85,29 @@
         panel.appendChild(link);
     }
     nav.appendChild(panel);
+    const accountLink = panel.querySelector('a[href="/account"]');
+    const logout = document.createElement('button');
+    logout.type = 'button';
+    logout.className = 'wii-menu-signout';
+    logout.innerHTML = svg('<path d="M10 17l5-5-5-5m5 5H3m9-8h8v16h-8"/>') + '<span>Sign out</span>';
+    logout.addEventListener('click', () => signOut(logout));
+    async function refreshAccount() {
+        const active = await isSignedIn();
+        if (active === null) return;
+        if (accountLink) accountLink.querySelector('h4').textContent = active ? 'My account' : 'Login or Sign up';
+        if (active) {
+            if (!panel.contains(logout)) panel.appendChild(logout);
+            panel.classList.add('wii-signed-in');
+        } else {
+            logout.remove();
+            panel.classList.remove('wii-signed-in');
+        }
+    }
 
     function setOpen(open, focus = false) {
         panel.hidden = !open;
         home.setAttribute('aria-expanded', String(open));
+        if (open) refreshAccount();
         if (focus) home.focus();
     }
     home.addEventListener('click', () => setOpen(panel.hidden));
@@ -130,30 +173,33 @@
         }
         body > nav.home-nav.wii-permanent-nav .wii-home-dropdown {left:0;right:0;}
         body > nav.wii-permanent-nav .wii-home-dropdown[hidden] {display:none !important;}
-        body > nav.wii-permanent-nav .wii-home-dropdown > a {
+        body > nav.wii-permanent-nav .wii-home-dropdown > :is(a,button) {
             display:flex !important; align-items:center !important; justify-content:center !important; gap:8px;
             text-decoration:none !important; color:#17403c; background:transparent; border-radius:6px;
             margin:0; padding:8px 9px; min-width:0; min-height:40px;
         }
-        body > nav.wii-permanent-nav .wii-home-dropdown > a + a {border-left:1px solid #dce8e2;}
-        body > nav.wii-permanent-nav .wii-home-dropdown h4 {font:700 14px/1.25 system-ui,sans-serif !important; color:inherit !important; margin:0 !important; letter-spacing:normal !important; text-transform:none !important; text-align:left;}
+        body > nav.wii-permanent-nav .wii-home-dropdown > * + * {border-left:1px solid #dce8e2;}
+        body > nav.wii-permanent-nav .wii-home-dropdown :is(h4,.wii-menu-signout span) {font:700 14px/1.25 system-ui,sans-serif !important; color:inherit !important; margin:0 !important; letter-spacing:normal !important; text-transform:none !important; text-align:left;}
         body > nav.wii-permanent-nav .wii-home-dropdown svg {width:20px !important;height:20px !important;flex:none;color:#08766a;}
-        body > nav.wii-permanent-nav .wii-home-dropdown > a:is(:hover,:focus-visible,[aria-current]) {background:#e2f1eb;color:#095a50;}
+        body > nav.wii-permanent-nav .wii-home-dropdown > :is(a,button):is(:hover,:focus-visible,[aria-current]) {background:#e2f1eb;color:#095a50;}
         body > nav.wii-permanent-nav :is(.wii-permanent-links,.wii-home-dropdown) :is(a,button):focus-visible {outline:2px solid #127569;outline-offset:2px;}
+        .wii-menu-signout {font:inherit!important;cursor:pointer;border:0;min-width:0!important;}
+        .wii-menu-signout:disabled {opacity:.6;cursor:wait;}
+        @media(min-width:761px) {body > nav.wii-permanent-nav .wii-home-dropdown.wii-signed-in {grid-template-columns:repeat(5,minmax(0,1fr));}}
         @media(max-width:760px) {
             body > nav.wii-permanent-nav .wii-home-dropdown {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}
-            body > nav.wii-permanent-nav .wii-home-dropdown > a {justify-content:flex-start;padding:8px 9px;min-height:44px;}
-            body > nav.wii-permanent-nav .wii-home-dropdown > a + a {border-left:0;}
-            body > nav.wii-permanent-nav .wii-home-dropdown h4 {font-size:14px !important;}
+            body > nav.wii-permanent-nav .wii-home-dropdown > :is(a,button) {justify-content:flex-start;padding:8px 9px;min-height:44px;}
+            body > nav.wii-permanent-nav .wii-home-dropdown > * + * {border-left:0;}
+            body > nav.wii-permanent-nav .wii-home-dropdown :is(h4,.wii-menu-signout span) {font-size:14px !important;}
         }
         @media(max-width:420px) {
             body > nav.wii-permanent-nav .wii-permanent-links > :is(a,button) {padding:6px 8px !important;font-size:12px !important;}
             body > nav.wii-permanent-nav .wii-home-dropdown svg {width:20px !important;height:20px !important;}
-            body > nav.wii-permanent-nav .wii-home-dropdown > a {gap:7px;}
+            body > nav.wii-permanent-nav .wii-home-dropdown > :is(a,button) {gap:7px;}
         }
         @media(pointer:coarse) {
             body > nav.wii-permanent-nav .wii-permanent-links > :is(a,button) {min-height:44px !important;min-width:44px !important;}
-            body > nav.wii-permanent-nav .wii-home-dropdown > a {min-height:44px;}
+            body > nav.wii-permanent-nav .wii-home-dropdown > :is(a,button) {min-height:44px;}
         }
         @media(prefers-reduced-motion:reduce) {body > nav.wii-permanent-nav .wii-home-toggle svg:last-child {transition:none;}}
     `;

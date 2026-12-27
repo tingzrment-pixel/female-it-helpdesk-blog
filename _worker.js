@@ -1,3 +1,74 @@
+// Account access gate. Firebase validates credentials; D1 stores only profiles and hashed sessions.
+const SESSION='__Host-wii_session', TTL=3600;
+const PUBLIC_FILES=new Set(['/favicon.ico','/wii.png','/wii-tab.png','/wii-spaced.svg','/apple-touch-icon.png','/dashboard.css','/home-carousel.css','/testing-disclaimer.css','/page-footer.css','/navigation.js','/auth.js','/auth.css','/robots.txt','/dashboard-hero.webp','/roadmap.png']);
+const publicHome=new Set(['/','/index.html','/welcome','/welcome.html']);
+const accountPaths=new Set(['/account','/account.html']);
+const authHeaders={'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Robots-Tag':'noindex, nofollow'};
+const json=(status,data,cookie)=>new Response(JSON.stringify(data),{status,headers:{...authHeaders,'Content-Type':'application/json; charset=utf-8',...(cookie?{'Set-Cookie':cookie}:{})}});
+const now=()=>Math.floor(Date.now()/1000);
+const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+const hash=async token=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)));
+const cookie=(token,age)=>`${SESSION}=${token}; Path=/; Max-Age=${age}; Secure; HttpOnly; SameSite=Lax`;
+function readCookie(req){const value=(req.headers.get('cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(SESSION+'='))?.slice(SESSION.length+1);return /^[a-f0-9]{64}$/.test(value||'')?value:null;}
+async function session(req,db){const token=readCookie(req);if(!token)return null;return db.prepare('SELECT p.uid FROM auth_sessions s JOIN user_profiles p ON p.uid=s.uid WHERE s.token_hash=? AND s.expires_at>?').bind(await hash(token),now()).first();}
+function safeNext(value){if(typeof value!=='string'||value.length>1000||!/^\/(?!\/)/.test(value)||/[\\\x00-\x20]/.test(value)||/%(?:2f|5c|00|0a|0d)/i.test(value))return '/';try{const u=new URL(value,'https://local.invalid');if(u.origin!=='https://local.invalid'||/^\/(?:auth(?:\/|$)|account(?:\.html)?(?:\/|$)|counts(?:\/|$)|welcome(?:\.html)?(?:\/|$))/.test(u.pathname))return '/';return u.pathname+u.search+u.hash;}catch{return '/';}}
+function redirect(path){return new Response(null,{status:303,headers:{...authHeaders,Location:path}});}
+async function asset(req,env,path){const target=path?new Request(new URL(path,req.url),{method:req.method,headers:req.headers}):req;const r=await env.ASSETS.fetch(target);const h=new Headers(r.headers);for(const [k,v] of Object.entries(authHeaders))h.set(k,v);return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h});}
+async function readJson(req){if(req.headers.get('content-type')?.split(';')[0]!=='application/json')throw Error('input');const stream=req.body?.getReader();if(!stream)throw Error('input');let len=0;const chunks=[];try{while(true){const {done,value}=await stream.read();if(done)break;len+=value.length;if(len>8192){await stream.cancel();throw Error('input');}chunks.push(value);}}finally{stream.releaseLock();}const bytes=new Uint8Array(len);let at=0;for(const c of chunks){bytes.set(c,at);at+=c.length;}const data=JSON.parse(new TextDecoder().decode(bytes));if(!data||typeof data!=='object'||Array.isArray(data))throw Error('input');return data;}
+async function firebase(env,method,data){const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+method+'?key='+encodeURIComponent(env.WII_FIREBASE_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const payload=await r.json();if(!r.ok){const e=Error('firebase');e.code=String(payload.error?.message||'').split(' : ')[0];throw e;}return payload;}
+function credentials(data){const email=typeof data.email==='string'?data.email.trim():'';const password=typeof data.password==='string'?data.password:'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||!password||password.length>128)throw Error('input');return {email,password};}
+function profile(data){const job=typeof data.job_title==='string'?data.job_title.trim():'';const country=typeof data.country==='string'?data.country.trim():'';if(!job||job.length>100||!country||country.length>100||data.consent!==true||/[\x00-\x1f]/.test(job+country))throw Error('input');return [job,country];}
+async function saveProfile(db,uid,data){const [job,country]=profile(data);await db.prepare('INSERT INTO user_profiles(uid,job_title,country,created_at) VALUES(?,?,?,?) ON CONFLICT(uid) DO NOTHING').bind(uid,job,country,now()).run();}
+async function verifyEmail(env,idToken,site){await firebase(env,'sendOobCode',{requestType:'VERIFY_EMAIL',idToken,continueUrl:site+'/account'});}
+async function authApi(req,env,url){const db=env.WII_ACCOUNTS;const path=url.pathname;
+ if(path==='/auth/status'&&req.method==='GET')return json(200,{signedIn:!!await session(req,db)});
+ if(req.method!=='POST'||req.headers.get('origin')!==url.origin)return json(403,{message:'Request not allowed.'});
+ let data;try{data=await readJson(req);}catch{return json(400,{message:'Invalid request.'});}
+ try{
+  if(path==='/auth/logout'){const old=readCookie(req);if(old)await db.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await hash(old)).run();return json(200,{message:'Signed out.'},cookie('',0));}
+  if(path==='/auth/reset'){const email=typeof data.email==='string'?data.email.trim():'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)throw Error('input');try{await firebase(env,'sendOobCode',{requestType:'PASSWORD_RESET',email,continueUrl:url.origin+'/account'});}catch(e){if(!['EMAIL_NOT_FOUND','USER_NOT_FOUND'].includes(e.code))throw e;}return json(200,{message:'If the account exists, a password reset email has been requested.'});}
+  if(!['/auth/signup','/auth/signin','/auth/resend'].includes(path))return json(404,{message:'Not found.'});
+  const creds=credentials(data);
+  if(path==='/auth/signup'){
+   if(creds.password.length<12)throw Error('input');profile(data);
+   const result=await firebase(env,'signUp',{...creds,returnSecureToken:true});
+   await saveProfile(db,result.localId,data);
+   // Account and profile were created; failure to send mail must not imply that registration failed.
+   try { await verifyEmail(env,result.idToken,url.origin); }
+   catch { return json(201,{message:'Account created. The verification email could not be requested. Please resend it before signing in.',verificationRequested:false}); }
+   return json(201,{message:'Account created. Check your inbox and verify your email before signing in.',verificationRequested:true});
+  }
+  const result=await firebase(env,'signInWithPassword',{...creds,returnSecureToken:true});
+  const lookup=await firebase(env,'lookup',{idToken:result.idToken});const user=lookup.users?.[0];
+  if(!user||user.localId!==result.localId||user.disabled)return json(401,{message:'Unable to sign in with those details.'});
+  if(path==='/auth/resend'){if(!user.emailVerified)await verifyEmail(env,result.idToken,url.origin);return json(200,{message:'If verification is still needed, an email has been requested.'});}
+  if(!user.emailVerified)return json(403,{code:'VERIFY_EMAIL',message:'Verify your email before signing in. You can request another verification email.'});
+  if(!await db.prepare('SELECT uid FROM user_profiles WHERE uid=?').bind(user.localId).first()){
+   if(data.consent!==true)return json(409,{code:'PROFILE_REQUIRED',message:'Complete your profile to continue.'});
+   await saveProfile(db,user.localId,data);
+  }
+  await db.prepare('DELETE FROM auth_sessions WHERE expires_at<=?').bind(now()).run();
+  const old=readCookie(req);if(old)await db.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await hash(old)).run();
+  const token=hex(crypto.getRandomValues(new Uint8Array(32)));const ts=now();
+  await db.batch([db.prepare('INSERT INTO auth_sessions(token_hash,uid,created_at,expires_at) VALUES(?,?,?,?)').bind(await hash(token),user.localId,ts,ts+TTL),db.prepare('UPDATE user_profiles SET last_sign_in=? WHERE uid=?').bind(ts,user.localId)]);
+  return json(200,{message:'Signed in.',next:safeNext(data.next)},cookie(token,TTL));
+ }catch(e){if(e.message==='input')return json(400,{message:'Check your email, password and profile fields.'});if(['INVALID_LOGIN_CREDENTIALS','INVALID_PASSWORD','EMAIL_NOT_FOUND','USER_DISABLED','INVALID_EMAIL'].includes(e.code))return json(401,{message:'Unable to sign in with those details.'});if(e.code==='EMAIL_EXISTS')return json(409,{message:'Unable to create account. Try signing in or requesting a password reset.'});if(['TOO_MANY_ATTEMPTS_TRY_LATER','QUOTA_EXCEEDED'].includes(e.code))return json(429,{message:'Please wait before trying again.'});if(e.code==='WEAK_PASSWORD')return json(400,{message:'Choose a stronger password.'});return json(503,{message:'Account service temporarily unavailable. If you already registered, try signing in or resending verification.'});}
+}
+async function gate(req,env){const url=new URL(req.url),p=url.pathname;
+ // Only explicitly listed public assets are accessible without a session. No extension wildcard.
+ if(PUBLIC_FILES.has(p)&&['GET','HEAD'].includes(req.method))return asset(req,env);
+ if(!env.WII_ACCOUNTS||!env.WII_FIREBASE_API_KEY)return json(503,{message:'Account access is temporarily unavailable.'});
+ if(!['https://develop.womeninitsupport.pages.dev','https://womeninitsupport.pages.dev'].includes(url.origin))return json(403,{message:'Use the official Women in IT website address.'});
+ if(p.startsWith('/auth/'))return authApi(req,env,url);
+ if(!['GET','HEAD'].includes(req.method))return json(405,{message:'Method not allowed.'});
+ if(/(?:^|\/)(?:\.|_|node_modules)(?:[^/]*)(?:\/|$)/.test(p))return json(404,{message:'Not found.'});
+ if(accountPaths.has(p))return asset(req,env,'/account');
+ const valid=await session(req,env.WII_ACCOUNTS);
+ if(publicHome.has(p)){if(p!=='/')return redirect('/');return asset(req,env,valid?null:'/welcome');}
+ if(!valid){if(/\.(?:js|css|json|svg|png|jpg|webp|ico|woff2?|map)$/i.test(p))return json(401,{message:'Sign in required.'});return redirect('/account?next='+encodeURIComponent(safeNext(p+url.search)));}
+ return asset(req,env);
+}
+
 const origin='https://womeninitsupport.pages.dev'
 const pages={'/active-directory-practice':'AD walkthrough','/helpdesk-ticket-practice':'Triage walkthrough','/dns-dhcp-troubleshooting':'DNS walkthrough','/':'Dashboard','/tools':'Tools','/lab':'VLab','/practice':'Practice','/ticketing':'Ticketing','/mission-vision':'Mission & Vision','/helpdesk':'Helpdesk','/learning':'Learning Path','/reference':'Reference','/entra':'Entra ID','/network':'Network Simulator','/powershell':'PowerShell','/exam-prep':'Exam Prep'}
 const roles={desk:'IT helpdesk technician',network:'Network administrator',student:'IT student',career:'Career changer',manager:'IT manager',recruiter:'Recruiter',other:'Other'}
@@ -21,7 +92,7 @@ async function report(request,db,ownerHash){
 }
 export default {async fetch(request,env){
  const {pathname,origin:site}=new URL(request.url)
- if(!pathname.startsWith('/counts/'))return env.ASSETS.fetch(request)
+ if(!pathname.startsWith('/counts/')){try{return await gate(request,env)}catch{return json(503,{message:'Account service temporarily unavailable.'})}}
  if(site!==origin||request.method!=='POST')return reply(403,'Private or unavailable.')
  if(Number(request.headers.get('content-length')||9999)>256)return reply(413)
  const db=env.AUDIENCE
