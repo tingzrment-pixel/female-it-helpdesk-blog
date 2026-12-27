@@ -54,12 +54,14 @@
 .cliphead button:hover{background:var(--ink)}
 .lessonclip iframe{width:100%;aspect-ratio:16/9;display:block;border:0;border-radius:6px;margin-top:.8rem;background:#000}
 @media(max-width:550px){.cliphead div{order:-1;flex-basis:100%}.cliphead{justify-content:space-between}.lessonclip{margin-inline:-.5rem}}
-</style></head><body><script src="../network-notes.js"></script>
+</style><link rel="stylesheet" href="/testing-disclaimer.css?v=1">
+</head><body><script src="../network-notes.js"></script>
 <header><a href="/tools#certification-practice">← Tools</a><span class="eyebrow">Certification practice</span></header>
 <main><section class="hero"><p class="eyebrow">Review · Play · Troubleshoot</p><h1>Exam Prep</h1><p class="muted">Study CompTIA A+ and Cisco CCNA topics, practise in a lab, then take a timed mini exam.</p></section>
 <div class="controls"><label for="track">Track</label><select id="track"><option value="a1">A+ Core 1 · 220-1201</option><option value="a2">A+ Core 2 · 220-1202</option><option value="c1">CCNA · 200-301 v1.1</option><option value="c2">CCNA · 200-301 v2.0</option></select><span id="badge" class="muted"></span></div>
 <nav class="controls" id="nav" aria-label="Exam prep modes"><button data-mode="review" aria-pressed="true">Review</button><button data-mode="game" aria-pressed="false">Practice Game</button><button data-mode="exam" aria-pressed="false">Mini Exam</button><button data-mode="labs" aria-pressed="false">Hands-on Labs</button><button data-mode="coach" aria-pressed="false">Coach</button></nav>
-<section id="view" class="panel" aria-label="Learning activity"></section><p id="status" role="status"></p></main>
+<section id="view" class="panel" aria-label="Learning activity"></section><p id="status" role="status"></p><aside class="wii-testing-disclaimer" aria-label="Development and testing disclaimer"><strong>Disclaimer:</strong> Women in IT Support is currently under development and testing. Some features may be incomplete, temporarily unavailable, or may not work as expected. Our practice tools are educational simulations. Please use fictional practice data, not real workplace information or passwords. Thank you for your patience as we improve the website.</aside>
+</main>
 <footer>Independent practice material. Original questions, not official exam items. Lab tools and outputs are simulated; nothing connects to real devices. Progress stays in this browser. <a href="https://comptiacdn.azureedge.net/webcontent/docs/default-source/exam-objectives/comptia-a-220-1201-exam-objectives.pdf">CompTIA</a> · <a href="https://learningnetwork.cisco.com/s/ccna-exam-topics">Cisco</a></footer>
 <script>
 const Q={

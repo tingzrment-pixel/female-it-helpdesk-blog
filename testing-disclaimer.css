@@ -1,0 +1,26 @@
+/* Shared, non-interactive release notice. Keep simulation window sizing untouched. */
+.wii-testing-disclaimer {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: 1180px;
+  margin: 24px auto 12px;
+  padding: 14px 16px;
+  border: 1px solid #ccdfd7;
+  border-left: 3px solid #127569;
+  border-radius: 6px;
+  background: #f0f7f3;
+  color: #29483f;
+  font: 400 13px/1.6 system-ui, sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.wii-testing-disclaimer strong {font-weight: 700; color: inherit;}
+footer.wii-explore .wii-testing-disclaimer {
+  margin: 0 auto 18px;
+  background: #244d45;
+  border-color: #53786c;
+  color: #e6f2ed;
+}
+html.wii-lab-embed .wii-testing-disclaimer,
+html.wii-client-only .wii-testing-disclaimer {display: none !important;}
