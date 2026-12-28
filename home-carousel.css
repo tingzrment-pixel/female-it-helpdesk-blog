@@ -814,3 +814,57 @@ body.dashboard-home.wii-network-background > main{
 @media(max-width:640px){
  body.dashboard-home .wii-learning-tiles{margin-block:38px 52px;}
 }
+
+/* Compact Home dashboard navigation. Keep every link at the top of the
+   window rather than distributing the menu across the dashboard height. */
+#home-carousel #dashboard .ops-sidebar{
+ display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;
+ gap:6px;padding:8px 5px;
+}
+#home-carousel[data-ready] #dashboard .ops-sidebar{
+ justify-content:flex-start;gap:6px;
+}
+#home-carousel #dashboard .ops-rail,
+#home-carousel[data-ready] #dashboard .ops-rail{
+ display:flex;flex-direction:column;flex:0 0 auto;flex-wrap:nowrap;
+ align-items:stretch;align-content:flex-start;justify-content:flex-start;
+ height:auto;min-height:0;gap:3px;
+}
+#home-carousel #dashboard .ops-rail a,
+#home-carousel[data-ready] #dashboard .ops-rail a{
+ display:flex;flex:0 0 auto;flex-direction:row;align-items:center;justify-content:flex-start;
+ min-height:30px;height:auto;padding:5px 4px;gap:5px;
+ font-size:10px;line-height:1.2;text-align:left;
+}
+#home-carousel #dashboard .ops-rail a svg,
+#home-carousel[data-ready] #dashboard .ops-rail a svg{
+ width:14px;height:14px;flex:0 0 14px;
+}
+#home-carousel #dashboard .ops-rail a span{min-width:0;overflow-wrap:normal;}
+#home-carousel #dashboard .ops-sidebar .rail-help{
+ display:flex;flex:0 0 auto;min-height:30px;padding:5px 4px;gap:1px;
+ font-size:10px;line-height:1.2;align-items:flex-start;text-align:left;
+}
+#home-carousel #dashboard .rail-help small{font-size:9px;}
+body.dashboard-home #home-carousel.guest-preview .guest-rail{
+ align-items:stretch;justify-content:flex-start;gap:3px;padding:8px 5px;
+}
+body.dashboard-home #home-carousel.guest-preview .guest-rail>span{
+ padding:5px 4px;min-height:26px;display:flex;align-items:center;line-height:1.2;
+}
+/* Use a compact two-row navigation on narrow screens, keeping every link. */
+@media(max-width:900px){
+ #home-carousel #dashboard .ops-layout,
+ #home-carousel[data-ready] #dashboard .ops-layout{grid-template-columns:minmax(0,1fr);}
+ #home-carousel #dashboard .ops-rail,
+ #home-carousel[data-ready] #dashboard .ops-rail{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;
+ }
+ #home-carousel #dashboard .ops-sidebar .rail-help{
+  align-self:flex-start;flex-direction:row;align-items:center;gap:4px;min-height:24px;
+ }
+}
+@media(max-width:350px){
+ #home-carousel #dashboard .ops-rail,
+ #home-carousel[data-ready] #dashboard .ops-rail{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
