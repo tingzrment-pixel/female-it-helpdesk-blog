@@ -1,6 +1,6 @@
 (function () {
     // Resume only the currently authenticated account. Do not store personal data in browser storage.
-    const resumeEligible = !/^\/(?:account|welcome)(?:\.html)?\/?$/.test(location.pathname);
+    const resumeEligible = !document.body.hasAttribute('data-wii-no-resume') && !/^\/(?:account|welcome)(?:\.html)?\/?$/.test(location.pathname);
     let lastSaved = '', resumeTag = null, pending = Promise.resolve();
     const currentScreen = () => location.pathname + location.search + location.hash;
     const resumeReady = resumeEligible ? fetch('/auth/status',{credentials:'same-origin',cache:'no-store'}).then(async response => {
@@ -44,26 +44,48 @@
     async function isSignedIn() {
         try {
             const response = await fetch('/auth/status', {credentials:'same-origin', cache:'no-store'});
-            return response.ok && (await response.json()).signedIn === true;
+            return response.ok ? (await response.json()).signedIn === true : null;
         } catch { return null; }
     }
+    const embedded = window.self !== window.top || document.documentElement.classList.contains('wii-lab-embed');
     const dedicated = document.querySelectorAll('[data-wii-signout]');
-    if (dedicated.length) {
+    // Full-size website pages get one common header. Embedded workstation views retain their own controls.
+    if (embedded) {
         for (const button of dedicated) button.addEventListener('click', () => signOut(button));
-        isSignedIn().then(active => { if (active === true) for (const button of dedicated) button.hidden = false; });
+        if (dedicated.length) isSignedIn().then(active => { if (active === true) for (const button of dedicated) button.hidden = false; });
+        return;
     }
-    const nav = document.querySelector('body > nav');
-    if (!nav) return;
+    let nav = document.querySelector('body > nav');
+    if (!nav) {
+        nav = document.createElement('nav');
+        const newBrand = document.createElement('a');
+        newBrand.className = 'brand';
+        newBrand.href = '/';
+        const mark = document.createElement('b');
+        mark.textContent = 'WII';
+        const name = document.createElement('span');
+        name.textContent = 'Women In IT';
+        const tagline = document.createElement('small');
+        tagline.textContent = 'LEARN · GROW · BELONG';
+        name.appendChild(tagline);
+        newBrand.appendChild(mark);
+        newBrand.appendChild(name);
+        const newLinks = document.createElement('div');
+        newLinks.className = 'row';
+        nav.appendChild(newBrand);
+        nav.appendChild(newLinks);
+        document.body.prepend(nav);
+    }
     const links = nav.querySelector('.row');
     if (!links || nav.classList.contains('wii-permanent-nav')) return;
-
-    nav.classList.add('wii-permanent-nav');
+    for (const button of dedicated) button.hidden = true;
+    nav.classList.add('wii-permanent-nav','wii-unified-nav');
+    nav.setAttribute('data-wii-global','');
+    nav.setAttribute('aria-label','Main navigation');
     links.classList.add('wii-permanent-links');
     nav.querySelectorAll('.menu-toggle').forEach(button => button.remove());
-    const homePage = document.body.classList.contains('dashboard-home') && nav.classList.contains('home-nav');
-    const current = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+    const current = location.pathname.replace(/\.html$/, '').replace(/\/$/, '').replace(/\/index$/, '') || '/';
     const svg = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
-    const homeIcon = '<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>';
     const brand = nav.querySelector('.brand');
     if (brand) {
         brand.href = '/';
@@ -73,28 +95,21 @@
     links.id = 'site-links';
     links.setAttribute('aria-label', 'Main navigation');
 
-    if (homePage) {
-        const landing = document.createElement('a');
-        landing.href = '/';
-        landing.className = 'wii-landing-link';
-        landing.textContent = 'Home';
-        landing.setAttribute('aria-current', 'page');
-        links.appendChild(landing);
-    }
+    const landing = document.createElement('a');
+    landing.href = '/';
+    landing.className = 'wii-landing-link';
+    landing.textContent = 'Home';
+    if (current === '/' || current === '/welcome') landing.setAttribute('aria-current', 'page');
+    links.appendChild(landing);
     const home = document.createElement('button');
     home.type = 'button';
     home.className = 'wii-home-toggle';
     home.id = 'wii-home-toggle';
-    home.innerHTML = svg(homeIcon) + '<span>Home</span>' + svg('<path d="m6 9 6 6 6-6"/>');
+    home.innerHTML = '<span>Tools</span>' + svg('<path d="m6 9 6 6 6-6"/>');
     home.setAttribute('aria-expanded', 'false');
     home.setAttribute('aria-controls', 'wii-home-dropdown');
-    home.setAttribute('aria-label', 'Home navigation');
-    home.title = 'Click to open menu; double-click to return Home';
-    if (homePage) {
-        home.innerHTML = '<span>Tools</span>' + svg('<path d="m6 9 6 6 6-6"/>');
-        home.setAttribute('aria-label', 'Tools navigation');
-        home.title = 'Open tools menu';
-    }
+    home.setAttribute('aria-label', 'Tools navigation');
+    home.title = 'Open tools menu';
     links.appendChild(home);
 
     const search = document.createElement('a');
@@ -104,22 +119,17 @@
     search.title = 'Search the knowledge base';
     if (current === '/reference') search.setAttribute('aria-current', 'page');
     links.appendChild(search);
-    if (homePage) {
-        if (document.body.dataset.homeAuth === 'signed-in') {
-            const action = document.createElement('button');
-            action.type = 'button';
-            action.className = 'wii-home-account';
-            action.textContent = 'Sign out';
-            action.addEventListener('click', () => signOut(action));
-            links.appendChild(action);
-        } else {
-            const action = document.createElement('a');
-            action.href = '/account';
-            action.className = 'wii-home-account';
-            action.textContent = 'Sign in';
-            links.appendChild(action);
-        }
-    }
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.className = 'wii-home-account';
+    let accountActive = document.body.dataset.homeAuth === 'signed-in';
+    action.textContent = accountActive ? 'Sign out' : 'Sign in';
+    action.disabled = !document.body.dataset.homeAuth;
+    action.addEventListener('click', () => {
+        if (accountActive) signOut(action);
+        else location.assign('/account');
+    });
+    links.appendChild(action);
 
     const panel = document.createElement('div');
     panel.id = 'wii-home-dropdown';
@@ -150,9 +160,9 @@
     logout.className = 'wii-menu-signout';
     logout.innerHTML = svg('<path d="M10 17l5-5-5-5m5 5H3m9-8h8v16h-8"/>') + '<span>Sign out</span>';
     logout.addEventListener('click', () => signOut(logout));
-    async function refreshAccount() {
-        const active = await isSignedIn();
-        if (active === null) return;
+    function setAccount(active) {
+        accountActive = active;
+        action.textContent = active ? 'Sign out' : 'Sign in';
         if (accountLink) accountLink.querySelector('h4').textContent = active ? 'My account' : 'Login or Sign up';
         if (active) {
             if (!panel.contains(logout)) panel.appendChild(logout);
@@ -163,6 +173,13 @@
         }
     }
 
+    async function refreshAccount() {
+        const active = await isSignedIn();
+        if (active !== null) setAccount(active);
+    }
+    setAccount(accountActive);
+    refreshAccount().finally(() => { action.disabled = false; });
+
     function setOpen(open, focus = false) {
         panel.hidden = !open;
         home.setAttribute('aria-expanded', String(open));
@@ -170,11 +187,6 @@
         if (focus) home.focus();
     }
     home.addEventListener('click', () => setOpen(panel.hidden));
-    if (!homePage) home.addEventListener('dblclick', event => {
-        event.preventDefault();
-        setOpen(false);
-        location.assign('/');
-    });
     document.addEventListener('click', event => {
         if (!panel.hidden && !nav.contains(event.target)) setOpen(false);
     });
@@ -192,6 +204,45 @@
     nav.addEventListener('focusout', event => {
         if (event.relatedTarget && !nav.contains(event.relatedTarget)) setOpen(false);
     });
+
+    // Original, deterministic geometric mesh. No stock artwork or external request.
+    function applyNetworkBackground() {
+        document.body.classList.add('wii-network-background');
+        if (current === '/exam-prep') document.body.classList.add('wii-network-dark-workspace');
+        const canvas = document.createElement('canvas');
+        canvas.width = 1440;
+        canvas.height = 900;
+        const ctx = canvas.getContext?.('2d');
+        if (!ctx) return;
+        let seed = 982103;
+        const random = () => { seed = (Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296; };
+        const points = [];
+        for (let i=0;i<140;i++) {
+            const y = random()*940-20;
+            const left = 950 - y*.85 + 60*Math.sin(y/100);
+            const x = left + random()*(1470-left);
+            const hue = 282 - Math.min(1,y/900)*103;
+            const density = Math.max(.24,Math.min(1,(x-left+100)/400));
+            points.push({x,y,hue,density,r:1.1+random()**2*5});
+        }
+        for (let i=0;i<points.length;i++) {
+            const a = points[i];
+            const nearby = points.map((b,j)=>({b,j,d:Math.hypot(a.x-b.x,a.y-b.y)}))
+                .filter(n=>n.j!==i && n.d<190).sort((x,y)=>x.d-y.d).slice(0,4);
+            for (const {b,j,d} of nearby) {
+                if (j<i) continue;
+                ctx.strokeStyle = 'hsla('+a.hue+',58%,55%,'+((.08+.1*(1-d/190))*a.density)+')';
+                ctx.lineWidth=1;
+                ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+            }
+        }
+        for (const a of points) {
+            ctx.fillStyle='hsla('+a.hue+',64%,49%,'+(.25+.25*a.density)+')';
+            ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,Math.PI*2);ctx.fill();
+        }
+        document.body.style.setProperty('--wii-network-bg','url("'+canvas.toDataURL('image/png')+'")');
+    }
+    applyNetworkBackground();
 
     const style = document.createElement('style');
     style.id = 'wii-icon-navigation-style';
@@ -261,6 +312,55 @@
             body > nav.wii-permanent-nav .wii-home-dropdown > :is(a,button) {min-height:44px;}
         }
         @media(prefers-reduced-motion:reduce) {body > nav.wii-permanent-nav .wii-home-toggle svg:last-child {transition:none;}}
+
+        body.wii-network-background {
+            background-color:#fff!important;background-image:var(--wii-network-bg,none)!important;
+            background-repeat:no-repeat!important;background-position:right bottom!important;
+            background-size:cover!important;background-attachment:fixed!important;
+        }
+        body.wii-network-background > main,
+        body.wii-network-background .ticket-main {background-color:transparent!important;background-image:none!important;}
+        /* Keep the dark exam-training workspace readable over the light outer background. */
+        body.wii-network-background.wii-network-dark-workspace > :is(header,main,footer) {background-color:#101919!important;}
+        body.wii-network-background.dashboard-home > main::before,
+        body.wii-network-background.dashboard-home > main::after {display:none!important;}
+        @media(max-width:640px) {
+            body.wii-network-background {background-size:auto 100vh!important;background-position:right top!important;}
+        }
+        /* Identical Home navigation styling, isolated from page and simulator CSS. */
+        @media all {
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] {color-scheme:light!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;min-height:61px!important;margin:0!important;padding:10px clamp(16px,2.35vw,32px)!important;border:0!important;border-bottom:1px solid #cde2da!important;border-radius:0!important;background:#fbf8f4!important;box-shadow:0 2px 9px #173e3910!important;top:auto!important;left:auto!important;right:auto!important;flex:0 0 auto!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] > .brand {display:flex!important;align-items:center!important;gap:8px!important;font:650 15px/1.2 system-ui,sans-serif!important;letter-spacing:normal!important;color:#123c34!important;text-decoration:none!important;white-space:nowrap!important;margin:0!important;padding:0!important;background:none!important;border:0!important;max-width:none!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] > .brand b {display:grid!important;place-items:center!important;box-sizing:border-box!important;background:#21796c!important;color:white!important;border-radius:7px!important;width:38px!important;height:38px!important;font:800 14px/1 system-ui,sans-serif!important;letter-spacing:0!important;padding:0!important;margin:0!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] > .brand span {display:block!important;border-left:0!important;padding-left:0!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] > .brand small {display:block!important;font:550 8px/1.2 system-ui,sans-serif!important;letter-spacing:.065em!important;color:#123c34!important;margin-top:3px!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-permanent-links {border:0!important;box-shadow:none!important;background:transparent!important;gap:clamp(5px,1.35vw,19px)!important;padding:0!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-permanent-links > :is(a,button) {box-sizing:border-box!important;background:transparent!important;color:#163c35!important;border-radius:0!important;position:relative!important;font:650 13px/1.3 system-ui,sans-serif!important;padding:8px 10px!important;min-width:0!important;box-shadow:none!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-permanent-links > .wii-landing-link::after {content:none!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-permanent-links > a[aria-current="page"]::after {content:""!important;height:3px;position:absolute;bottom:1px;left:9px;right:9px;background:#08766a;border-radius:3px;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-permanent-links > .wii-home-account {background:#075448!important;color:white!important;border-radius:8px!important;padding-inline:17px!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-permanent-links > :is(a,button):hover {color:#08766a!important;background:#e6f3ed!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-permanent-links > .wii-home-account:hover {background:#13796b!important;color:white!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .search-label {position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-home-dropdown {box-sizing:border-box!important;left:clamp(16px,2.35vw,32px)!important;right:clamp(16px,2.35vw,32px)!important;width:auto!important;max-width:none!important;position:absolute!important;top:100%!important;border-top:0!important;box-shadow:0 15px 25px -12px #194d4350!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-home-dropdown > :is(a,button) {box-sizing:border-box!important;border:0!important;box-shadow:none!important;text-transform:none!important;letter-spacing:normal!important;white-space:normal!important;min-width:0!important;max-width:none!important;font:700 14px/1.25 system-ui,sans-serif!important;color:#17403c!important;background:transparent!important;padding:8px 9px!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-home-dropdown > * + * {border-left:1px solid #dce8e2!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-home-dropdown > :is(a,button):is(:hover,:focus-visible,[aria-current]) {background:#e2f1eb!important;color:#095a50!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-home-dropdown[hidden] {display:none!important;}
+        }
+        @media(max-width:760px) {
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-home-dropdown > * + * {border-left:0!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-home-dropdown > :is(a,button) {justify-content:flex-start!important;}
+        }
+        @media(max-width:640px) {
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] {justify-content:center!important;gap:5px!important;padding:8px 12px!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-permanent-links {margin:0 auto!important;justify-content:center!important;width:100%!important;gap:3px!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] > .brand {font-size:15px!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] > .brand b {height:35px!important;width:35px!important;font-size:13px!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] > .brand small {font-size:7px!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-permanent-links > :is(a,button) {font-size:12px!important;padding:6px 8px!important;}
+            body > nav.wii-permanent-nav.wii-unified-nav[data-wii-global][data-wii-global] .wii-permanent-links > .wii-home-account {padding-inline:12px!important;}
+        }
     `;
     document.head.appendChild(style);
 })();
