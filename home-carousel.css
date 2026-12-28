@@ -183,7 +183,7 @@ body.dashboard-home > nav.home-nav {
 }
 
 /* Six learning cards; independent of the carousel and its controls. */
-.wii-learning-tiles{width:var(--width);margin:12px auto 36px;padding:clamp(18px,3vw,36px);background:#E0F2EB;border-radius:18px}
+.wii-learning-tiles{width:var(--width);margin:12px auto 36px;padding:clamp(18px,3vw,36px);background:transparent;border-radius:18px}
 .wii-learning-tiles h2{text-align:center;font-size:clamp(24px,3vw,36px);letter-spacing:-.04em;color:#173E39;margin:0 0 24px}
 .wii-tile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,22px)}
 .wii-tile,.wii-tile-guest{height:240px;min-width:0;perspective:1100px}
