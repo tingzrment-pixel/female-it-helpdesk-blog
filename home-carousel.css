@@ -655,3 +655,135 @@ body.dashboard-home #home-carousel.guest-preview .guest-trend-chart{max-height:7
  body.dashboard-home #home-carousel.guest-preview .guest-panels{grid-template-columns:repeat(2,minmax(0,1fr));}
  body.dashboard-home #home-carousel.guest-preview .guest-panels>div:last-child{grid-column:1/-1;}
 }
+
+/* Approved Learning Path panel: a self-contained, opaque white-to-mint wash.
+   Only the Home Learning Path section overrides the shared network backdrop. */
+body.dashboard-home .wii-learning-tiles{
+ background:radial-gradient(ellipse at 90% 90%,#C9F4E34F,transparent 55%),linear-gradient(140deg,#FFFFFF,#F1FBF6);
+ margin:0;padding:clamp(28px,4.2vw,52px) 0 clamp(32px,4.5vw,56px);
+}
+body.dashboard-home .wii-learning-tiles::before,
+body.dashboard-home .wii-learning-tiles::after{display:none;}
+body.dashboard-home .wii-learning-tiles h2{
+ color:#0C201B;font-size:clamp(20px,3.6vw,32px);letter-spacing:.19em;font-weight:750;
+ margin-bottom:clamp(22px,3.3vw,36px);
+}
+body.dashboard-home .wii-learning-tiles .wii-tile-front{padding:13%;}
+body.dashboard-home .wii-learning-tiles .wii-tile-name{
+ letter-spacing:.045em;max-width:100%;line-height:1.15;
+}
+body.dashboard-home .wii-learning-tiles .wii-tile-grid > :first-child .wii-tile-name{
+ font-size:clamp(10px,1.02vw,14px);letter-spacing:.015em;
+}
+@media(min-width:801px){
+ body.dashboard-home .wii-learning-tiles .wii-tile-grid{width:min(1060px,89%);}
+ body.dashboard-home .wii-learning-tiles .wii-tile-grid>*{width:113%;margin-inline:-6.5%;}
+ body.dashboard-home .wii-learning-tiles .wii-tile-icon-panel{width:clamp(24px,3.4vw,42px);}
+}
+
+/* Reference composition: compact foreground window, two noticeably smaller tilted previews.
+   Scope to the Home carousel; leave the surrounding network and Learning Path backgrounds intact. */
+body.dashboard-home #home-carousel,
+body.dashboard-home #home-carousel.guest-preview{
+ width:min(94%,1080px);
+ --home-window-width:min(62%,670px);
+ --home-window-height:clamp(405px,37vw,455px);
+}
+#home-carousel .carousel-stage,
+body.dashboard-home #home-carousel.guest-preview .guest-stage{
+ position:relative;isolation:isolate;
+ background:radial-gradient(ellipse at 50% 50%,#C9F4E36B 0%,#E0F5EC40 49%,transparent 76%);
+}
+#home-carousel[data-ready] .carousel-front{width:var(--home-window-width);margin-inline:auto;}
+#home-carousel[data-ready] .carousel-front > section:not([hidden]){height:var(--home-window-height);max-height:var(--home-window-height);}
+body.dashboard-home #home-carousel.guest-preview .guest-main{width:var(--home-window-width);height:var(--home-window-height);}
+#home-carousel[data-ready] .carousel-orbit{
+ inset:-7px 1% -9px;border:2px solid #92D9C8A0;border-radius:50%;transform:rotate(-2deg);
+}
+body.dashboard-home #home-carousel.guest-preview::before{
+ inset:-7px 1% 43px;border:2px solid #92D9C8A0;border-radius:50%;transform:rotate(-2deg);
+}
+/* Workload and SLA share the middle row; trends sit beneath them as in the reference. */
+#home-carousel[data-ready] #dashboard .opsgrid{grid-template-columns:repeat(2,minmax(0,1fr));}
+#home-carousel[data-ready] #dashboard .trend{grid-column:1/-1;display:block;}
+#home-carousel[data-ready] #dashboard .trend #activityChart{min-height:0;margin:3px 0;max-width:none;}
+#home-carousel[data-ready] #dashboard .trend #activityChart svg{max-height:75px;}
+#home-carousel[data-ready] #dashboard .opsgrid .panel{padding:7px 8px;}
+#home-carousel[data-ready] #dashboard .panel h3{font-size:13px;}
+#home-carousel[data-ready] #dashboard .panel p{font-size:10px;}
+#home-carousel[data-ready] #dashboard .home-team-column>div{height:62px;}
+#home-carousel[data-ready] #dashboard .trend .trend-bottom{padding-top:2px;}
+#home-carousel[data-ready] #dashboard .metric b{font-size:24px;}
+#home-carousel[data-ready] #dashboard #gauges .dial svg{max-width:88px;}
+#home-carousel[data-ready] #dashboard .opshead h2{font-size:clamp(16px,1.65vw,21px);}
+body.dashboard-home #home-carousel.guest-preview .guest-ops-content{padding:10px;}
+body.dashboard-home #home-carousel.guest-preview .guest-panels{gap:6px;}
+body.dashboard-home #home-carousel.guest-preview .guest-panels h3{margin-bottom:5px;}
+body.dashboard-home #home-carousel.guest-preview .guest-panels>div:first-child{min-height:80px;}
+body.dashboard-home #home-carousel.guest-preview .guest-gauge{margin-top:6px;max-height:44px;max-width:88px;margin-inline:auto;}
+body.dashboard-home #home-carousel.guest-preview .guest-trend-chart{max-height:74px;}
+@media(min-width:901px){
+ #home-carousel[data-ready] .carousel-peek,
+ body.dashboard-home #home-carousel.guest-preview .guest-side{
+  display:flex;position:absolute;top:21%;width:31%;height:65%;min-height:0;max-height:none;
+  border-radius:13px;border:1px solid #d1e2d9;background:#FBF9F6;box-shadow:0 13px 24px -9px #24564B60;
+ }
+ #home-carousel[data-ready] .peek-left,
+ body.dashboard-home #home-carousel.guest-preview .guest-left{
+  left:2%;transform:perspective(900px) rotateY(9deg) rotate(-5deg);transform-origin:50% 50%;
+ }
+ #home-carousel[data-ready] .peek-right,
+ body.dashboard-home #home-carousel.guest-preview .guest-right{
+  right:2%;transform:perspective(900px) rotateY(-9deg) rotate(5deg);transform-origin:50% 50%;
+ }
+ #home-carousel[data-ready] .peek-left:is(:hover,:focus-visible){transform:perspective(900px) translateX(-3px) rotate(-3deg);}
+ #home-carousel[data-ready] .peek-right:is(:hover,:focus-visible){transform:perspective(900px) translateX(3px) rotate(3deg);}
+ #home-carousel[data-ready] .carousel-peek[hidden]{display:none!important;}
+ #home-carousel[data-ready] .carousel-orbit{display:block;}
+ body.dashboard-home #home-carousel.guest-preview::before{display:block;}
+ #home-carousel[data-ready] .peek-content,
+ body.dashboard-home #home-carousel.guest-preview .guest-practice{
+  width:55%;max-width:55%;padding:12px 10px;text-align:left;align-items:flex-start;
+ }
+ #home-carousel[data-ready] .peek-right .peek-content,
+ body.dashboard-home #home-carousel.guest-preview .guest-right .guest-practice{margin-left:auto;text-align:left;align-items:flex-start;}
+ #home-carousel[data-ready] .peek-title{font-size:14px;line-height:1.2;}
+ #home-carousel[data-ready] .peek-mini{display:grid;grid-template-columns:1fr;gap:5px;}
+ #home-carousel[data-ready] .peek-mini span{display:flex;align-items:center;justify-content:flex-start;gap:5px;background:#E3F1E9;text-align:left;font-size:10px;padding:5px 4px;}
+ #home-carousel[data-ready] .peek-mini svg{width:15px;height:15px;flex:none;}
+ #home-carousel[data-ready] .peek-steps{display:grid;gap:4px;background:none;margin:0;}
+ #home-carousel[data-ready] .peek-steps span{
+  display:flex;justify-content:flex-start;gap:5px;align-items:center;background:transparent;color:#174C45;
+  width:auto;height:auto;border-radius:0;font-size:10px;line-height:1.2;text-align:left;
+ }
+ #home-carousel[data-ready] .peek-steps span::before{content:"";width:9px;height:9px;border:1.5px solid #218D78;border-radius:50%;flex:none;background:#E4F2EA;}
+ #home-carousel[data-ready] .peek-steps span:first-child::before{background:#218D78;}
+ #home-carousel[data-ready] #dashboard .ops-layout{grid-template-columns:92px minmax(0,1fr);}
+ #home-carousel[data-ready] #dashboard .ops-sidebar{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;padding:8px 5px;}
+ #home-carousel[data-ready] #dashboard .ops-rail{display:grid;gap:2px;}
+ #home-carousel[data-ready] #dashboard .ops-rail a{flex-direction:row;justify-content:flex-start;min-height:28px;font-size:9px;text-align:left;padding:5px 3px;}
+ #home-carousel[data-ready] #dashboard .ops-rail a svg{width:14px;height:14px;}
+ #home-carousel[data-ready] #dashboard .ops-brand{display:inline-grid;}
+ #home-carousel[data-ready] #dashboard .metrics{grid-template-columns:repeat(4,minmax(0,1fr));}
+ #home-carousel[data-ready] #dashboard .metric{padding:6px;min-height:58px;font-size:10px;}
+ #home-carousel[data-ready] #dashboard .metric small{font-size:9px;line-height:1.2;}
+ body.dashboard-home #home-carousel.guest-preview .guest-ops{grid-template-columns:92px minmax(0,1fr);}
+ body.dashboard-home #home-carousel.guest-preview .guest-rail{display:flex;padding:8px 5px;gap:2px;font-size:10px;}
+}
+@media(max-width:900px){
+ body.dashboard-home #home-carousel,
+ body.dashboard-home #home-carousel.guest-preview{--home-window-width:min(100%,670px);--home-window-height:440px;}
+ #home-carousel[data-ready] .carousel-peek,
+ #home-carousel[data-ready] .carousel-orbit,
+ body.dashboard-home #home-carousel.guest-preview .guest-side,
+ body.dashboard-home #home-carousel.guest-preview::before{display:none;}
+}
+@media(max-width:640px){
+ body.dashboard-home #home-carousel,
+ body.dashboard-home #home-carousel.guest-preview{--home-window-height:460px;}
+ #home-carousel[data-ready] #dashboard .opsgrid{grid-template-columns:1fr;}
+ #home-carousel[data-ready] #dashboard .trend{grid-column:auto;}
+}
+@media(prefers-reduced-motion:reduce){
+ #home-carousel .carousel-peek{transition:none;}
+}
