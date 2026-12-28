@@ -60,6 +60,7 @@
     nav.classList.add('wii-permanent-nav');
     links.classList.add('wii-permanent-links');
     nav.querySelectorAll('.menu-toggle').forEach(button => button.remove());
+    const homePage = document.body.classList.contains('dashboard-home') && nav.classList.contains('home-nav');
     const current = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
     const svg = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
     const homeIcon = '<path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/>';
@@ -72,6 +73,14 @@
     links.id = 'site-links';
     links.setAttribute('aria-label', 'Main navigation');
 
+    if (homePage) {
+        const landing = document.createElement('a');
+        landing.href = '/';
+        landing.className = 'wii-landing-link';
+        landing.textContent = 'Home';
+        landing.setAttribute('aria-current', 'page');
+        links.appendChild(landing);
+    }
     const home = document.createElement('button');
     home.type = 'button';
     home.className = 'wii-home-toggle';
@@ -81,6 +90,11 @@
     home.setAttribute('aria-controls', 'wii-home-dropdown');
     home.setAttribute('aria-label', 'Home navigation');
     home.title = 'Click to open menu; double-click to return Home';
+    if (homePage) {
+        home.innerHTML = '<span>Tools</span>' + svg('<path d="m6 9 6 6 6-6"/>');
+        home.setAttribute('aria-label', 'Tools navigation');
+        home.title = 'Open tools menu';
+    }
     links.appendChild(home);
 
     const search = document.createElement('a');
@@ -90,6 +104,22 @@
     search.title = 'Search the knowledge base';
     if (current === '/reference') search.setAttribute('aria-current', 'page');
     links.appendChild(search);
+    if (homePage) {
+        if (document.body.dataset.homeAuth === 'signed-in') {
+            const action = document.createElement('button');
+            action.type = 'button';
+            action.className = 'wii-home-account';
+            action.textContent = 'Sign out';
+            action.addEventListener('click', () => signOut(action));
+            links.appendChild(action);
+        } else {
+            const action = document.createElement('a');
+            action.href = '/account';
+            action.className = 'wii-home-account';
+            action.textContent = 'Sign in';
+            links.appendChild(action);
+        }
+    }
 
     const panel = document.createElement('div');
     panel.id = 'wii-home-dropdown';
@@ -140,7 +170,7 @@
         if (focus) home.focus();
     }
     home.addEventListener('click', () => setOpen(panel.hidden));
-    home.addEventListener('dblclick', event => {
+    if (!homePage) home.addEventListener('dblclick', event => {
         event.preventDefault();
         setOpen(false);
         location.assign('/');

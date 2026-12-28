@@ -51,6 +51,12 @@ function activity(rows,now,active,error){
   const x=11+i*28, h1=57*d.received/peak,h2=57*d.resolved/peak
   return `<g><title>${esc(d.date)}: ${d.received} received, ${d.resolved} resolved</title><rect x="${x}" y="${67-h1}" width="9" height="${h1}" fill="#6fd2bd" rx="2"/><rect x="${x+11}" y="${67-h2}" width="9" height="${h2}" fill="#adc8e8" rx="2"/><text x="${x+10}" y="84" text-anchor="middle" font-size="9">${esc(d.label)}</text></g>`
  }).join('')
+ if(document.body.classList.contains('dashboard-home')){
+  const x=i=>20+i*60,y=n=>64-50*n/peak
+  const series=(field,color)=>`<polyline points="${days.map((d,i)=>x(i)+','+y(d[field])).join(' ')}" stroke="${color}" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`+days.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d[field])}" r="2.2" fill="${color}"><title>${esc(d.date)}: ${d[field]} ${field}</title></circle>`).join('')
+  chart.innerHTML=`<svg viewBox="0 0 400 86" role="img" aria-label="${esc(summary)}"><path d="M20 14H380M20 39H380M20 64H380" fill="none" stroke="#43736c" stroke-width=".7"/>${[0,1].map(v=>`<text x="3" y="${68-50*v}" font-size="8">${v?peak:0}</text>`).join('')}${series('received','#6fd2bd')}${series('resolved','#adc8e8')}${days.map((d,i)=>`<text x="${x(i)}" y="80" text-anchor="middle" font-size="9">${esc(d.label)}</text>`).join('')}</svg>`+(total?'':'<p>No timed activity in the last 7 days.</p>')
+  return
+ }
  chart.innerHTML=`<svg viewBox="0 0 210 91" role="img" aria-label="${esc(summary)}"><path d="M6 10H207M6 29H207M6 48H207M6 67H207" fill="none" stroke="#43736c" stroke-width=".7"/>${bars}</svg>`+(total?'':'<p>No timed activity in the last 7 days.</p>')
 }
 
@@ -82,6 +88,7 @@ function draw(){
  $('workChart').innerHTML=groups.map((group,i)=>{
   const name=team.value||teams[i],values=statuses.map(s=>group.filter(t=>t.status===s).length)
   const description=statuses.map((s,j)=>s+' '+values[j]).join(', ')
+  if(document.body.classList.contains('dashboard-home'))return `<div class="teamLine home-team-column" title="${description}" role="img" aria-label="${name}, ${group.length} tickets, ${description}"><b>${group.length}</b><div><span class="team-stack" style="height:${100*group.length/max}%">${values.map((n,j)=>n?`<i style="height:${100*n/group.length}%;background:${palette[j]}"></i>`:'').join('')}</span></div><span>${name}</span></div>`
   return `<div class="teamLine" title="${description}" role="img" aria-label="${name}, ${group.length} tickets, ${description}"><span>${name}</span><div>${values.map((n,j)=>n?`<i style="width:${100*n/max}%;background:${palette[j]}"></i>`:'').join('')}</div><b>${group.length}</b></div>`
  }).join('')
  $('gauges').innerHTML=sla.map(gauge).join('')
