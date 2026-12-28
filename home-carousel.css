@@ -204,3 +204,23 @@ body.dashboard-home > nav.home-nav {
 @media(prefers-reduced-motion:reduce){.wii-tile-inner{transition:none}}
 @container (min-width:791px){#home-carousel .roadmap-track{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#home-carousel .road-copy p{font-size:12px}}
 .peek-steps span{width:15px;height:15px;font-size:7px}
+
+/* Latest approved card reference: flat mint illustrations, forest teal middle
+   band, subtle column offsets, no separate More or flip label on card fronts. */
+.wii-learning-tiles{position:relative;isolation:isolate;width:var(--width);padding:clamp(24px,3.4vw,42px);margin:12px auto 36px;background:transparent;border-radius:0;overflow:hidden}
+.wii-learning-tiles::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,transparent 0 36%,#173E39 36% 70%,transparent 70% 100%);pointer-events:none}
+.wii-learning-tiles h2{font-size:clamp(24px,3vw,34px);margin:0 0 24px;letter-spacing:-.04em}
+.wii-tile-grid{max-width:1050px;margin-inline:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(13px,1.7vw,22px);align-items:start;grid-auto-rows:auto}
+.wii-tile,.wii-tile-guest{height:270px;margin:0;transform:none}
+.wii-tile-front,.wii-tile-back{padding:18px 15px;border:1px solid #ffffff18;border-radius:14px;box-shadow:0 5px 12px #173e3933;gap:10px}
+.wii-tile-front,.wii-tile-front:hover,.wii-tile-front:focus-visible{background:linear-gradient(145deg,#21796C,#185E59);color:#fff;transform:none;text-decoration:none}
+.wii-tile-front:hover{box-shadow:0 5px 15px #173e3955}
+.wii-tile-icon-panel{display:grid;place-items:center;width:118px;height:118px;max-width:100%;flex:none;background:#E0F2EB;border:1px solid #D9E9E3;border-radius:9px}
+.wii-tile-icon-panel svg{width:91px;height:91px;max-width:90%;filter:none}
+.wii-tile-name{font-size:clamp(18px,2vw,22px);line-height:1.25}
+.wii-tile-description{display:block;max-width:36ch;color:#F0FAF6;font-size:14px;font-weight:400;line-height:1.45}
+.wii-tile-back{background:linear-gradient(150deg,#245c54,#173E39)}
+@media(min-width:801px){.wii-tile-grid>:nth-child(3n+2){margin-top:12px}.wii-tile-grid>:nth-child(3n){margin-top:24px}}
+@media(max-width:800px){.wii-tile-grid>*{margin-top:0}}
+@media(max-width:600px){.wii-learning-tiles{padding:18px 10px}.wii-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wii-tile,.wii-tile-guest{height:252px}.wii-tile-front,.wii-tile-back{padding:12px 9px}.wii-tile-icon-panel{width:95px;height:95px}.wii-tile-icon-panel svg{width:78px;height:78px}.wii-tile-name{font-size:16px}.wii-tile-description{font-size:12px}}
+@media(max-width:340px){.wii-tile-grid{grid-template-columns:1fr}}
