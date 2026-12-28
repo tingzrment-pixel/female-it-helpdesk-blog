@@ -802,3 +802,15 @@ body.dashboard-home .wii-learning-tiles h2{margin-bottom:clamp(28px,4vw,52px);}
  body.dashboard-home .wii-learning-tiles{padding-block:38px 48px;}
  body.dashboard-home .wii-learning-tiles h2{margin-bottom:28px;}
 }
+
+/* Expose the original Home network backdrop outside the opaque mint panel.
+   External margins, not additional filled padding, create the two clear gaps. */
+body.dashboard-home .wii-learning-tiles{
+ margin-block:clamp(48px,6.5vw,90px) clamp(60px,7.5vw,108px);
+}
+body.dashboard-home.wii-network-background > main{
+ background:transparent!important;
+}
+@media(max-width:640px){
+ body.dashboard-home .wii-learning-tiles{margin-block:38px 52px;}
+}
