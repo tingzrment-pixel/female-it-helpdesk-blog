@@ -787,3 +787,18 @@ body.dashboard-home #home-carousel.guest-preview .guest-trend-chart{max-height:7
 @media(prefers-reduced-motion:reduce){
  #home-carousel .carousel-peek{transition:none;}
 }
+
+/* Give the Home Learning Path illustration its own generous breathing room.
+   Carousel dimensions, card sizes and palette remain unchanged. */
+body.dashboard-home #home-carousel,
+body.dashboard-home #home-carousel.guest-preview{padding-bottom:clamp(30px,3.6vw,48px);}
+body.dashboard-home .wii-learning-tiles{
+ padding-block:clamp(44px,5.8vw,78px) clamp(48px,6.4vw,88px);
+}
+body.dashboard-home .wii-learning-tiles h2{margin-bottom:clamp(28px,4vw,52px);}
+@media(max-width:640px){
+ body.dashboard-home #home-carousel,
+ body.dashboard-home #home-carousel.guest-preview{padding-bottom:30px;}
+ body.dashboard-home .wii-learning-tiles{padding-block:38px 48px;}
+ body.dashboard-home .wii-learning-tiles h2{margin-bottom:28px;}
+}
