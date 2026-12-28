@@ -534,3 +534,124 @@ body.dashboard-home .wii-learning-tiles .wii-tile-grid>:nth-child(4){--tile-ligh
 body.dashboard-home .wii-learning-tiles .wii-tile-guest-shell > a.wii-tile-guest{
  width:100%;height:100%;aspect-ratio:1;margin:0;position:relative;
 }
+
+/* Approved alternating mint medallions: repeat dark teal, mint and light mint. */
+body.dashboard-home .wii-learning-tiles .wii-tile-grid > * {
+ --tile-light:#C9F4E3;--tile-dark:#C9F4E3;--tile-ink:#103E35;--tile-outline:#84CDB3;
+}
+body.dashboard-home .wii-learning-tiles .wii-tile-grid > :is(:nth-child(1),:nth-child(4)){
+ --tile-light:#26594D;--tile-dark:#103E35;--tile-ink:#C9F4E3;--tile-outline:#84CDB3;
+}
+body.dashboard-home .wii-learning-tiles .wii-tile-grid > :is(:nth-child(2),:nth-child(5)){
+ --tile-light:#A7DFCA;--tile-dark:#84CDB3;--tile-ink:#103E35;--tile-outline:#C9F4E3;
+}
+body.dashboard-home .wii-learning-tiles .wii-tile-grid > :is(:nth-child(3),:nth-child(6)){
+ --tile-light:#E8FBF3;--tile-dark:#C9F4E3;--tile-ink:#103E35;--tile-outline:#84CDB3;
+}
+body.dashboard-home .wii-learning-tiles .wii-tile-front::before{background:var(--tile-outline);}
+body.dashboard-home .wii-learning-tiles .wii-tile-back{
+ background:linear-gradient(145deg,var(--tile-light),var(--tile-dark));
+ color:var(--tile-ink);border-color:var(--tile-outline);
+}
+body.dashboard-home .wii-learning-tiles .wii-tile-back :is(strong,p,a,.wii-tile-return){color:var(--tile-ink);}
+body.dashboard-home .wii-learning-tiles .wii-tile-back .wii-tile-return{border-color:currentColor;}
+body.dashboard-home .wii-learning-tiles .wii-tile-back :is(a,.wii-tile-return):focus-visible{outline-color:currentColor;}
+
+/* One compact frame for Dashboard, Practice and Helpdesk Roadmap.
+   Keep the carousel, including its two overlapping rear previews. */
+body.dashboard-home #home-carousel{
+ --home-window-width:min(74%,840px);
+ --home-window-height:440px;
+}
+#home-carousel[data-ready] .carousel-front{
+ width:var(--home-window-width);margin-inline:auto;
+}
+#home-carousel[data-ready] .carousel-front > section:not([hidden]){
+ box-sizing:border-box;height:var(--home-window-height);min-height:0;max-height:var(--home-window-height);
+ overflow:auto;scrollbar-width:thin;scrollbar-color:#94c6b5 transparent;
+ border:1px solid #c9ded5;border-radius:14px;
+ background:#fbf9f6;box-shadow:0 12px 24px #123d3538,0 3px 6px #123d3527;
+}
+#home-carousel[data-ready] .carousel-front > section[hidden]{display:none!important;}
+#home-carousel[data-ready] .carousel-front > section:focus-visible{outline:2px solid #08766a;outline-offset:3px;}
+#home-carousel[data-ready] #dashboard .ops-console{min-height:100%;border:0;border-radius:0;box-shadow:none;overflow:visible;}
+#home-carousel[data-ready] #dashboard .ops-main{padding:10px 12px;}
+#home-carousel[data-ready] #dashboard .opshead{gap:6px;margin-bottom:7px;}
+#home-carousel[data-ready] #dashboard .opscontrols select{padding:5px 7px;}
+#home-carousel[data-ready] #dashboard .metrics{gap:6px;}
+#home-carousel[data-ready] #dashboard .metric{padding:7px;min-height:66px;gap:3px;}
+#home-carousel[data-ready] #dashboard .metric b{font-size:clamp(21px,2.3vw,27px);}
+#home-carousel[data-ready] #dashboard .opsgrid{gap:7px;margin-top:8px;}
+#home-carousel[data-ready] #dashboard .panel{padding:8px;}
+#home-carousel[data-ready] #dashboard .panel p{margin:3px 0 7px;}
+#home-carousel[data-ready] #dashboard #workLegend{margin-bottom:6px;}
+#home-carousel[data-ready] #dashboard .home-team-column>div{height:68px;}
+#home-carousel[data-ready] #dashboard #gauges .dial svg{max-width:108px;margin:4px auto 2px;}
+#home-carousel[data-ready] #dashboard #activityChart svg{max-height:90px;}
+#home-carousel[data-ready] #dashboard #opssummary{margin-top:5px;padding-top:5px;}
+#home-carousel[data-ready] #dashboard .trend-legend{margin-top:5px;}
+#home-carousel[data-ready] #dashboard #activityChart{margin:4px 0 5px;}
+#home-carousel[data-ready] #practice-preview .preview-content{padding:14px;}
+#home-carousel[data-ready] #practice-preview .preview-heading{margin-bottom:10px;}
+#home-carousel[data-ready] #practice-preview .preview-grid{gap:7px;}
+#home-carousel[data-ready] #practice-preview .preview-tool{min-height:100px;padding:9px 6px;gap:5px;}
+#home-carousel[data-ready] #practice-preview .preview-tool svg{width:26px;height:26px;}
+#home-carousel[data-ready] #practice-preview .preview-automation{margin-top:9px;padding:9px;}
+#home-carousel[data-ready] #helpdesk-roadmap{padding:14px;}
+#home-carousel[data-ready] #helpdesk-roadmap .roadmap-action{margin:10px auto 12px;}
+#home-carousel[data-ready] #helpdesk-roadmap .roadmap-card{padding:12px;}
+/* Guest illustration uses the very same dimensions. */
+body.dashboard-home #home-carousel.guest-preview .guest-stage{position:relative;height:var(--home-window-height);}
+body.dashboard-home #home-carousel.guest-preview .guest-main{
+ box-sizing:border-box;position:relative;z-index:2;display:block;
+ width:var(--home-window-width);height:var(--home-window-height);
+ margin-inline:auto;overflow:auto;scrollbar-width:thin;scrollbar-color:#94c6b5 transparent;
+}
+body.dashboard-home #home-carousel.guest-preview .guest-ops{min-height:calc(var(--home-window-height) - 27px);}
+body.dashboard-home #home-carousel.guest-preview .guest-ops-content{padding:12px;}
+body.dashboard-home #home-carousel.guest-preview .guest-metrics{margin-block:6px;}
+body.dashboard-home #home-carousel.guest-preview .guest-metrics div{padding:6px;}
+body.dashboard-home #home-carousel.guest-preview .guest-panels>div{padding:8px;}
+body.dashboard-home #home-carousel.guest-preview .guest-panels>div:first-child{min-height:76px;}
+body.dashboard-home #home-carousel.guest-preview .guest-trend-chart{max-height:76px;}
+@media(min-width:1051px){
+ /* Same-sized, aligned cards; the outer edges remain clickable carousel previews. */
+ #home-carousel[data-ready] .carousel-peek,
+ body.dashboard-home #home-carousel.guest-preview .guest-side{
+  box-sizing:border-box;top:0;width:var(--home-window-width);height:var(--home-window-height);
+  min-height:0;max-height:none;transform:none;
+ }
+ #home-carousel[data-ready] .carousel-peek:hover,
+ #home-carousel[data-ready] .carousel-peek:focus-visible{transform:none;}
+ #home-carousel[data-ready] .peek-content,
+ body.dashboard-home #home-carousel.guest-preview .guest-practice{
+  width:clamp(95px,11vw,150px);max-width:24%;padding-inline:8px;
+ }
+ #home-carousel[data-ready] .peek-content{overflow-wrap:anywhere;}
+ #home-carousel[data-ready] .peek-steps{flex-wrap:wrap;background:none;justify-content:flex-start;}
+ #home-carousel[data-ready] .peek-mini span{font-size:9px;}
+}
+@container (min-width:720px){
+ #home-carousel[data-ready] #dashboard .opsgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);}
+ #home-carousel[data-ready] #dashboard .trend{grid-column:auto;display:block;}
+ #home-carousel[data-ready] #dashboard #activityChart{max-width:none;}
+}
+@container (min-width:620px) and (max-width:790px){
+ #home-carousel[data-ready] #helpdesk-roadmap .roadmap-track{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;min-height:0;
+ }
+ #home-carousel[data-ready] #helpdesk-roadmap .roadmap-track::before{display:none;}
+ #home-carousel[data-ready] #helpdesk-roadmap .road-stop a{min-height:66px;padding:5px 4px 5px 49px;}
+ #home-carousel[data-ready] #helpdesk-roadmap .road-node{left:3px;}
+}
+@media(max-width:1050px){
+ body.dashboard-home #home-carousel{--home-window-width:100%;--home-window-height:440px;}
+}
+@media(max-width:640px){
+ body.dashboard-home #home-carousel{--home-window-height:460px;}
+ #home-carousel[data-ready] #practice-preview .preview-content{padding:9px;}
+ #home-carousel[data-ready] #practice-preview .preview-tool{min-height:100px;}
+ body.dashboard-home #home-carousel.guest-preview .guest-ops{grid-template-columns:1fr;}
+ body.dashboard-home #home-carousel.guest-preview .guest-panels{grid-template-columns:repeat(2,minmax(0,1fr));}
+ body.dashboard-home #home-carousel.guest-preview .guest-panels>div:last-child{grid-column:1/-1;}
+}
