@@ -1,9 +1,38 @@
 (function () {
+    // Resume only the currently authenticated account. Do not store personal data in browser storage.
+    const resumeEligible = !/^\/(?:account|welcome)(?:\.html)?\/?$/.test(location.pathname);
+    let lastSaved = '', resumeTag = null, pending = Promise.resolve();
+    const currentScreen = () => location.pathname + location.search + location.hash;
+    const resumeReady = resumeEligible ? fetch('/auth/status',{credentials:'same-origin',cache:'no-store'}).then(async response => {
+        if(response.ok){const data=await response.json();if(data.signedIn)resumeTag=data.resumeTag||null;}
+    }).catch(()=>{}) : Promise.resolve();
+    function rememberScreen() {
+        if(!resumeEligible)return Promise.resolve();
+        const screen=currentScreen();
+        pending=pending.then(()=>resumeReady).then(async()=>{
+            if(!resumeTag||screen===lastSaved)return;
+            const response=await fetch('/auth/resume',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({screen,resumeTag}),keepalive:true});
+            if(response.ok)lastSaved=screen;
+            else if(response.status===401)resumeTag=null;
+        }).catch(()=>{});
+        return pending;
+    }
+    if(resumeEligible){
+        rememberScreen();
+        window.addEventListener('hashchange',rememberScreen);
+        window.addEventListener('popstate',rememberScreen);
+        // Carousel and reference paging change URL without a hashchange event.
+        for(const method of ['pushState','replaceState']){
+            const original=history[method];
+            history[method]=function(...args){const result=original.apply(this,args);rememberScreen();return result;};
+        }
+    }
     // Shared logout action also supports standalone practice interfaces.
     async function signOut(button) {
         if (button.disabled) return;
         button.disabled = true;
         try {
+            await rememberScreen();
             const response = await fetch('/auth/logout', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:'{}'});
             if (!response.ok) throw new Error('Sign out failed');
             location.assign('/');
