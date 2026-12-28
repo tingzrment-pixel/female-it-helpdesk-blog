@@ -6,7 +6,8 @@ const stages=[
  {name:'System',title:'Explore system administration',intro:'Start with directory administration. Practice user lifecycle, security groups, authentication, and Group Policy in the live DC01 environment. The remaining System curriculum is planned.',exercise:'Work through the Active Directory walkthrough with the interactive DC01 lab alongside the instructions.',href:'/active-directory-practice',label:'Start directory practice',resources:[['Active Directory practice','/active-directory-practice','Follow the guide and use the live lab on the same screen.'],['Virtual lab','/lab#directory','Open DC01 and explore the full fictional environment.'],['Microsoft Entra ID','/entra','Explore cloud identity and access.'],['PowerShell','/powershell/','Practice administration concepts.']]},
  {name:'Network',title:'Explore network infrastructure',intro:'The complete Network curriculum is planned. Use the existing fictional networking environment and walkthrough now.',exercise:'Compare connectivity and name resolution on a fictional client before investigating routing.',href:'/network',label:'Open network simulator',resources:[['Network simulator','/network','Explore network topology and connectivity.'],['DNS and DHCP troubleshooting','/dns-dhcp-troubleshooting','Practice isolating addressing and lookup issues.'],['Reference','/reference','Review networking support guides.']]},
  {name:'Security',title:'Explore secure IT operations',intro:'The complete Security curriculum is planned. Start with safe support practices and identity-related scenarios in the existing tools.',exercise:'Write a fictional ticket for unexpected MFA prompts. Record observed facts without credentials.',href:'/ticketing',label:'Open ticket simulator',resources:[['Security awareness','#module-security','Practice recognizing social engineering.'],['Microsoft Entra ID','/entra','Review cloud identity and access.'],['Reference','/reference','Explore incident and account support guidance.']]},
- {name:'DevOps',title:'Explore automation and delivery',intro:'The complete DevOps curriculum is planned. Build a foundation in command-line skills and automation using the existing study tools.',exercise:'Practice a read-only diagnostic command and describe how repeatable checks can help a support team.',href:'/powershell/',label:'Open PowerShell practice',resources:[['Command-line fundamentals','#module-cli','Review shell and scripting basics.'],['PowerShell','/powershell/','Explore introductory automation.'],['Practice hub','/practice','Browse the existing learning tools.']]}
+ {name:'DevOps',title:'Explore automation and delivery',intro:'The complete DevOps curriculum is planned. Build a foundation in command-line skills and automation using the existing study tools.',exercise:'Practice a read-only diagnostic command and describe how repeatable checks can help a support team.',href:'/powershell/',label:'Open PowerShell practice',resources:[['Command-line fundamentals','#module-cli','Review shell and scripting basics.'],['PowerShell','/powershell/','Explore introductory automation.'],['Practice hub','/practice','Browse the existing learning tools.']]},
+ {name:'AI',title:'AI for IT support',intro:'Learn how AI can assist IT support while keeping people in control. Start with fundamentals, prompting, verification and privacy.',exercise:'Use the fictional AI practice exercises below. Review a suggested troubleshooting response before acting.',href:'#ai-practice',label:'Open AI practice',resources:[]}
 ];
 const levels=[['Beginner','Understand technology'],['Intermediate','Explore enterprise operations'],['Advanced','Apply your knowledge']];
 const storageKey='wii.fundamentals.v1', oldKey='wii.learning.v1';
@@ -84,27 +85,41 @@ function update(){
  const count=modules.filter(m=>state[m.id]).length;
  $('count').textContent=count+' of 15 modules complete';$('fill').style.width=(count/15*100)+'%';$('fill').setAttribute('aria-valuenow',String(count));
  $('fund-progress').textContent=count+' of 15 modules complete · Self-paced practice';
- $('side-progress').textContent=stageIndex===0?count+' of 15 modules complete':stageIndex===1?'Directory administration available':'Full curriculum planned';
- stageLinks.forEach((a,i)=>{a.toggleAttribute('aria-current',i===stageIndex);if(i===stageIndex)a.setAttribute('aria-current','step');a.querySelector('small').textContent=i===0?(count===15?'Complete':count+' of 15 complete'):'Explore existing tools'});
+ $('side-progress').textContent=stageIndex===0?count+' of 15 modules complete':stageIndex===1?'Directory administration available':stageIndex===5?'AI starter lessons available':'Full curriculum planned';
+ stageLinks.forEach((a,i)=>{a.toggleAttribute('aria-current',i===stageIndex);if(i===stageIndex)a.setAttribute('aria-current','step');a.querySelector('small').textContent=i===0?(count===15?'Complete':count+' of 15 complete'):i===5?'AI starter lessons':'Explore existing tools'});
  levelUI.forEach(({progress},i)=>progress.textContent=modules.slice(i*5,i*5+5).filter(m=>state[m.id]).length+' / 5');
  modulesUI.forEach(ui=>ui.refresh());
  $('next').hidden=stageIndex!==0;
  $('next').textContent=count===15?'Explore System →':'Continue learning →';
 }
+const aiLessons=[
+ ['AI fundamentals','Generative AI predicts and produces content from patterns. It can produce convincing but incorrect answers and does not replace verified documentation.','A fictional AI assistant claims that a DNS issue requires reinstalling Windows. What should you do?','Check the symptoms, test name resolution and consult trusted documentation before considering any disruptive change.'],
+ ['Prompt engineering','Give the assistant a goal, fictional context, constraints and a requested output format. Never provide actual credentials or personal ticket data.','Write a prompt requesting read-only checks for a fictional PC that cannot reach an internal website.','Ask for ordered read-only checks, expected observations and conditions for escalation.'],
+ ['AI-assisted ticket triage','Use AI to help summarize incidents, suggest categories and draft updates. The technician remains responsible for priority, accuracy and approval.','A fictional employee cannot open email, but colleagues can. Draft a ticket summary.','Separate observed facts from hypotheses, record impact and propose the next non-destructive check.'],
+ ['Verify AI recommendations','Confirm commands, paths, permissions and effects using vendor documentation and an authorized sandbox.','An AI response recommends deleting all DNS records to fix one lookup. How should you respond?','Reject the blanket change. Inspect the affected record and compare with a known working configuration.'],
+ ['Responsible AI and privacy','Protect sensitive data, respect permissions and disclose relevant limitations. Treat pasted logs and AI output as untrusted.','A colleague asks you to paste a real employee password into a public chatbot.','Decline, use a fictional example, follow organizational policy and report exposure through the approved process.']
+];
+function renderAI(){
+ const container=el('div','stage-resources');container.id='ai-practice';
+ $('stage-preview').append(el('h3','','AI starter lessons'),el('p','','Five self-paced fictional exercises. This is a study guide, not a live AI integration. Complete each exercise mentally or in your own notes.'),container);
+ aiLessons.forEach(([title,concept,task,answer],i)=>{const d=el('details','level');d.append(el('summary','',String(i+1).padStart(2,'0')+' · '+title));const body=el('div','studybody');body.append(el('h4','','Understand'),el('p','',concept),el('h4','','Practise'),el('p','',task));const check=el('details','compare');check.append(el('summary','','Compare your answer'),el('p','',answer));body.append(check);d.append(body);container.append(d);});
+ $('stage-preview').append(el('p','','Your existing 15-module IT Fundamentals progress remains unchanged. AI exercises do not alter that progress meter.'));
+}
 function showStage(i,focus){
  stageIndex=i;activeModule=null;
  const s=stages[i];$('step').textContent='Stage 0'+(i+1)+' · '+s.name;$('title').textContent=s.title;$('intro').textContent=s.intro;$('exercise').textContent=s.exercise;
- $('tool').href=s.href;$('tool').textContent=s.label+' ↗';
+ $('tool').href=s.href;$('tool').textContent=s.label+(i===5?' →':' ↗');$('tool').target=i===5?'_self':'_blank';
  $('fundamentals').hidden=i!==0;$('legacy').hidden=i!==0;$('stage-preview').hidden=i===0;
  $('stage-preview').replaceChildren();
- if(i){const page=el('div','stage-resources');s.resources.forEach(([title,href,desc])=>{const a=el('a','',title+' →');a.href=href;const sub=el('span','',desc);a.append(sub);page.append(a)});$('stage-preview').append(el('h3','','Available practice'),page)}
+ if(i===5){renderAI();}else if(i){const page=el('div','stage-resources');s.resources.forEach(([title,href,desc])=>{const a=el('a','',title+' →');a.href=href;const sub=el('span','',desc);a.append(sub);page.append(a)});$('stage-preview').append(el('h3','','Available practice'),page)}
  update();if(focus){$('title').focus({preventScroll:true});$('lesson').scrollIntoView({block:'start'})}document.dispatchEvent(new Event('wii-lesson-change'));
 }
 function openModule(id,focus){const ui=modulesUI.get(id);if(!ui)return;showStage(0,false);ui.d.parentElement.open=true;ui.d.open=true;activeModule=modules.find(m=>m.id===id);$('exercise').textContent=activeModule.practice;$('tool').href=activeModule.link;$('tool').textContent=activeModule.linkLabel+' ↗';document.dispatchEvent(new Event('wii-lesson-change'));if(focus){ui.d.querySelector('summary').focus({preventScroll:true});ui.d.scrollIntoView({block:'start'})}}
-function navigate(focus){const hash=location.hash;let m=hash.match(/^#stage-([1-5])$/);if(m){showStage(Number(m[1])-1,focus);return}
+function navigate(focus){const hash=location.hash;let m=hash.match(/^#stage-([1-6])$/);if(m){showStage(Number(m[1])-1,focus);return}
  m=hash.match(/^#module-([a-z]+)$/);if(m&&modulesUI.has(m[1])){openModule(m[1],focus);return}
  if(!focus)showStage(0,false);
 }
+$('tool').addEventListener('click',e=>{if(stageIndex===5){e.preventDefault();$('ai-practice')?.scrollIntoView({block:'start'});}});
 $('next').onclick=()=>{const n=modules.find(m=>!state[m.id]);if(!n){location.hash='stage-2';return}const target='#module-'+n.id;if(location.hash===target)openModule(n.id,true);else location.hash=target};
 const legacyCases=[...document.querySelectorAll('[data-case]')];function tally(){$('studied').textContent=legacyCases.filter(c=>c.checked).length+' of '+legacyCases.length+' cases practiced · Optional study'}
 let pendingOld={};

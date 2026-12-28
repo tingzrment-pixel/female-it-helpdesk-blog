@@ -181,3 +181,26 @@ body.dashboard-home > nav.home-nav {
 @media (min-width:1450px) {
   #home-carousel[data-ready] .carousel-front {width:78%;}
 }
+
+/* Six learning cards; independent of the carousel and its controls. */
+.wii-learning-tiles{width:var(--width);margin:12px auto 36px;padding:clamp(18px,3vw,36px);background:#E0F2EB;border-radius:18px}
+.wii-learning-tiles h2{text-align:center;font-size:clamp(24px,3vw,36px);letter-spacing:-.04em;color:#173E39;margin:0 0 24px}
+.wii-tile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,22px)}
+.wii-tile,.wii-tile-guest{height:240px;min-width:0;perspective:1100px}
+.wii-tile-inner{height:100%;position:relative;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.75,.25,1)}
+.wii-tile.is-flipped .wii-tile-inner{transform:rotateY(180deg)}
+.wii-tile-front,.wii-tile-back{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;border-radius:15px;border:1px solid #ffffff38;box-shadow:0 12px 20px -8px #173e3950,0 3px 5px #173e3915;background:radial-gradient(ellipse at 50% 15%,#39988a,transparent 67%),linear-gradient(145deg,#21796C,#18564f);color:white;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;width:100%;max-width:none}
+.wii-tile-front:hover,.wii-tile-front:focus-visible{color:white;background:radial-gradient(ellipse at 50% 15%,#39988a,transparent 67%),linear-gradient(145deg,#21796C,#18564f);text-decoration:none}
+.wii-tile-guest{position:relative}
+.wii-tile-front svg{width:min(100%,160px);height:126px;filter:drop-shadow(0 9px 5px #0e403d55)}
+.wii-tile-name{font-size:clamp(16px,2vw,23px);font-weight:700;letter-spacing:-.035em}
+.wii-tile-arrow,.wii-tile-return{position:absolute;right:12px;bottom:12px;border:1px solid #C8EAE0;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;color:white;background:transparent;padding:0}
+.wii-tile-back{transform:rotateY(180deg);background:linear-gradient(150deg,#245c54,#173E39);text-align:left;align-items:flex-start}
+.wii-tile-back strong{font-size:21px;color:#C8EAE0}.wii-tile-back p{color:#E0F2EB;font-size:15px;line-height:1.5}
+.wii-tile-back a{color:white;text-decoration:underline;text-underline-offset:4px;margin-bottom:16px}
+.wii-tile-front:focus-visible,.wii-tile-back a:focus-visible,.wii-tile-return:focus-visible{outline:3px solid #F0C9A8;outline-offset:-4px}
+@media(max-width:600px){.wii-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wii-tile,.wii-tile-guest{height:210px}.wii-tile-front svg{height:100px}.wii-tile-front,.wii-tile-back{padding:12px}.wii-tile-back strong{font-size:17px}.wii-tile-back p,.wii-tile-back a{font-size:13px}}
+@media(max-width:340px){.wii-tile-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.wii-tile-inner{transition:none}}
+@container (min-width:791px){#home-carousel .roadmap-track{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#home-carousel .road-copy p{font-size:12px}}
+.peek-steps span{width:15px;height:15px;font-size:7px}

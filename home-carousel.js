@@ -11,7 +11,7 @@
   const thumbnails = [
     '<span class="peek-bars" aria-hidden="true"><i style="--h:35%"></i><i style="--h:68%"></i><i style="--h:45%"></i><i style="--h:90%"></i><i style="--h:61%"></i></span><small>Live ticket metrics</small>',
     '<span class="peek-mini" aria-hidden="true">'+toolIcons+'</span>',
-    '<span class="peek-steps" aria-hidden="true"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span></span><small>Five learning stages</small>'
+    '<span class="peek-steps" aria-hidden="true"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span></span><small>Six learning stages</small>'
   ];
   let active = 0;
   const modulo = i => (i+slides.length)%slides.length;

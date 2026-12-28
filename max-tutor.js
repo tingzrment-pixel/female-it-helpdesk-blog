@@ -59,6 +59,7 @@ const stage=()=>{
   if(i===1)return stages[2];
   if(i===2)return ['Network fundamentals','Check physical link, IP configuration, gateway, DNS and the target service. Compare with a known working client.','A client can reach the service IP but fails name resolution.','Test name resolution and DNS configuration.'];
   if(i===3)return stages[3];
+  if(i===5)return ['AI for IT support','Use AI for fictional ticket summaries, clear prompts and read-only troubleshooting suggestions. Verify output against trusted documentation and protect credentials and personal data.','An AI assistant suggests a destructive fix for one DNS lookup.','Reject the unsupported change; verify the symptom and consult trusted documentation.'];
   return ['DevOps foundations','Learn shell basics, repeatable diagnostics, version control and safe change processes.','Start with a read-only command and verify the result.','Prefer inspection before state changes.'];
  }
  return stages[Number(text('#step').match(/\d+/)?.[0]||1)-1]||stages[0]
