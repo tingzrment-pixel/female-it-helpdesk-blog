@@ -219,7 +219,8 @@ body.dashboard-home > nav.home-nav {
 .wii-tile-name{font-size:clamp(18px,2vw,22px);line-height:1.25}
 .wii-tile-description{display:block;max-width:36ch;color:#F0FAF6;font-size:14px;font-weight:400;line-height:1.45}
 .wii-tile-back{background:linear-gradient(150deg,#245c54,#173E39)}
-@media(min-width:801px){.wii-tile-grid>:nth-child(3n+2){margin-top:18px}.wii-tile-grid>:nth-child(3n){margin-top:36px}}
+/* Desktop tiles share the same top and bottom baseline within each row. */
+@media(min-width:801px){.wii-tile-grid>*{margin-top:0}}
 @media(max-width:800px){.wii-tile-grid>*{margin-top:0}}
 @media(max-width:600px){.wii-learning-tiles{padding:18px 10px}.wii-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;row-gap:24px}.wii-tile,.wii-tile-guest{height:252px}.wii-tile-front,.wii-tile-back{padding:12px 9px}.wii-tile-icon-panel{width:95px;height:95px}.wii-tile-icon-panel svg{width:78px;height:78px}.wii-tile-name{font-size:16px}.wii-tile-description{font-size:12px}}
 @media(max-width:340px){.wii-tile-grid{grid-template-columns:1fr}}
