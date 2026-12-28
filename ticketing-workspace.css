@@ -162,3 +162,10 @@ main.ticket-main {padding:0 24px 22px;min-width:0;max-width:1700px;width:100%;ma
 #kb-pages button[aria-current="page"],#kb-pages button:not(:disabled):hover{background:#127569;color:white;border-color:#127569}
 #kb-pages button:disabled{opacity:.45;cursor:default}
 #knowledge-base a:focus-visible,#kb-pages button:focus-visible{outline:2px solid #127569;outline-offset:2px}
+
+/* Favorites shares the original knowledge-base table and pagination. */
+#kb-table .kb-star{display:inline-flex;align-items:center;justify-content:center;margin-left:5px;width:28px;height:28px;border:1px solid transparent;border-radius:6px;background:transparent;color:#54736a;font-size:19px;padding:0;cursor:pointer;vertical-align:middle}
+#kb-table .kb-star[aria-pressed="true"]{color:#9b6508;background:#fff5dc}
+#kb-table .kb-star:hover,#kb-table .kb-star:focus-visible{border-color:#127569;outline:2px solid #127569;outline-offset:1px}
+#kb-table th:first-child{width:142px}
+#kb-browse-all{font-weight:650;color:#127569;text-decoration:underline;text-underline-offset:3px}

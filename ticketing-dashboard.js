@@ -2,28 +2,45 @@
   const $=id=>document.getElementById(id);
   if(!$('dashboard'))return;
   const desk=window.WiiDesk;
-  let rows=[],dashboard=false;
+  let rows=[],dashboard=false,favoritesView=false;
   const clock=new Intl.DateTimeFormat('en-CA',{hour:'numeric',minute:'2-digit'});
   const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
   const timed=t=>Number.isFinite(Number(t.createdAt))&&Number(t.createdAt)>0&&Number.isFinite(new Date(Number(t.createdAt)).getTime());
   const rank=t=>{const p=desk.priority(t);return p>=1&&p<=4?p:3};
   function applyView(focus=false){
     dashboard=location.hash==='#dashboard';
+    const nextFavorites=location.hash==='#favorites'&&!!$('knowledge-base');
     const kb=location.hash==='#knowledge-base'&&!!$('knowledge-base');
-    $('dashboard').hidden=!dashboard;$('tickets').hidden=dashboard||kb;
-    if($('knowledge-base'))$('knowledge-base').hidden=!kb;
-    for(const [id,active] of [['ticket-nav-dashboard',dashboard],['ticket-nav-tickets',!dashboard&&!kb],['ticket-nav-kb',kb]]){
+    if(nextFavorites!==favoritesView){kbPage=1;$('kb-search').value='';}
+    favoritesView=nextFavorites;
+    const guideView=kb||favoritesView;
+    if(guideView){
+      $('kb-title-text').textContent=favoritesView?'Favorites':'Knowledge Base';
+      $('kb-subtitle').textContent=favoritesView?'Your starred knowledge base articles.':'Find troubleshooting guides and linked references for your practice tickets.';
+      $('kb-browse-all').hidden=!favoritesView;
+    }
+    $('dashboard').hidden=!dashboard;$('tickets').hidden=dashboard||guideView;
+    if($('knowledge-base'))$('knowledge-base').hidden=!guideView;
+    for(const [id,active] of [['ticket-nav-dashboard',dashboard],['ticket-nav-tickets',!dashboard&&!guideView],['ticket-nav-kb',kb],['ticket-nav-favorites',favoritesView]]){
       const a=$(id);if(!a)continue;if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
     }
-    if(dashboard)render();if(kb)loadKnowledgeBase();
-    if(focus){const sidebar=document.querySelector('.ticket-sidebar');sidebar?.classList.remove('is-open');$('ticket-menu').setAttribute('aria-expanded','false');$(kb?'kb-heading':dashboard?'dashboard-heading':$('editor').hidden?'tickets-heading':'caption').focus()}
+    if(dashboard)render();if(guideView){if(kbRows)paintKb();else loadKnowledgeBase();}
+    if(focus){const sidebar=document.querySelector('.ticket-sidebar');sidebar?.classList.remove('is-open');$('ticket-menu').setAttribute('aria-expanded','false');$(guideView?'kb-heading':dashboard?'dashboard-heading':$('editor').hidden?'tickets-heading':'caption').focus()}
   }
   function showTickets(){
-    if(['#dashboard','#knowledge-base'].includes(location.hash))location.hash='#tickets';
+    if(['#dashboard','#knowledge-base','#favorites'].includes(location.hash))location.hash='#tickets';
     applyView();
   }
   // Read the current, authenticated WII reference page rather than duplicating a catalogue.
   let kbRows=null,kbLoading=false,kbPage=1;
+  const favoriteKey='wii-kb-favorites-v1';
+  let favorites=new Set();
+  try{const stored=JSON.parse(localStorage.getItem(favoriteKey)||'[]');if(Array.isArray(stored))favorites=new Set(stored.filter(id=>typeof id==='string'&&/^KB-[0-9]{3}$/.test(id)));}catch{}
+  function toggleFavorite(id){
+    const next=new Set(favorites);if(next.has(id))next.delete(id);else next.add(id);
+    try{localStorage.setItem(favoriteKey,JSON.stringify([...next]));}catch{ /* Keep usable for this page if storage is blocked. */ }
+    favorites=next;
+  }
   const kbEl=(tag,text,cls)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node};
   function sourceName(host){
     if(host==='youtu.be'||host==='youtube.com'||host.endsWith('.youtube.com'))return 'YouTube';
@@ -46,7 +63,9 @@
       const subject=subjectNode.textContent.trim();if(!subject)continue;
       const sources=[],hrefs=new Set();
       for(const link of detail.querySelectorAll('a[href]')){
-        let u;try{u=new URL(link.getAttribute('href'));}catch{continue;}
+        const raw=link.getAttribute('href');
+        if(raw==='/helpdesk-ticket-practice'&&!hrefs.has(raw)){hrefs.add(raw);sources.push({label:'WII',url:raw,title:link.textContent.trim()});continue;}
+        let u;try{u=new URL(raw);}catch{continue;}
         if(u.protocol!=='https:'||u.username||u.password||hrefs.has(u.href))continue;
         hrefs.add(u.href);sources.push({label:sourceName(u.hostname),url:u.href,title:link.textContent.trim()});
       }
@@ -65,19 +84,24 @@
   function paintKb(){
     if(!kbRows)return;
     const q=$('kb-search').value.trim().toLowerCase();
-    const rows=kbRows.filter(g=>[g.id,g.id.replace('-',''),g.subject,...g.sources.map(x=>x.label),g.creator].some(v=>v.toLowerCase().includes(q)));
+    const catalogue=favoritesView?kbRows.filter(g=>favorites.has(g.id)):kbRows;
+    const rows=catalogue.filter(g=>[g.id,g.id.replace('-',''),g.subject,...g.sources.map(x=>x.label),g.creator].some(v=>v.toLowerCase().includes(q)));
     const size=Number($('kb-page-size').value)||15,max=Math.max(1,Math.ceil(rows.length/size));
     kbPage=Math.min(max,Math.max(1,kbPage));
     $('kb-list').replaceChildren();
     for(const g of rows.slice((kbPage-1)*size,kbPage*size)){
       const row=kbEl('tr'),id=kbEl('td'),subject=kbEl('td'),source=kbEl('td'),author=kbEl('td',g.creator,'kb-author'),labels=kbEl('div',null,'kb-source');
       const href='/reference#'+g.id;id.append(kbLink(g.id,href));subject.append(kbLink(g.subject,href));
+      const saved=favorites.has(g.id),star=kbEl('button',saved?'★':'☆','kb-star');
+      star.type='button';star.setAttribute('aria-pressed',String(saved));star.setAttribute('aria-label','Favorite '+g.id);star.title=saved?'Remove from Favorites':'Add to Favorites';
+      star.addEventListener('click',()=>{toggleFavorite(g.id);paintKb();const buttons=$('kb-list').querySelectorAll('button');const target=[...buttons].find(b=>b.getAttribute('aria-label')==='Favorite '+g.id);if(target)target.focus();else $('kb-heading').focus();});
+      id.append(star);
       if(g.sources.length)for(const s of g.sources)labels.append(kbLink(s.label,s.url,s.title));
       else labels.append(kbEl('span','WII guide'));
       source.append(labels);row.append(id,subject,source,author);$('kb-list').append(row);
     }
-    if(!rows.length)kbMessage('No articles match your search.');
-    $('kb-total').textContent=rows.length+(rows.length===1?' article':' articles')+' total'+(rows.length!==kbRows.length?' · '+kbRows.length+' in catalogue':'');
+    if(!rows.length)kbMessage(favoritesView&&!catalogue.length?'No favorites yet. Browse the Knowledge Base and select a star to save an article.':'No articles match your search.');
+    $('kb-total').textContent=rows.length+(rows.length===1?' article':' articles')+' total'+(rows.length!==catalogue.length?' · '+catalogue.length+' in '+(favoritesView?'Favorites':'catalogue'):'');
     const pages=$('kb-pages');pages.replaceChildren();
     function control(label,n,disabled=false,current=false,aria=''){
       const b=kbEl('button',label);b.type='button';b.disabled=disabled;b.setAttribute('aria-label',aria||'Page '+n);if(current)b.setAttribute('aria-current','page');
