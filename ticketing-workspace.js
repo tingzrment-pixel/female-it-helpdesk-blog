@@ -60,11 +60,6 @@
     $('new-ticket').setAttribute('aria-expanded',String(!intro.hidden));
     if(!intro.hidden)$('generate').focus()
   };
-  $('ticket-settings').onclick=()=>{
-    window.WiiTicketDashboard?.showTickets();
-    if($('ticket-queue').hidden){info('Settings',[el('p','Return to the ticket queue to change the number of rows shown per page.')]);return}
-    $('ticket-page-size').scrollIntoView({block:'nearest'});$('ticket-page-size').focus()
-  };
   // Export is local only, with spreadsheet-formula prefixes neutralized.
   const csvCell=v=>{let s=String(v??'');if(/^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
   const csv=rows=>[['Ticket ID','Subject','Requester','Priority','Request Date','Status'],...rows.map(t=>['HD-'+t.id,t.title,requester(t),'P'+priority(t)+' '+ranks[priority(t)-1],validTime(t)?new Date(Number(t.createdAt)).toISOString():'Not recorded',ticketStatus(t)])].map(row=>row.map(csvCell).join(',')).join('\r\n');

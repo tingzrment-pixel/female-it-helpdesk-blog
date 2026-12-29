@@ -169,3 +169,40 @@ main.ticket-main {padding:0 24px 22px;min-width:0;max-width:1700px;width:100%;ma
 #kb-table .kb-star:hover,#kb-table .kb-star:focus-visible{border-color:#127569;outline:2px solid #127569;outline-offset:1px}
 #kb-table th:first-child{width:142px}
 #kb-browse-all{font-weight:650;color:#127569;text-decoration:underline;text-underline-offset:3px}
+
+/* User-customizable sidebar and workspace settings. */
+.ticket-sidebar{gap:13px;padding-top:19px;min-height:0;height:100dvh}
+.ticket-menu-heading{margin:0 11px;font:750 17px/1.3 system-ui;color:#234b41;letter-spacing:-.02em}
+.ticket-side-main{display:grid;gap:3px}
+.ticket-side-nav{gap:12px}
+.ticket-sidebar .side-link{min-height:38px;padding:8px 10px}
+.ticket-custom-category span{overflow-wrap:anywhere}
+body.wii-ticketing .ticket-shell{background:var(--wii-ticket-theme,#eef4f1);background-size:cover;background-position:center;background-attachment:fixed}
+body.wii-ticketing .ticket-shell.has-wallpaper{background-image:linear-gradient(#eef4f17d,#eef4f17d),var(--wii-ticket-wallpaper);background-size:cover;background-position:center}
+.ticket-personal-dialog{box-sizing:border-box;width:min(670px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #b9d5cb;border-radius:15px;background:#fff;color:#243b39;box-shadow:0 18px 55px #123b3750;overflow:auto}
+.ticket-personal-dialog::backdrop{background:#143b3766}
+.ticket-personal-dialog .personal-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #dce8e1;background:#fff;margin:0}
+.ticket-personal-dialog h2{font-size:21px;margin:0;color:#173b37}
+.ticket-personal-dialog h3{font-size:16px;margin:0 0 8px;color:#173b37}
+.ticket-personal-dialog .personal-body{padding:18px 20px;display:grid;gap:16px}
+.ticket-personal-dialog p{font-size:13px;color:#526a63;margin:0 0 8px;max-width:none}
+.ticket-personal-dialog .personal-section{padding:15px;border:1px solid #d6e5de;border-radius:10px;background:#f7faf8}
+.ticket-personal-dialog .personal-form{display:grid;gap:10px;margin-top:10px}
+.ticket-personal-dialog label{display:grid;gap:5px;font-weight:650;font-size:13px;color:#294d45}
+.ticket-personal-dialog input,.ticket-personal-dialog select,.ticket-personal-dialog textarea{width:100%;min-width:0;border:1px solid #bcd1ca;border-radius:8px;padding:9px 11px;background:white;color:#243b39;font:14px/1.4 system-ui}
+.ticket-personal-dialog input[type=color]{width:75px;height:40px;padding:4px}
+.ticket-personal-dialog textarea{resize:vertical}
+.ticket-personal-dialog button{padding:8px 12px;border-radius:8px;border:1px solid #bcd1ca;color:#17685c;background:white;font:600 13px/1.3 system-ui;cursor:pointer}
+.ticket-personal-dialog button.solid{background:#127569;color:white;border-color:#127569}
+.ticket-personal-dialog button:disabled{opacity:.45;cursor:not-allowed}
+.ticket-personal-dialog button:focus-visible,.ticket-personal-dialog input:focus-visible,.ticket-personal-dialog select:focus-visible,.ticket-personal-dialog textarea:focus-visible{outline:2px solid #127569;outline-offset:2px}
+.personal-order{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.personal-order li{display:flex;align-items:center;gap:8px;background:white;border:1px solid #dce7e2;border-radius:8px;padding:6px;min-width:0}
+.personal-order li.drag-over{outline:2px solid #127569}
+.personal-order li .category-label{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650}
+.personal-order li .drag-handle{color:#718d82;cursor:grab}
+.personal-order li button{flex:none;padding:6px 8px}
+.personal-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ticket-personal-dialog .personal-status{font-weight:650;color:#17685c;overflow-wrap:anywhere}
+.ticket-personal-dialog .personal-status[data-error="true"]{color:#9a312a}
+@media(max-width:760px){.ticket-sidebar{height:auto;min-height:0;gap:8px 12px;padding:12px 15px}.ticket-menu-heading{align-self:center;margin:0}.ticket-side-main{grid-template-columns:repeat(2,minmax(0,1fr))}.ticket-personal-dialog .personal-body{padding:12px}.ticket-personal-dialog .personal-section{padding:10px}.personal-order li{gap:5px}.personal-order li button{padding:6px}.ticket-shell.has-wallpaper{background-attachment:scroll}}

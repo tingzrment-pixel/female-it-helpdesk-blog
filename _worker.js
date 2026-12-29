@@ -38,10 +38,26 @@ function profile(data){const job=typeof data.job_title==='string'?data.job_title
 async function saveProfile(db,uid,data){const [job,country]=profile(data);await db.prepare('INSERT INTO user_profiles(uid,job_title,country,created_at) VALUES(?,?,?,?) ON CONFLICT(uid) DO NOTHING').bind(uid,job,country,now()).run();}
 async function verifyEmail(env,idToken,site){await firebase(env,'sendOobCode',{requestType:'VERIFY_EMAIL',idToken,continueUrl:site+'/account'});}
 async function authApi(req,env,url){const db=env.WII_ACCOUNTS;const path=url.pathname;
+ if(path==='/auth/ticket-settings-key'&&req.method==='GET'){const active=await session(req,db);if(!active)return json(401,{message:'Sign in required.'});return json(200,{key:await hash('wii-ticket-settings:'+active.uid)});}
  if(path==='/auth/status'&&req.method==='GET'){const active=await session(req,db);return json(200,{signedIn:!!active,...(active?{resumeTag:await resumeTag(req)}:{})});}
  if(req.method!=='POST'||req.headers.get('origin')!==url.origin)return json(403,{message:'Request not allowed.'});
  let data;try{data=await readJson(req);}catch{return json(400,{message:'Invalid request.'});}
  try{
+  if(path==='/auth/ticket-feedback'){
+   const active=await session(req,db);if(!active)return json(401,{message:'Sign in before sending feedback.'});
+   const kind=typeof data.kind==='string'?data.kind:'';
+   const subject=typeof data.subject==='string'?data.subject.trim():'';
+   const message=typeof data.message==='string'?data.message.trim():'';
+   if(!['feedback','complaint','bug'].includes(kind)||!subject||subject.length>100||!message||message.length>1500)return json(400,{message:'Choose a feedback type and enter a subject and message within the limits.'});
+   const sender=await hash('wii-ticket-feedback:'+active.uid),id=crypto.randomUUID(),ts=now();
+   // Private account database only; no public query endpoint. Pseudonymous rate-limit key.
+   await db.prepare('CREATE TABLE IF NOT EXISTS ticket_feedback (id TEXT PRIMARY KEY, sender_hash TEXT NOT NULL, kind TEXT NOT NULL, subject TEXT NOT NULL, message TEXT NOT NULL, created_at INTEGER NOT NULL)').run();
+   await db.prepare('CREATE INDEX IF NOT EXISTS ticket_feedback_sender_time ON ticket_feedback(sender_hash,created_at)').run();
+   // One SQL statement ensures concurrent submissions obey the same daily cap.
+   const result=await db.prepare('INSERT INTO ticket_feedback (id,sender_hash,kind,subject,message,created_at) SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM ticket_feedback WHERE sender_hash=? AND created_at>?)<5').bind(id,sender,kind,subject,message,ts,sender,ts-86400).run();
+   if(result.success!==true||result.meta?.changes!==1){if(result.success===true&&result.meta?.changes===0)return json(429,{message:'Daily feedback limit reached. Try again tomorrow.'});return json(503,{message:'Could not confirm delivery. Try again later.'});}
+   return json(201,{message:'Your message was received.',reference:id});
+  }
   if(path==='/auth/resume'){const active=await session(req,db);if(!active||data.resumeTag!==await resumeTag(req))return json(401,{message:'Sign in required.'});if(!await rememberScreen(db,active.uid,data.screen))return json(400,{message:'Screen not supported.'});return json(200,{saved:true});}
   if(path==='/auth/logout'){const old=readCookie(req);if(old)await db.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await hash(old)).run();return json(200,{message:'Signed out.'},cookie('',0));}
   if(path==='/auth/reset'){const email=typeof data.email==='string'?data.email.trim():'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)throw Error('input');try{await firebase(env,'sendOobCode',{requestType:'PASSWORD_RESET',email,continueUrl:url.origin+'/account'});}catch(e){if(!['EMAIL_NOT_FOUND','USER_NOT_FOUND'].includes(e.code))throw e;}return json(200,{message:'If the account exists, a password reset email has been requested.'});}
