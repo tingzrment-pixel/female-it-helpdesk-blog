@@ -868,3 +868,68 @@ body.dashboard-home #home-carousel.guest-preview .guest-rail>span{
  #home-carousel #dashboard .ops-rail,
  #home-carousel[data-ready] #dashboard .ops-rail{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
+
+/* The standalone Home Learning Path is now part of the Helpdesk Roadmap
+   carousel. Preserve the dashboard, hero, side previews and the shared
+   network background; the Roadmap keeps the same frame as other slides. */
+body.dashboard-home #home-carousel,
+body.dashboard-home #home-carousel.guest-preview{
+ padding-bottom:clamp(28px,3.2vw,48px);
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-heading{
+ padding-inline:4px;
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-heading h2{
+ font-size:clamp(20px,2vw,26px);line-height:1.2;gap:7px;
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-title-icon{width:26px;}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-heading p{
+ font-size:12px;line-height:1.35;margin:5px auto 0;max-width:55ch;
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-action{
+ width:100%;margin:8px auto 5px;gap:8px;
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-action .btn.solid{
+ padding:6px 12px;font-size:12px;gap:7px;
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-action .roadmap-play{width:16px;height:16px;}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions{
+ width:100%;max-width:100%;margin:0 auto;padding:5px 8px 9px;background:transparent;
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions .wii-tile-grid{
+ width:min(100%,396px);max-width:100%;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:8px 5px;margin-inline:auto;align-items:start;
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions .wii-tile-grid>*{
+ width:100%;height:auto;aspect-ratio:1;margin:0;min-width:0;
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions .wii-tile-front{
+ padding:15%;gap:4px;
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions .wii-tile-name{
+ font-size:11px;letter-spacing:.025em;
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions .wii-tile-icon-panel{
+ width:30px;max-width:42%;height:auto;
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions .wii-tile-back{
+ padding:7px 6px 23px;gap:4px;overflow:auto;justify-content:flex-start;
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions .wii-tile-back strong{font-size:12px;}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions .wii-tile-back p,
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions .wii-tile-back a{
+ font-size:10px;line-height:1.2;
+}
+body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions .wii-tile-return{
+ width:20px;height:20px;right:4px;bottom:3px;
+}
+@container (max-width:380px){
+ body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions .wii-tile-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,270px);
+ }
+}
+@container (max-width:250px){
+ body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions .wii-tile-grid{
+  grid-template-columns:1fr;width:min(100%,132px);
+ }
+}
