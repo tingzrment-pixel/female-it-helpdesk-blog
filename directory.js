@@ -3,7 +3,7 @@ window.LabDirectory=(()=>{
 'use strict';
 const patterns={User:['Control Panel access','Desktop wallpaper'],Computer:['Screen lock timeout','Sign-in banner']};
 const choices={'Control Panel access':['Blocked','Allowed'],'Desktop wallpaper':['Ocean','Forest','Default'],'Screen lock timeout':['5 minutes','10 minutes','15 minutes'],'Sign-in banner':['Staff access only','Training environment']};
-const init=()=>({next:30,folder:0,objects:[
+const init=()=>ensureComputerLayout({next:30,folder:0,objects:[
  {id:1,type:'Container',name:'Users',parent:0},{id:2,type:'Container',name:'Computers',parent:0},{id:3,type:'OU',name:'Domain Controllers',parent:0},
  {id:4,type:'User',name:'Administrator',account:'administrator',parent:1},{id:5,type:'Computer',name:'DC01',parent:3},{id:6,type:'Computer',name:'SRV01',parent:2},
  {id:7,type:'OU',name:'IT Department',parent:0},{id:8,type:'OU',name:'Finance',parent:0},{id:9,type:'OU',name:'Human Resources',parent:0},{id:10,type:'OU',name:'Security Groups',parent:0},
@@ -40,8 +40,36 @@ function descendant(d,id,root){const seen=new Set();while(id&&!seen.has(id)){if(
 function effective(d,obj){if(!obj||!patterns[obj.type])return [];const applied=new Map(),seen=new Set();for(let i=obj.parent;;i=get(d,i)?.parent||0){if(seen.has(i))break;seen.add(i);for(const p of d.objects.slice().reverse())if(p.type==='GPO'&&p.parent===i&&!p.disabled&&patterns[obj.type].includes(p.setting)&&!applied.has(p.setting))applied.set(p.setting,p);if(!i)break}return [...applied.values()]}
 const result=(d,obj)=>effective(d,obj).map(p=>'<div class="ad-rule"><b>'+esc(p.setting)+' · '+esc(p.value)+'</b><br>'+esc(p.name)+' — '+esc(path(d,p.parent))+'</div>').join('')||'<p>No configured policies apply.</p>';
 const settings=(d,o)=>Object.fromEntries(effective(d,o).map(p=>[p.setting,p.value]));
-const workstationNames=['PC01','MAC01','LNX01'];
-function join(d,name='PC01'){if(!workstationNames.includes(name))throw Error('Choose a lab workstation.');let pc=d.objects.find(o=>o.type==='Computer'&&o.name===name);if(!pc){pc={id:d.next++,type:'Computer',name,parent:2};d.objects.push(pc)}return pc}
+const workstationProfiles={PC01:{operatingSystem:'Windows training profile',description:'Windows practice workstation',endpoint:'windows'},MAC01:{operatingSystem:'macOS training profile',description:'macOS practice workstation',endpoint:'mac'},LNX01:{operatingSystem:'Linux training profile',description:'Linux practice workstation',endpoint:'linux'}};
+const workstationNames=Object.keys(workstationProfiles);
+const workstationOS=['Windows 11 Pro','Windows 10 Enterprise','Windows training profile','macOS training profile','Linux training profile','macOS','Linux','Unspecified'];
+const serverRole=o=>o?.type==='Computer'&&(o.id===5||o.name.toUpperCase()==='DC01'||o.computerRole==='Domain controller'?'Domain controller':o.id===6||o.name.toUpperCase()==='SRV01'||o.computerRole==='Member server'||/server/i.test(o.operatingSystem||'')?'Member server':'');
+function ensureComputerLayout(d){
+ // Idempotent, additive migration: never delete or rename learner objects, nor enroll endpoints.
+ const nextId=()=>{d.next=Math.max(d.next,...d.objects.map(o=>o.id+1));return d.next++};
+ const dc=d.objects.find(o=>o.type==='Computer'&&o.id===5);
+ if(dc){dc.computerRole='Domain controller';if(!dc.operatingSystem)dc.operatingSystem='Windows Server 2022 (simulation)';if(!dc.description)dc.description='Domain controller';if(dc.parent===2)dc.parent=3;}
+ for(const o of d.objects.filter(x=>serverRole(x)==='Domain controller'))if(o.parent===2)o.parent=3;
+ const servers=d.objects.filter(o=>serverRole(o)==='Member server');
+ let serversOU=d.objects.find(o=>o.type==='OU'&&o.parent===0&&o.name.toLowerCase()==='member servers');
+ if(servers.some(o=>o.parent===2)&&!serversOU){
+  let name='Member Servers',n=2;while(d.objects.some(o=>o.parent===0&&o.name.toLowerCase()===name.toLowerCase()))name='Member Servers '+n++;
+  serversOU={id:nextId(),type:'OU',name,parent:0};d.objects.push(serversOU);
+ }
+ for(const o of servers){o.computerRole='Member server';if(o.id===6){if(!o.operatingSystem)o.operatingSystem='Windows Server 2022 (simulation)';if(!o.description)o.description='File and storage server'}if(o.parent===2)o.parent=serversOU.id;}
+ for(const [name,profile] of Object.entries(workstationProfiles)){
+  let o=d.objects.find(x=>x.type==='Computer'&&x.name.toUpperCase()===name);
+  if(!o){
+   // If another object already occupies the CN, do not overwrite or duplicate it.
+   if(d.objects.some(x=>x.parent===2&&x.name.toUpperCase()===name))continue;
+   o={id:nextId(),type:'Computer',name,parent:2};d.objects.push(o);
+  }
+  if(serverRole(o))continue;
+  o.computerRole='Workstation';if(!o.operatingSystem)o.operatingSystem=profile.operatingSystem;if(!o.description)o.description=profile.description;
+ }
+ return d;
+}
+function join(d,name='PC01'){if(!workstationNames.includes(name))throw Error('Choose a lab workstation.');ensureComputerLayout(d);let pc=d.objects.find(o=>o.type==='Computer'&&o.name===name);if(!pc||serverRole(pc))throw Error('The reserved workstation account is unavailable. Check directory objects.');return pc}
 function requestPasswordReset(d,account){
  const o=user(d,account);
  if(!o||o.id===4)throw Error('No fictional employee account found. Contact the training helpdesk for onboarding.');
@@ -61,6 +89,16 @@ function saveObject(d,type,data,id=null){
  if(old?.type==='Computer'&&workstationNames.includes(old.name)&&name!==old.name)throw Error('This lab workstation is fixed. You can move its directory object but not rename it.');
  if(d.objects.some(x=>x!==old&&x.name.toLowerCase()===name.toLowerCase()&&(x.parent===parent||x.type===type&&['GPO','Computer'].includes(type))))throw Error('This name is already in use.');
  const obj={type,name,parent};
+ if(type==='Computer'){
+  const role=serverRole(old);
+  if(role&&parent===2)throw Error('Server accounts belong outside the Computers container.');
+  if(!role&&(parent===3||/^member servers(?: \d+)?$/i.test(get(d,parent)?.name||'')))throw Error('Choose Computers or a workstation organizational unit.');
+  const os=String(data.operatingSystem??old?.operatingSystem??'Unspecified').trim(),description=String(data.description??old?.description??'').trim();
+  if(!role&&!workstationOS.includes(os)&&os!==old?.operatingSystem)throw Error('Choose a supported workstation operating system.');
+  if(description.length>120)throw Error('Description must be 120 characters or fewer.');
+  Object.assign(obj,{computerRole:role||'Workstation',operatingSystem:os,description});
+ }
+
  if(type==='User'||type==='Group'){
   const account=String(data.account||'').trim().toLowerCase().replace(/@lab\.test$/,'');
   if(!/^[a-z][a-z0-9._-]{0,19}$/.test(account)||account.endsWith('.'))throw Error('Use a unique sign-in or group name up to 20 characters.');
@@ -94,7 +132,7 @@ async function attemptSignIn(d,account,password){
 function shareRead(s,account=s.who){const o=user(s.ad,account);if(!s.share||!allowed(o))return false;const p=get(s.ad,s.sharePrincipal);return p?.type==='User'?p.id===o.id:p?.type==='Group'&&p.groupType==='Security'&&(p.members||[]).includes(o.id)}
 function syncLab(s){s.user=!!allowed(user(s.ad,'maya'));if(s.login&&!allowed(user(s.ad,s.who)))s.login=false;if(!s.login||!shareRead(s))s.file=false}
 function mount(el,s,render,say,initialMode="folder"){
- const d=s.ad,button=(label,a,id=0,cl='')=>'<button type="button" class="'+cl+'" data-do="'+a+'" data-id="'+id+'">'+esc(label)+'</button>';
+ const d=ensureComputerLayout(s.ad),button=(label,a,id=0,cl='')=>'<button type="button" class="'+cl+'" data-do="'+a+'" data-id="'+id+'">'+esc(label)+'</button>';
  let mode=['users','groups','policies','requests'].includes(initialMode)?initialMode:'folder',query='';
  // UI-only tree expansion state. Directory objects and account state stay in d.
  const collapsed=new Set();
@@ -123,7 +161,7 @@ function mount(el,s,render,say,initialMode="folder"){
  }
  const typeLabel={User:'New user',Computer:'New computer',OU:'New OU',Group:'New group',GPO:'New GPO'};
  const objectType=o=>o.type==='OU'?'Organizational unit':o.type==='GPO'?'Group Policy Object':o.type==='Group'?o.groupType+' group':o.type;
- const summary=o=>o.type==='User'?o.account+'@lab.test'+(o.resetRequest==='pending'?' · Password reset requested':o.resetRequest==='resolved'?' · Reset completed':''):o.type==='Group'?o.account+' · '+(o.members||[]).length+' member(s)':o.type==='GPO'?o.setting+' = '+o.value:o.type==='Computer'?o.name+'.lab.test':d.objects.filter(x=>x.parent===o.id).length+' object(s)';
+ const summary=o=>o.type==='User'?o.account+'@lab.test'+(o.resetRequest==='pending'?' · Password reset requested':o.resetRequest==='resolved'?' · Reset completed':''):o.type==='Group'?o.account+' · '+(o.members||[]).length+' member(s)':o.type==='GPO'?o.setting+' = '+o.value:o.type==='Computer'?[o.operatingSystem||'Unspecified',o.description||o.name+'.lab.test'].join(' · '):d.objects.filter(x=>x.parent===o.id).length+' object(s)';
  const statusText=o=>o.type==='User'?accountStatus(o):o.type==='GPO'?(o.disabled?'Disabled':'Enabled'):'—';
  function getItems(){
   const q=query.trim().toLowerCase();
@@ -157,6 +195,7 @@ function mount(el,s,render,say,initialMode="folder"){
   const opt=a=>a.map(v=>'<option>'+esc(v)+'</option>').join('');
   el.innerHTML='<div class="ad-property-sheet">'+contextHeader(editing?'Object properties':'Create directory object')+'<div class="ad-property-nav">'+button('← Directory console','back')+'<span>'+esc(editing?path(d,o.parent):modeTitle())+'</span></div><form class="ad-form"><div class="ad-form-title">'+glyph(type)+'<h3>'+esc(editing?o.name+' · '+objectType(o):typeLabel[type])+'</h3></div>'+
    '<label>'+({User:'Display name',Computer:'Computer name',OU:'Organizational unit name',Group:'Group name',GPO:'Group Policy Object name'}[type]||'Name')+'<input name="title" value="'+esc(o?.name||'')+'" required maxlength="48" '+(locked?'disabled':'')+'></label>'+
+   (type==='Computer'?'<label>Operating system<select name="operatingSystem" '+(locked?'disabled':'')+'>'+[...new Set([o?.operatingSystem||'Unspecified',...workstationOS])].map(v=>'<option value="'+esc(v)+'" '+(v===(o?.operatingSystem||'Unspecified')?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label><label>Description<input name="description" maxlength="120" value="'+esc(o?.description||'')+'" '+(locked?'disabled':'')+'></label>':'')+
    (u||group?'<label>'+(u?'Sign-in name · @lab.test':'Group account name')+'<input name="account" value="'+esc(o?.account||'')+'" required maxlength="29" '+(locked?'disabled':'')+'></label>':'')+
    (u&&!editing?'<div class="ad-rule">Fictional practice password only. Leave both fields empty to use the public starter password <b>WII-Lab-2026!</b>. To choose your own, start with WII-Lab- and use 12 to 64 characters. Never enter a real password.</div><label>Practice password (optional)<input type="password" id="adNewPassword" autocomplete="new-password" maxlength="64"></label><label>Confirm practice password<input type="password" id="adConfirmPassword" autocomplete="new-password" maxlength="64"></label>':'')+
    (locked?'<p>Protected lab object · '+esc(path(d,o.parent))+'</p>':selector(parent,type,o))+
@@ -221,5 +260,5 @@ function mount(el,s,render,say,initialMode="folder"){
  };
  list();
 }
-return {init,mount,join,result,settings,saveObject,deleteObject,setMember,accountAction,attemptSignIn,shareRead,syncLab,accountStatus,user,get,allowed,makePracticeCredential,defaultPracticePassword,requestPasswordReset};
+return {init,ensureComputerLayout,workstationProfiles,workstationOS,serverRole,mount,join,result,settings,saveObject,deleteObject,setMember,accountAction,attemptSignIn,shareRead,syncLab,accountStatus,user,get,allowed,makePracticeCredential,defaultPracticePassword,requestPasswordReset};
 })();
