@@ -106,9 +106,9 @@
   for(const [id,label] of builtin){const o=node('option',label);o.value=id;$('ticket-category-target').append(o);}
   $('ticket-category-form').addEventListener('submit',e=>{
     e.preventDefault();const label=$('ticket-category-name').value.trim(),target=$('ticket-category-target').value;
-    if(!label||label.length>32||!labels.has(target)){stat('Enter a category name and select a tool.',true);return;}
-    if(state.custom.length>=12){stat('You can create up to 12 custom categories.',true);return;}
-    if(state.order.some(id=>labelFor(id).toLowerCase()===label.toLowerCase())){stat('That category name is already in the menu.',true);return;}
+    if(!label||label.length>32||!labels.has(target)){stat('Enter a catalog name and select a tool.',true);return;}
+    if(state.custom.length>=12){stat('You can create up to 12 custom catalogs.',true);return;}
+    if(state.order.some(id=>labelFor(id).toLowerCase()===label.toLowerCase())){stat('That catalog name already exists.',true);return;}
     const id='custom-'+crypto.randomUUID();state.custom.push({id,label,target});state.order.push(id);$('ticket-category-name').value='';changed(id);
   });
   $('ticket-theme').addEventListener('change',()=>{const v=$('ticket-theme').value;if(validTheme(v)){state.theme=v;applyAppearance();persist();}});
