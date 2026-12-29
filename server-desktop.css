@@ -317,3 +317,19 @@
 .sw-ad-status span+span{border-left:1px solid #c9dfd4;padding-left:10px}
 @container (max-width:800px){.sw-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (max-width:520px){.sw-manager-refresh{grid-template-columns:105px minmax(0,1fr)}.sw-manager-brand{padding:9px 5px}.sw-manager-brand>svg{display:none}.sw-manager-refresh .sw-manager-body{padding:7px}.sw-quick-grid,.sw-overview-grid{grid-template-columns:1fr}.sw-ad-layout{grid-template-columns:1fr}.sw-ad-tree{max-height:160px;overflow:auto}.sw-ad-status{font-size:9px}.sw-last-refresh{margin-left:0}}
+
+/* Keep the outer simulated window separate from the public website's section layout.
+   The site has 64px page-section padding; a console is not a page section. */
+#wii-server-desktop .sw-window{padding:0;margin:0;min-width:0;min-height:0;box-sizing:border-box}
+#wii-server-desktop .sw-window.maximized{inset:0!important;width:100%!important;height:100%!important;max-width:100%;max-height:100%;margin:0;border-radius:0}
+#wii-server-desktop .sw-window-bar{flex:0 0 auto;flex-wrap:nowrap;justify-content:flex-start;margin:0;min-width:0}
+#wii-server-desktop .sw-window-content{flex:1 1 0;min-height:0;min-width:0;width:100%;max-width:100%;padding:0;margin:0;overflow:auto}
+#wii-server-desktop .sw-window[data-window=ps] .sw-window-content{overflow:hidden}
+#wii-server-desktop .sw-terminal{width:100%;height:100%;min-height:0;max-height:100%;margin:0}
+#wii-server-desktop .sw-command{flex:0 0 auto}
+#wii-server-desktop .sw-ad-tree{padding:0;align-self:stretch}
+#wii-server-desktop .sw-ad-objects{margin:0}
+#wii-server-desktop .sw-manager-refresh,#wii-server-desktop .sw-ad-workspace{width:100%;min-height:100%;margin:0}
+#wii-server-desktop .sw-manager-welcome{padding:12px;margin:0 0 14px}
+#wii-server-desktop .sw-service-overview{padding:10px;margin:0}
+@media(max-width:700px){#wii-server-desktop .sw-window.maximized{inset:0!important;width:100%!important;height:100%!important}}

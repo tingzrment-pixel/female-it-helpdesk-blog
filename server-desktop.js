@@ -117,8 +117,8 @@ function toggleStart(willOpen,returnFocus=true){
 function open(k){
  if(!tools[k]||storageError){if(storageError)msg(storageError,true);return}
  let w=windows.get(k);if(!w){
-  w=document.createElement('section');w.className='sw-window';w.dataset.window=k;w.setAttribute('aria-label',tools[k]);const [x,y,width,height]=defaults[k];Object.assign(w.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});
-  w.innerHTML='<header class="sw-window-bar" tabindex="0">'+svg(k)+'<strong>'+esc(tools[k])+'</strong><span class="sw-window-controls"><button type="button" data-window-action="min" aria-label="Minimize '+esc(tools[k])+'">−</button><button type="button" data-window-action="max" aria-label="Maximize or restore '+esc(tools[k])+'">□</button><button type="button" data-window-action="close" aria-label="Close '+esc(tools[k])+'">×</button></span></header><div class="sw-window-content"></div>';
+  w=document.createElement('section');w.className='sw-window';w.classList.toggle('maximized',true);w.dataset.window=k;w.setAttribute('aria-label',tools[k]);const [x,y,width,height]=defaults[k];Object.assign(w.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});
+  w.innerHTML='<header class="sw-window-bar" tabindex="0">'+svg(k)+'<strong>'+esc(tools[k])+'</strong><span class="sw-window-controls"><button type="button" data-window-action="min" aria-label="Minimize '+esc(tools[k])+'">−</button><button type="button" data-window-action="max" aria-pressed="true" aria-label="Maximize or restore '+esc(tools[k])+'">□</button><button type="button" data-window-action="close" aria-label="Close '+esc(tools[k])+'">×</button></span></header><div class="sw-window-content"></div>';
   $('sw-stage').append(w);windows.set(k,w);if(k==='ps')terminal(w);else w.querySelector('.sw-window-content').innerHTML=renderers[k](serverState);
   const bar=w.querySelector('.sw-window-bar');let drag=null;
   bar.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button')||w.classList.contains('maximized')||matchMedia('(max-width:700px)').matches)return;setFocus(k);drag={x:e.clientX,y:e.clientY,left:parseFloat(w.style.left)||0,top:parseFloat(w.style.top)||0};bar.setPointerCapture(e.pointerId);e.preventDefault()});
@@ -151,7 +151,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(b.dataset.refreshConsole){refresh();redraw(b.dataset.refreshConsole);msg('Console refreshed.');return}
  if(b.dataset.open){open(b.dataset.open);return}
  if(b.id==='sw-start'){closeTray();toggleStart($('sw-start-menu').hidden);return}
- if(b.dataset.windowAction){const w=b.closest('.sw-window');if(b.dataset.windowAction==='close')closeOrMin(w,true);else if(b.dataset.windowAction==='min')closeOrMin(w,false);else{w.classList.toggle('maximized');constrain(w)}return}
+ if(b.dataset.windowAction){const w=b.closest('.sw-window');if(b.dataset.windowAction==='close')closeOrMin(w,true);else if(b.dataset.windowAction==='min')closeOrMin(w,false);else{const maximized=w.classList.toggle('maximized');b.setAttribute('aria-pressed',String(maximized));constrain(w)}return}
  if(b.dataset.service){try{const result=store.change(x=>A.serviceAction(x,b.dataset.service,b.dataset.run==='true'));refresh();msg(result)}catch(err){msg(err.message,true)}return}
  if(b.id==='sw-verify'){refresh();if(storageError||!serverState)return;msg(A.checks(serverState).every(x=>x.pass)?'Ticket verified: all requirements satisfied.':'Verification complete. Review the remaining items.');return}
  if(b.id==='sw-reset'){if(!confirm('Reset the shared LAB.TEST training domain, including users, DNS, DHCP, service settings and connected workstation enrollments?'))return;try{store.reset();refresh();msg('Shared lab reset to defaults.')}catch(err){msg(err.message,true)}}
