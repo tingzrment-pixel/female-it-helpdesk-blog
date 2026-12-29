@@ -152,11 +152,16 @@ main :focus-visible{outline:2px solid #127569;outline-offset:2px}
   .ticket-sidebar .ticket-side-main{min-height:0;overflow:auto;align-content:start;overscroll-behavior:contain}
   .ticket-sidebar .ticket-side-bottom{flex-shrink:0}
 }
-#ticket-category-order li button{min-width:28px;min-height:30px;padding:4px 6px;font-size:15px}
-@media(max-width:380px){
-  #ticket-category-order li{flex-wrap:wrap;gap:4px}
-  #ticket-category-order li .category-label{flex:1 1 calc(100% - 30px)}
-}
+#ticket-category-order{max-height:min(300px,40vh);overflow-y:auto;overscroll-behavior:contain;padding:2px}
+#ticket-category-order li .category-label{background:transparent;border:0;padding:8px 6px;text-align:left;color:#294d45;min-width:0;white-space:normal}
+#ticket-category-order li.catalog-selected{background:#dff2eb;border-color:#498f7e}
+#ticket-category-order li.catalog-selected .category-label{color:#07594e}
+#ticket-order-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px;margin-bottom:7px;background:#e9f4ef;border:1px solid #c2dacf;border-radius:9px}
+#ticket-order-selection{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#154e44;font-size:13px}
+#ticket-order-position{display:block;font-size:11px;color:#526a63;font-variant-numeric:tabular-nums}
+#ticket-order-actions{display:grid;grid-template-columns:repeat(4,36px);gap:4px}
+#ticket-order-actions button{padding:6px 0;font-size:17px;min-height:36px}
+@media(max-width:380px){#ticket-order-toolbar{grid-template-columns:minmax(0,1fr)}#ticket-order-actions{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style><link rel="stylesheet" href="/testing-disclaimer.css?v=1"><link rel="stylesheet" href="/page-footer.css?v=footer-single1">
 <body class="wii-ticketing"><script src="network-notes.js"></script>
 <div class="ticket-shell">
@@ -248,7 +253,16 @@ main :focus-visible{outline:2px solid #127569;outline-offset:2px}
   <header class="personal-head"><h2 id="ticket-preferences-title">Workspace settings</h2><button type="button" id="ticket-preferences-close" aria-label="Close settings">×</button></header>
   <div class="personal-body">
     <p>Customize your workspace. Changes are saved for your signed-in account on this browser only, not synced to other devices.</p>
-    <section class="personal-section"><h3>Catalogs</h3><p>Drag catalogs to reorder them. Use ↑ and ↓ to move one position, or ⇈ and ⇊ to jump to the top or bottom. Settings and Help Center stay fixed below the catalogs. New catalogs are shortcuts to existing workspace tools.</p>
+    <section class="personal-section"><h3>Catalogs</h3><p>Select a catalog and use the arrows to move it. Click ↑ or ↓ repeatedly to move one position at a time, or use ⇈ and ⇊ to jump to the top or bottom. Drag-and-drop also works.</p>
+    <div id="ticket-order-toolbar" role="group" aria-label="Move selected catalog">
+      <div aria-live="polite" aria-atomic="true"><strong id="ticket-order-selection">Select a catalog</strong><small id="ticket-order-position"></small></div>
+      <div id="ticket-order-actions">
+        <button id="ticket-order-top" type="button" title="Move to top" aria-label="Move selected catalog to top" aria-controls="ticket-category-order" disabled>⇈</button>
+        <button id="ticket-order-up" type="button" title="Move up one position" aria-label="Move selected catalog up one position" aria-controls="ticket-category-order" disabled>↑</button>
+        <button id="ticket-order-down" type="button" title="Move down one position" aria-label="Move selected catalog down one position" aria-controls="ticket-category-order" disabled>↓</button>
+        <button id="ticket-order-bottom" type="button" title="Move to bottom" aria-label="Move selected catalog to bottom" aria-controls="ticket-category-order" disabled>⇊</button>
+      </div>
+    </div>
     <ul id="ticket-category-order" class="personal-order" aria-label="Catalog order"></ul>
     <form id="ticket-category-form" class="personal-form">
       <label>Catalog name<input type="text" id="ticket-category-name" required maxlength="32" placeholder="e.g., My troubleshooting guides"></label>
@@ -282,4 +296,4 @@ main :focus-visible{outline:2px solid #127569;outline-offset:2px}
     </form></section>
   </div>
 </dialog>
-<script src="desk-policy.js"></script><script src="/ticketing-dashboard.js?v=dashboard-report1"></script><script src="/ticketing-workspace.js?v=personalization1"></script><script src="/ticket-personalization.js?v=catalog-reorder2" defer></script><script src="ticket-board.js?v=ticketing-workspace1"></script><script defer src="/profile-ui.js?v=1"></script><script defer src="/audience.js"></script><script defer src="/navigation.js?v=universal-nav1"></script></body></html>
+<script src="desk-policy.js"></script><script src="/ticketing-dashboard.js?v=dashboard-report1"></script><script src="/ticketing-workspace.js?v=personalization1"></script><script src="/ticket-personalization.js?v=catalog-continuous3" defer></script><script src="ticket-board.js?v=ticketing-workspace1"></script><script defer src="/profile-ui.js?v=1"></script><script defer src="/audience.js"></script><script defer src="/navigation.js?v=universal-nav1"></script></body></html>

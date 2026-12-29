@@ -67,42 +67,67 @@
     }).filter(Boolean);
     menu.replaceChildren(...elements);
   }
-  function move(id,to,focusAction){
+  // Selection is an ID, not a list position. The four controls live outside
+  // the moving rows, so successive clicks always act on the same catalog.
+  let selectedId=null,dragged=null;
+  const orderList=$('ticket-category-order');
+  const orderActions={top:$('ticket-order-top'),up:$('ticket-order-up'),down:$('ticket-order-down'),bottom:$('ticket-order-bottom')};
+  function move(id,to){
     const from=state.order.indexOf(id);
     if(from<0||to<0||to>=state.order.length||from===to)return;
-    state.order.splice(from,1);state.order.splice(to,0,id);changed(id,focusAction);
+    state.order.splice(from,1);state.order.splice(to,0,id);changed(id);
   }
-  function action(text,title,onclick,disabled=false){
-    const b=node('button',text);b.type='button';b.setAttribute('aria-label',title);b.title=title;b.disabled=disabled;b.addEventListener('click',onclick);return b;
+  function moveSelected(direction){
+    const from=state.order.indexOf(selectedId);
+    if(from<0)return;
+    const to={top:0,up:from-1,down:from+1,bottom:state.order.length-1}[direction];
+    move(selectedId,to);
   }
-  let dragged=null;
-  function renderOrder(focusId,focusAction){
-    const list=$('ticket-category-order');list.replaceChildren();
+  for(const [direction,button] of Object.entries(orderActions))button.addEventListener('click',()=>moveSelected(direction));
+  function action(text,title,onclick){
+    const b=node('button',text);b.type='button';b.setAttribute('aria-label',title);b.title=title;b.addEventListener('click',onclick);return b;
+  }
+  function updateSelection(reveal=false){
+    if(!state.order.includes(selectedId))selectedId=state.order[0]||null;
+    const i=state.order.indexOf(selectedId),last=state.order.length-1;
+    const label=selectedId?labelFor(selectedId):'None';
+    $('ticket-order-selection').textContent=label;
+    $('ticket-order-selection').title=label;
+    $('ticket-order-position').textContent=i<0?'':(i+1)+' of '+state.order.length;
+    orderActions.top.disabled=orderActions.up.disabled=i<=0;
+    orderActions.bottom.disabled=orderActions.down.disabled=i<0||i>=last;
+    for(const row of orderList.children){
+      const chosen=row.dataset.category===selectedId;
+      if(chosen)row.classList.add('catalog-selected');else row.classList.remove('catalog-selected');
+      row.children[1].setAttribute('aria-pressed',String(chosen));
+      // Scroll only the list; do not move the toolbar under the pointer.
+      if(chosen&&reveal&&orderList.getBoundingClientRect&&row.getBoundingClientRect){
+        const outer=orderList.getBoundingClientRect(),inner=row.getBoundingClientRect();
+        if(inner.top<outer.top)orderList.scrollTop+=inner.top-outer.top;
+        else if(inner.bottom>outer.bottom)orderList.scrollTop+=inner.bottom-outer.bottom;
+      }
+    }
+  }
+  function renderOrder(focusId){
+    if(focusId&&state.order.includes(focusId))selectedId=focusId;
+    const list=orderList;list.replaceChildren();
     for(const [i,id] of state.order.entries()){
-      const item=customEntry(id), label=labelFor(id), row=node('li');
-      row.dataset.category=id;row.draggable=true;row.tabIndex=-1;
+      const item=customEntry(id),label=labelFor(id),row=node('li');
+      row.dataset.category=id;row.draggable=true;
       const grip=node('span','⠿','drag-handle');grip.setAttribute('aria-hidden','true');
-      const title=node('span',label,'category-label');if(item)title.title='Opens '+labels.get(item.target);
-      // Fixed sidebar actions are not in builtinIds or state.order, so neither
-      // the arrows nor drag-and-drop can move Settings or Help Center.
-      const first=i===0,last=i===state.order.length-1;
-      row.append(grip,title,
-        action('⇈','Move '+label+' to top',()=>move(id,0,'top'),first),
-        action('↑','Move '+label+' up one position',()=>move(id,i-1,'up'),first),
-        action('↓','Move '+label+' down one position',()=>move(id,i+1,'down'),last),
-        action('⇊','Move '+label+' to bottom',()=>move(id,state.order.length-1,'bottom'),last));
+      const title=node('button',label,'category-label');title.type='button';
+      title.setAttribute('aria-pressed','false');if(item)title.title='Opens '+labels.get(item.target);
+      title.addEventListener('click',()=>{selectedId=id;updateSelection();});
+      row.append(grip,title);
       if(item)row.append(action('×','Remove '+label,()=>{state.custom=state.custom.filter(x=>x.id!==id);state.order=state.order.filter(x=>x!==id);changed();}));
       row.addEventListener('dragstart',e=>{dragged=id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',id);});
       row.addEventListener('dragover',e=>{if(dragged&&dragged!==id){e.preventDefault();e.dataTransfer.dropEffect='move';row.classList.add('drag-over');}});
       row.addEventListener('dragleave',()=>row.classList.remove('drag-over'));
-      row.addEventListener('drop',e=>{e.preventDefault();row.classList.remove('drag-over');if(dragged)move(dragged,i);dragged=null;});
+      row.addEventListener('drop',e=>{e.preventDefault();row.classList.remove('drag-over');if(dragged)move(dragged,state.order.indexOf(id));dragged=null;});
       row.addEventListener('dragend',()=>{dragged=null;for(const n of list.children)n.classList.remove('drag-over');});
-      list.append(row);if(id===focusId){
-        const index={top:2,up:3,down:4,bottom:5}[focusAction];
-        const button=index===undefined?null:row.children[index];
-        (button&&!button.disabled?button:row).focus({preventScroll:true});
-      }
+      list.append(row);
     }
+    updateSelection(Boolean(focusId));
   }
   function applyAppearance(){
     shell.style.setProperty('--wii-ticket-theme',state.theme==='custom'?state.color:themes[state.theme]);
@@ -113,7 +138,7 @@
     $('ticket-settings-page-size').value=state.pageSize;
     if($('ticket-page-size').value!==state.pageSize){$('ticket-page-size').value=state.pageSize;$('ticket-page-size').dispatchEvent(new Event('change'));}
   }
-  function changed(focusId,focusAction){buildMenu();renderOrder(focusId,focusAction);applyAppearance();persist();}
+  function changed(focusId){buildMenu();renderOrder(focusId);applyAppearance();persist();}
   for(const [id,label] of builtin){const o=node('option',label);o.value=id;$('ticket-category-target').append(o);}
   $('ticket-category-form').addEventListener('submit',e=>{
     e.preventDefault();const label=$('ticket-category-name').value.trim(),target=$('ticket-category-target').value;
