@@ -8,7 +8,7 @@ const icons={manager:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="
 Object.assign(icons,{all:'<rect x="3" y="3" width="14" height="11" rx="1"/><rect x="10" y="10" width="11" height="11" rx="1"/><path d="M4 18h3"/>',user:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/>',groups:'<circle cx="8" cy="7" r="3"/><path d="M2 21v-3a6 5 0 0 1 12 0v3ZM16 4a3 3 0 0 1 0 6M17 14a5 5 0 0 1 5 5v2"/>',policy:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h6m-6 6 2 2 4-4m-6 7h6"/>',event:'<rect x="6" y="3" width="12" height="18" rx="1"/><path d="M9 7h6m-6 5h6m-6 5h4"/>',reset:'<path d="M4 12a8 8 0 1 1 3 6M4 12V5M4 12h7M12 8v4l3 2"/>',search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',screen:'<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M12 17v4m-4 0h8"/>',checks:'<path d="M4 18h16M7 18v-6m5 6V5m5 13V9"/>',fullscreen:'<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>'});
 const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k]+'</svg>';
 const tools={manager:'Server Manager',ad:'Active Directory Users and Computers',dns:'DNS Console',dhcp:'DHCP Console',ps:'PowerShell'};
-let store,serverState=null,storageError='',selectedUser='',selectedFolder=0,selectedObject=0,adQuery='',adAction='',managerView='dashboard',dnsAction='',dhcpView='reservations',dhcpAction=false,focus='manager',z=20,busy=false;
+let store,serverState=null,storageError='',selectedUser='',selectedFolder=0,selectedObject=0,adQuery='',adAction='',managerView='dashboard',dnsAction='',dhcpView='reservations',dhcpAction=false,focus='',z=20,busy=false;
 const windows=new Map(),defaults={manager:[28,24,1000,560],ad:[100,82,950,525],dns:[100,65,650,420],dhcp:[125,90,650,420],ps:[350,415,490,225]};
 try{store=A.createStore(localStorage,D);serverState=store.load()}catch(e){storageError=e.message}
 const table=(cols,rows)=>'<div class="sw-table"><table><thead><tr>'+cols.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -181,5 +181,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTray();if(e.key
 root.querySelectorAll('[data-tool-icon]').forEach(n=>n.innerHTML=svg(n.dataset.toolIcon));
 updateClock();updateNetwork();updateVolume();window.setInterval?.(updateClock,1000);
 if(storageError){msg(storageError,true);$('sw-progress').textContent='Storage unavailable';return}
-open('manager');open('ad');open('ps');if(location.hash==='#directory'||matchMedia('(max-width:700px)').matches)setFocus(location.hash==='#directory'?'ad':'manager');renderGuide();msg('Connected to shared LAB.TEST practice state.');
+// Normal entry is a clean desktop. Preserve intentional directory deep links from learning materials.
+if(location.hash==='#directory')open('ad');
+else renderTaskbar();
+renderGuide();msg(location.hash==='#directory'?'Connected to shared LAB.TEST practice state.':'Connected to LAB.TEST. Select Start to open a practice console.');
 })();
