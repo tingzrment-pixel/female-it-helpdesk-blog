@@ -5,6 +5,7 @@ if(!document.documentElement.classList.contains('wii-server-desktop-mode'))retur
 const root=document.getElementById('wii-server-desktop'),$=id=>document.getElementById(id),A=window.WIIServerLab,D=window.LabDirectory;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={manager:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11M12 13h5m-5 4h5"/>',ad:'<rect x="9" y="3" width="6" height="6" rx="1"/><rect x="2" y="15" width="7" height="6" rx="1"/><rect x="15" y="15" width="7" height="6" rx="1"/><path d="M12 9v3M5.5 15v-3h13v3"/>',dns:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>',dhcp:'<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M6 7.5h2M6 16.5h2M13 7.5h5M13 16.5h5"/>',ps:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 4 3-4 3m6 0h4"/>',start:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'};
+Object.assign(icons,{all:'<rect x="3" y="3" width="14" height="11" rx="1"/><rect x="10" y="10" width="11" height="11" rx="1"/><path d="M4 18h3"/>',user:'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/>',groups:'<circle cx="8" cy="7" r="3"/><path d="M2 21v-3a6 5 0 0 1 12 0v3ZM16 4a3 3 0 0 1 0 6M17 14a5 5 0 0 1 5 5v2"/>',policy:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h6m-6 6 2 2 4-4m-6 7h6"/>',event:'<rect x="6" y="3" width="12" height="18" rx="1"/><path d="M9 7h6m-6 5h6m-6 5h4"/>',reset:'<path d="M4 12a8 8 0 1 1 3 6M4 12V5M4 12h7M12 8v4l3 2"/>',search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',screen:'<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M12 17v4m-4 0h8"/>',checks:'<path d="M4 18h16M7 18v-6m5 6V5m5 13V9"/>',fullscreen:'<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>'});
 const svg=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k]+'</svg>';
 const tools={manager:'Server Manager',ad:'Active Directory Users and Computers',dns:'DNS Console',dhcp:'DHCP Console',ps:'PowerShell'};
 let store,serverState=null,storageError='',selectedUser='',selectedFolder=0,adAction='',managerView='dashboard',dnsAction='',dhcpView='reservations',dhcpAction=false,focus='manager',z=20,busy=false;
@@ -81,6 +82,19 @@ function appendTerminal(w,s){const pre=w.querySelector('.sw-output');pre.textCon
 function constrain(w){const stage=$('sw-stage');if(!stage.clientWidth||w.classList.contains('maximized'))return;const width=Math.min(w.offsetWidth,stage.clientWidth),height=Math.min(w.offsetHeight,stage.clientHeight);w.style.left=Math.max(0,Math.min(parseFloat(w.style.left)||0,Math.max(0,stage.clientWidth-width)))+'px';w.style.top=Math.max(0,Math.min(parseFloat(w.style.top)||0,Math.max(0,stage.clientHeight-height)))+'px'}
 function setFocus(k){focus=k;for(const [id,w] of windows){w.classList.toggle('focused',id===k);if(id===k){w.style.zIndex=String(++z);w.hidden=false}}renderTaskbar()}
 function renderTaskbar(){const n=$('sw-tasks');n.innerHTML=[...windows].map(([k,w])=>'<button type="button" data-open="'+k+'" class="'+(k===focus&&!w.hidden?'active':'')+'" aria-label="Open '+esc(tools[k])+'">'+svg(k)+'<span>'+esc(tools[k])+'</span></button>').join('')}
+function filterStart(q=''){
+ const query=q.trim().toLowerCase();
+ const menu=$('sw-start-menu');
+ let count=0;
+ menu.querySelectorAll('.sw-start-app').forEach(n=>{n.hidden=!n.dataset.startName.includes(query);if(!n.hidden)count++});
+ menu.querySelectorAll('[data-start-group]').forEach(n=>{n.hidden=[...n.querySelectorAll('.sw-start-app')].every(x=>x.hidden)});
+ $('sw-start-empty').hidden=count!==0;
+}
+function toggleStart(willOpen){
+ const menu=$('sw-start-menu');menu.hidden=!willOpen;$('sw-start').setAttribute('aria-expanded',String(willOpen));
+ if(willOpen){$('sw-start-search-wrap').hidden=true;$('sw-start-find').setAttribute('aria-expanded','false');$('sw-start-search').value='';filterStart();$('sw-start-dismiss').focus?.();}
+ else $('sw-start').focus?.();
+}
 function open(k){
  if(!tools[k]||storageError){if(storageError)msg(storageError,true);return}
  let w=windows.get(k);if(!w){
@@ -101,6 +115,12 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(b.id==='sw-network'){updateNetwork();toggleTray('network');return}
  if(b.id==='sw-volume'){toggleTray('volume');return}
  if(b.id==='sw-mute'){if(volume>0){previousVolume=volume;volume=0}else volume=previousVolume||70;updateVolume();return}
+ if(b.dataset.startManager){managerView=b.dataset.startManager;open('manager');redraw('manager');return}
+ if(b.id==='sw-start-dismiss'){toggleStart(false);return}
+ if(b.id==='sw-start-find'){const wrap=$('sw-start-search-wrap');wrap.hidden=!wrap.hidden;b.setAttribute('aria-expanded',String(!wrap.hidden));if(!wrap.hidden)$('sw-start-search').focus?.();else{$('sw-start-search').value='';filterStart()}return}
+ if(b.id==='sw-start-desktop'){for(const w of windows.values())w.hidden=true;focus='';renderTaskbar();toggleStart(false);return}
+ if(b.id==='sw-start-guide'){toggleStart(false);root.querySelector('.sw-guide')?.scrollIntoView?.({block:'nearest',behavior:'smooth'});$('sw-verify').focus?.();return}
+ if(b.id==='sw-start-fullscreen'){toggleStart(false);const target=root.querySelector('.sw-shell');try{const op=document.fullscreenElement?document.exitFullscreen?.():target?.requestFullscreen?.();op?.catch(()=>msg('Full screen unavailable in this browser.',true))}catch(e){msg('Full screen unavailable in this browser.',true)}return}
  if(b.dataset.managerView){managerView=b.dataset.managerView;redraw('manager');return}
  if(b.hasAttribute('data-ad-folder')){selectedFolder=Number(b.dataset.adFolder);redraw('ad');return}
  if(b.hasAttribute('data-select-user')){selectedUser=b.dataset.selectUser;redraw('ad');return}
@@ -110,13 +130,13 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
  if(b.hasAttribute('data-dhcp-action')){dhcpAction=b.dataset.dhcpAction==='open';if(dhcpAction)dhcpView='reservations';redraw('dhcp');return}
  if(b.dataset.refreshConsole){refresh();redraw(b.dataset.refreshConsole);msg('Console refreshed.');return}
  if(b.dataset.open){open(b.dataset.open);return}
- if(b.id==='sw-start'){closeTray();const menu=$('sw-start-menu');menu.hidden=!menu.hidden;b.setAttribute('aria-expanded',String(!menu.hidden));return}
+ if(b.id==='sw-start'){closeTray();toggleStart($('sw-start-menu').hidden);return}
  if(b.dataset.windowAction){const w=b.closest('.sw-window');if(b.dataset.windowAction==='close')closeOrMin(w,true);else if(b.dataset.windowAction==='min')closeOrMin(w,false);else{w.classList.toggle('maximized');constrain(w)}return}
  if(b.dataset.service){try{const result=store.change(x=>A.serviceAction(x,b.dataset.service,b.dataset.run==='true'));refresh();msg(result)}catch(err){msg(err.message,true)}return}
  if(b.id==='sw-verify'){refresh();if(storageError||!serverState)return;msg(A.checks(serverState).every(x=>x.pass)?'Ticket verified: all requirements satisfied.':'Verification complete. Review the remaining items.');return}
  if(b.id==='sw-reset'){if(!confirm('Reset the shared LAB.TEST training domain, including users, DNS, DHCP, service settings and connected workstation enrollments?'))return;try{store.reset();refresh();msg('Shared lab reset to defaults.')}catch(err){msg(err.message,true)}}
 });
-root.addEventListener('input',e=>{if(e.target.id==='sw-volume-slider'){volume=Math.max(0,Math.min(100,Number(e.target.value)||0));if(volume>0)previousVolume=volume;updateVolume()}});
+root.addEventListener('input',e=>{if(e.target.id==='sw-start-search')filterStart(e.target.value);if(e.target.id==='sw-volume-slider'){volume=Math.max(0,Math.min(100,Number(e.target.value)||0));if(volume>0)previousVolume=volume;updateVolume()}});
 root.addEventListener('change',e=>{if(e.target.id==='sw-user-select')selectedUser=e.target.value});
 root.addEventListener('submit',async e=>{const form=e.target,type=form.dataset.form;if(!type)return;e.preventDefault();if(busy)return;busy=true;const v=Object.fromEntries(new FormData(form));try{let result;
  if(type==='command'){
@@ -135,7 +155,7 @@ root.addEventListener('submit',async e=>{const form=e.target,type=form.dataset.f
 });
 window.addEventListener('storage',e=>{if(e.key===A.KEY||e.key===null){refresh();msg('Shared training state updated from another tab.')}});
 window.addEventListener('resize',()=>{for(const w of windows.values())constrain(w)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTray();if(e.key==='Escape'&&!$('sw-start-menu').hidden){$('sw-start-menu').hidden=true;$('sw-start').setAttribute('aria-expanded','false');$('sw-start').focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTray();if(e.key==='Escape'&&!$('sw-start-menu').hidden)toggleStart(false)});
 root.querySelectorAll('[data-tool-icon]').forEach(n=>n.innerHTML=svg(n.dataset.toolIcon));
 updateClock();updateNetwork();updateVolume();window.setInterval?.(updateClock,1000);
 if(storageError){msg(storageError,true);$('sw-progress').textContent='Storage unavailable';return}

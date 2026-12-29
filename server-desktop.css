@@ -206,3 +206,44 @@
 #wii-server-desktop .sw-tray-popover input[type=range]{padding:2px;border:0;accent-color:#16796d}
 #wii-server-desktop .sw-tray-popover button{color:#175a4e;background:#e2f2e9;border:1px solid #bbd8c9;margin:4px 0}
 @media(max-width:380px){.sw-system-tray{gap:0}.sw-clock{min-width:60px;font-size:9px}.sw-clock time{font-size:10px}.sw-tray-popover{width:min(215px,85vw)}}
+
+/* Original WII Start catalog: dark utility rail, alphabetical apps and pinned tools. */
+.sw-start-menu{bottom:76px;left:5px;width:min(820px,calc(100% - 10px));height:min(620px,calc(100% - 88px));padding:0;display:grid;grid-template-columns:54px minmax(0,1fr) minmax(0,1.32fr);background:#25282a;color:#edf4f0;border:1px solid #48615d;border-top:2px solid #70b6a4;border-radius:0;overflow:hidden;box-shadow:0 12px 34px #0008}
+.sw-start-menu[hidden],.sw-start-menu [hidden]{display:none!important}
+.sw-start-rail{display:flex;flex-direction:column;background:#1a2425;min-height:0;padding:5px 0;gap:3px;overflow:auto}
+.sw-start-rail-gap{flex:1}
+#wii-server-desktop .sw-start-menu .sw-start-rail button{padding:10px 3px;justify-content:center;color:#ace1d3;background:transparent;border:0;border-radius:0;min-height:46px;font-size:14px;font-weight:700}
+.sw-start-rail svg{width:22px;height:22px}
+.sw-start-catalog,.sw-start-pinned{min-width:0;min-height:0;overflow:auto;padding:15px 12px}
+.sw-start-catalog{border-right:1px solid #45524e;scrollbar-color:#9ba3a0 #edf1ef;scrollbar-width:thin}
+#wii-server-desktop .sw-start-menu h3{font-size:14px!important;color:#f7faf8;margin:0 0 15px!important;line-height:1.4}
+.sw-start-letter{color:#b3cdc5;font-size:12px;font-weight:650;padding:12px 7px 5px}
+#wii-server-desktop .sw-start-menu .sw-start-app,#wii-server-desktop .sw-start-menu .sw-start-tile{font:600 13px/1.25 system-ui,sans-serif;color:#f5f9f7;display:flex;align-items:center;text-align:left;text-decoration:none;border:1px solid transparent;border-radius:0;padding:9px 7px;background:transparent;gap:12px;width:100%;min-width:0;box-sizing:border-box;white-space:normal}
+.sw-start-app [data-tool-icon],.sw-start-tile [data-tool-icon]{display:flex;flex-shrink:0;color:#a9ddcf}
+.sw-start-app svg{width:24px;height:24px}
+.sw-start-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#wii-server-desktop .sw-start-menu .sw-start-tile{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:108px;padding:10px 7px;background:#353b3b;border-top:2px solid #6a827b}
+.sw-start-tile [data-tool-icon]{align-self:center;margin:auto 0}
+.sw-start-tile svg{width:30px;height:30px}
+#wii-server-desktop .sw-start-menu .sw-start-tile:first-child{background:#314b46}
+#wii-server-desktop .sw-start-menu .sw-start-app:hover,#wii-server-desktop .sw-start-menu .sw-start-tile:hover,#wii-server-desktop .sw-start-menu .sw-start-rail button:hover{background:#41665f;border-color:#83bfb0}
+#wii-server-desktop .sw-start-menu :focus-visible{outline:2px solid #b6eadb;outline-offset:-2px}
+#wii-server-desktop #sw-start-search-wrap{display:block;color:#d1e8df;font-size:12px}
+#wii-server-desktop #sw-start-search{display:block;width:100%;margin:5px 0;background:#f3f8f6;color:#183d38}
+#wii-server-desktop #sw-start-empty{color:#b9d3c9}
+.sw-shell:fullscreen{display:flex;flex-direction:column;border-radius:0}
+.sw-shell:fullscreen .sw-desktop,.sw-shell:fullscreen .sw-stage{flex:1;min-height:0;height:100%}
+@media(max-width:700px){
+ .sw-start-menu{grid-template-columns:39px minmax(0,1fr) minmax(0,1fr);height:min(540px,calc(100% - 88px))}
+ .sw-start-catalog,.sw-start-pinned{padding:10px 5px}
+ .sw-start-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ #wii-server-desktop .sw-start-menu .sw-start-tile{min-height:84px;font-size:11px;padding:6px 4px;gap:6px}
+ #wii-server-desktop .sw-start-menu .sw-start-app{font-size:11px;padding:7px 3px;gap:5px}
+ .sw-start-app svg{width:19px;height:19px}.sw-start-tile svg{width:24px;height:24px}
+}
+@media(max-width:400px){.sw-start-tiles{grid-template-columns:1fr}.sw-start-menu{grid-template-columns:35px minmax(0,1.1fr) minmax(0,.9fr)}}
+#wii-server-desktop .sw-start-menu .sw-start-app,#wii-server-desktop .sw-start-menu .sw-start-tile,#wii-server-desktop .sw-start-menu .sw-start-rail button{margin-bottom:0}
+#wii-server-desktop .sw-start-app svg{width:24px;height:24px;flex-basis:24px}
+#wii-server-desktop .sw-start-tile svg{width:30px;height:30px;flex-basis:30px}
+#wii-server-desktop .sw-start-rail svg{width:22px;height:22px;flex-basis:22px}
+@media(max-width:700px){#wii-server-desktop .sw-start-app svg{width:19px;height:19px;flex-basis:19px}#wii-server-desktop .sw-start-tile svg{width:24px;height:24px;flex-basis:24px}}

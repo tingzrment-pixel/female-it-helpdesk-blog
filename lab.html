@@ -120,7 +120,7 @@ body:has(#labConsole.expanded){overflow:hidden}
 #screen.manager .server-identity b{font-size:16px;display:block;margin-bottom:4px}
 #screen.manager .server-identity small{color:#42655c}
 
-</style><script src="directory.js?v=ad-console3"></script><script>if(location.protocol!=="file:"&&(!new URLSearchParams(location.search).has("client")&&new URLSearchParams(location.search).get("embed")!=="1"&&new URLSearchParams(location.search).get("view")!=="classic"&&!["#srv01","#lin01"].includes(location.hash))){document.documentElement.classList.add("wii-server-desktop-mode")}</script><link rel="stylesheet" href="/server-desktop.css?v=system-tray3"><script>const wiiLabParams=new URLSearchParams(location.search);if(wiiLabParams.get("embed")==="1"||location.protocol==="file:"||["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-lab-embed");if(["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-client-only")</script><style>
+</style><script src="directory.js?v=ad-console3"></script><script>if(location.protocol!=="file:"&&(!new URLSearchParams(location.search).has("client")&&new URLSearchParams(location.search).get("embed")!=="1"&&new URLSearchParams(location.search).get("view")!=="classic"&&!["#srv01","#lin01"].includes(location.hash))){document.documentElement.classList.add("wii-server-desktop-mode")}</script><link rel="stylesheet" href="/server-desktop.css?v=start-menu1"><script>const wiiLabParams=new URLSearchParams(location.search);if(wiiLabParams.get("embed")==="1"||location.protocol==="file:"||["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-lab-embed");if(["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-client-only")</script><style>
 /* Hide only the nested site navigation, even after the shared nav script applies its styles. */
 
 /* Original WII enterprise access surface — not an operating-system replica. */
@@ -414,13 +414,6 @@ html:not(.wii-client-only) #screen.endpoint-screen,
 <div class="sw-layout">
 <div class="sw-shell">
 <div class="sw-desktop">
-<aside class="sw-launcher" aria-label="Launch consoles">
-<button type="button" data-open="manager"><span data-tool-icon="manager"></span>Server Manager</button>
-<button type="button" data-open="ad"><span data-tool-icon="ad"></span>ADUC</button>
-<button type="button" data-open="dns"><span data-tool-icon="dns"></span>DNS</button>
-<button type="button" data-open="dhcp"><span data-tool-icon="dhcp"></span>DHCP</button>
-<button type="button" data-open="ps"><span data-tool-icon="ps"></span>PowerShell</button>
-</aside>
 <div class="sw-stage" id="sw-stage"><div class="sw-wallpaper-lines"></div><div class="sw-wallpaper"><strong>WII · Server 2022 Practice</strong><small>DC01 · LAB.TEST</small></div></div>
 </div>
 <div class="sw-taskbar"><button type="button" id="sw-start" aria-controls="sw-start-menu" aria-expanded="false"><span data-tool-icon="start"></span><span>Start</span></button><div id="sw-tasks" class="sw-tasks" aria-label="Open console windows"></div><div class="sw-system-tray" aria-label="System tray">
@@ -430,13 +423,34 @@ html:not(.wii-client-only) #screen.endpoint-screen,
 <div id="sw-network-popover" class="sw-tray-popover" hidden><h3>Network connection</h3><p id="sw-network-detail">Checking simulated DC01…</p><p>LAB.TEST · 192.168.10.10</p><a href="/virtualization">Open Virtual Tool</a></div>
 <div id="sw-volume-popover" class="sw-tray-popover" hidden><h3>Practice desktop volume</h3><label for="sw-volume-slider">Level <output id="sw-volume-level">70%</output></label><input id="sw-volume-slider" type="range" min="0" max="100" value="70" aria-label="Simulated volume level"><button type="button" id="sw-mute">Mute</button><p>Simulated control only; does not change device audio.</p></div>
 </div></div>
-<div class="sw-start-menu" id="sw-start-menu" hidden><h3>Launch a console</h3>
-<button type="button" data-open="manager"><span data-tool-icon="manager"></span>Server Manager</button>
-<button type="button" data-open="ad"><span data-tool-icon="ad"></span>Active Directory Users and Computers</button>
-<button type="button" data-open="dns"><span data-tool-icon="dns"></span>DNS Console</button>
-<button type="button" data-open="dhcp"><span data-tool-icon="dhcp"></span>DHCP Console</button>
-<button type="button" data-open="ps"><span data-tool-icon="ps"></span>PowerShell</button>
+<div class="sw-start-menu" id="sw-start-menu" role="region" aria-label="DC01 Start menu" hidden>
+<div class="sw-start-rail" aria-label="Desktop utilities">
+<button type="button" id="sw-start-dismiss" title="Close Start menu" aria-label="Close Start menu">WII</button>
+<button type="button" id="sw-start-find" aria-label="Find an application" title="Find an application" aria-controls="sw-start-search-wrap" aria-expanded="false"><span data-tool-icon="search"></span></button>
+<span class="sw-start-rail-gap"></span>
+<button type="button" id="sw-start-desktop" title="Show desktop" aria-label="Show desktop"><span data-tool-icon="screen"></span></button>
+<button type="button" id="sw-start-guide" title="Lab guide and ticket" aria-label="Lab guide and ticket"><span data-tool-icon="checks"></span></button>
+<button type="button" id="sw-start-fullscreen" title="Toggle full screen" aria-label="Toggle full screen"><span data-tool-icon="fullscreen"></span></button>
 </div>
+<div class="sw-start-catalog"><h3>All apps</h3>
+<label id="sw-start-search-wrap" hidden>Find an application<input type="search" id="sw-start-search" placeholder="Filter tools" autocomplete="off"></label>
+<div class="sw-start-group" data-start-group><div class="sw-start-letter">A</div><button type="button" class="sw-start-app" data-start-name="active directory" data-open="ad"><span data-tool-icon="ad"></span><span>Active Directory</span></button><button type="button" class="sw-start-app" data-start-name="all servers" data-start-manager="inventory"><span data-tool-icon="all"></span><span>All servers</span></button></div>
+<div class="sw-start-group" data-start-group><div class="sw-start-letter">D</div><button type="button" class="sw-start-app" data-start-name="dhcp" data-open="dhcp"><span data-tool-icon="dhcp"></span><span>DHCP</span></button><button type="button" class="sw-start-app" data-start-name="dns" data-open="dns"><span data-tool-icon="dns"></span><span>DNS</span></button><a class="sw-start-app" data-start-name="domain groups" href="/lab?view=classic#domain-groups"><span data-tool-icon="groups"></span><span>Domain groups</span></a><a class="sw-start-app" data-start-name="domain users" href="/lab?view=classic#domain-users"><span data-tool-icon="user"></span><span>Domain users</span></a></div>
+<div class="sw-start-group" data-start-group><div class="sw-start-letter">E</div><a class="sw-start-app" data-start-name="event log" href="/lab?view=classic#event-log"><span data-tool-icon="event"></span><span>Event log</span></a></div>
+<div class="sw-start-group" data-start-group><div class="sw-start-letter">G</div><a class="sw-start-app" data-start-name="group policy" href="/lab?view=classic#group-policy"><span data-tool-icon="policy"></span><span>Group Policy</span></a></div>
+<div class="sw-start-group" data-start-group><div class="sw-start-letter">L</div><button type="button" class="sw-start-app" data-start-name="local server" data-start-manager="local"><span data-tool-icon="manager"></span><span>Local server</span></button></div>
+<div class="sw-start-group" data-start-group><div class="sw-start-letter">P</div><button type="button" class="sw-start-app" data-start-name="powershell" data-open="ps"><span data-tool-icon="ps"></span><span>PowerShell</span></button></div>
+<div class="sw-start-group" data-start-group><div class="sw-start-letter">R</div><a class="sw-start-app" data-start-name="reset requests" href="/lab?view=classic#reset-requests"><span data-tool-icon="reset"></span><span>Reset requests</span></a></div>
+<div class="sw-start-group" data-start-group><div class="sw-start-letter">S</div><button type="button" class="sw-start-app" data-start-name="server manager" data-start-manager="dashboard"><span data-tool-icon="manager"></span><span>Server Manager</span></button></div>
+<p id="sw-start-empty" hidden>No matching tools.</p></div>
+<div class="sw-start-pinned"><h3>DC01 · Pinned tools</h3><div class="sw-start-tiles">
+<button type="button" class="sw-start-tile" data-start-name="server manager" data-start-manager="dashboard"><span data-tool-icon="manager"></span><span>Server Manager</span></button>
+<button type="button" class="sw-start-tile" data-start-name="active directory" data-open="ad"><span data-tool-icon="ad"></span><span>Active Directory</span></button>
+<button type="button" class="sw-start-tile" data-start-name="dns" data-open="dns"><span data-tool-icon="dns"></span><span>DNS</span></button>
+<button type="button" class="sw-start-tile" data-start-name="dhcp" data-open="dhcp"><span data-tool-icon="dhcp"></span><span>DHCP</span></button>
+<button type="button" class="sw-start-tile" data-start-name="powershell" data-open="ps"><span data-tool-icon="ps"></span><span>PowerShell</span></button>
+<a class="sw-start-tile" data-start-name="group policy" href="/lab?view=classic#group-policy"><span data-tool-icon="policy"></span><span>Group Policy</span></a>
+</div></div></div>
 <div class="sw-status-bar" id="sw-status" role="status" aria-live="polite">Loading local domain data…</div>
 </div>
 <aside class="sw-guide" aria-label="Lab guide and training ticket">
@@ -490,7 +504,12 @@ const init=()=>{const state={ad:LabDirectory.init(),who:"",endpoint:clientProfil
  return state
 }
 let s=init(),vm=clientProfile?2:({'#srv01':1,'#lin01':3}[location.hash]??0),snap=null,pendingDirectoryMode=null,directoryCache=null,shareCache=null
-if(!clientProfile&&location.hash==="#directory"){s.views[0]=3;s.windows[0].push(3)}
+if(!clientProfile){
+ const directoryRoutes={'#directory':'folder','#domain-users':'users','#domain-groups':'groups','#group-policy':'policies','#reset-requests':'requests'};
+ const routeMode=directoryRoutes[location.hash];
+ if(routeMode){s.views[0]=3;if(!s.windows[0].includes(3))s.windows[0].push(3);pendingDirectoryMode=routeMode}
+ if(location.hash==='#event-log'){s.views[0]=6;if(!s.windows[0].includes(6))s.windows[0].push(6)}
+}
 if(clientProfile){
  document.title=profiles[clientProfile].label+' Client PC | Women in IT Support'
  $('resetLab').textContent='Reset workstation'
@@ -1074,4 +1093,4 @@ if(!solo)window.addEventListener('storage',e=>{if(e.key===virtualManagerKey){con
 
 render()
 })()
-</script><script>if(document.documentElement.classList.contains("wii-server-desktop-mode"))document.getElementById("wii-server-desktop").hidden=false;</script><script src="/server-state.js?v=1"></script><script src="/server-desktop.js?v=system-tray3"></script><script>if(location.protocol!=="file:"&&new URLSearchParams(location.search).get("embed")!=="1"&&!document.documentElement.classList.contains("wii-client-only")){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>
+</script><script>if(document.documentElement.classList.contains("wii-server-desktop-mode"))document.getElementById("wii-server-desktop").hidden=false;</script><script src="/server-state.js?v=1"></script><script src="/server-desktop.js?v=start-menu1"></script><script>if(location.protocol!=="file:"&&new URLSearchParams(location.search).get("embed")!=="1"&&!document.documentElement.classList.contains("wii-client-only")){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>
