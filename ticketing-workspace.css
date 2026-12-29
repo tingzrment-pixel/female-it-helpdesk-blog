@@ -206,3 +206,13 @@ body.wii-ticketing .ticket-shell.has-wallpaper{background-image:linear-gradient(
 .ticket-personal-dialog .personal-status{font-weight:650;color:#17685c;overflow-wrap:anywhere}
 .ticket-personal-dialog .personal-status[data-error="true"]{color:#9a312a}
 @media(max-width:760px){.ticket-sidebar{height:auto;min-height:0;gap:8px 12px;padding:12px 15px}.ticket-menu-heading{align-self:center;margin:0}.ticket-side-main{grid-template-columns:repeat(2,minmax(0,1fr))}.ticket-personal-dialog .personal-body{padding:12px}.ticket-personal-dialog .personal-section{padding:10px}.personal-order li{gap:5px}.personal-order li button{padding:6px}.ticket-shell.has-wallpaper{background-attachment:scroll}}
+
+/* Personal profile at the bottom of the ticket menu. */
+.ticket-sidebar .workspace-profile{box-sizing:border-box;display:flex;align-items:center;gap:8px;min-width:0;padding:10px 8px;margin-top:10px;border:1px solid #c9e0d6;border-radius:10px;background:#edf6f2;text-decoration:none}
+.ticket-sidebar .workspace-profile:hover,.ticket-sidebar .workspace-profile:focus-visible{background:#e1f1e9;color:#173b37;text-decoration:none}
+.ticket-profile-avatar{flex:none;position:relative;width:40px;height:40px;display:grid;place-items:center;overflow:hidden;border-radius:50%;color:white;background:#176e61;font:750 15px/1 system-ui}
+.ticket-profile-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ticket-profile-text{min-width:0;flex:1;overflow-wrap:anywhere}
+.ticket-profile-text strong{display:block;line-height:1.3;font-size:12px;color:#173b37}
+.ticket-profile-text small{line-height:1.35;font-size:11px;color:#58786e;margin-top:3px}
+.ticket-profile-chevron{flex:none;font-size:20px;line-height:1;color:#127569}

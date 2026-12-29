@@ -32,25 +32,25 @@ footer{color:#fff;background:#173e39;padding:18px max(4%,calc((100% - 1280px)/2)
 @media(max-width:620px){.account-options{grid-template-columns:1fr}body>nav{margin-top:12px;padding:9px 8px}.brand{font-size:13px}.brand b{width:33px;height:33px;font-size:12px}.brand small{font-size:7px}}
 </style>
 <link rel="stylesheet" href="/testing-disclaimer.css?v=1"><link rel="stylesheet" href="/page-footer.css?v=footer-single1">
-<link rel="stylesheet" href="/auth.css">
-<script defer src="/auth.js"></script></head>
+<link rel="stylesheet" href="/auth.css?v=profile1">
+<script defer src="/profile-ui.js?v=1"></script><script defer src="/auth.js?v=profile1"></script></head>
 <body>
 <nav class="home-nav" aria-label="Main navigation"><a class="brand" href="/"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="/">Home</a><a href="/reference">Search</a></div></nav>
 <script src="/navigation.js?v=universal-nav1"></script>
 <main>
 <div class="account-panel">
-<h1>Welcome to Women in IT</h1>
+<h1 id="account-heading">Welcome to Women in IT</h1>
 <div id="auth-forms" hidden>
 <form id="login-form">
 <h4>Sign in</h4><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
 <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
-<fieldset id="complete-profile" hidden disabled><legend>Complete your registration</legend><label>Job title (or Student)<input name="job_title" maxlength="100" required></label><label>Country<input name="country" maxlength="100" required></label><label class="consent"><input name="consent" type="checkbox" required> I agree to the profile data use described below.</label></fieldset>
+<fieldset id="complete-profile" hidden disabled><legend>Complete your registration</legend><label>Full name<input name="full_name" maxlength="100" required autocomplete="name"></label><label>Job title (or Student)<input name="job_title" maxlength="100" required></label><label>Country of origin<input name="country" maxlength="100" required></label><label class="consent"><input name="consent" type="checkbox" required> I agree to the profile data use described below.</label></fieldset>
 <div class="auth-actions"><button type="submit" class="guest" id="login-submit">Sign in</button><button type="button" id="signup-tab" class="auth-switch">Create account</button></div></form>
 <form id="signup-form" hidden>
-<h4>Create an account</h4><label>Company or personal email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+<h4>Create an account</h4><label>Full name<input name="full_name" maxlength="100" required autocomplete="name"></label><label>Company or personal email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
 <label>Choose a password (12 or more characters)<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
 <label>Job title (or Student)<input name="job_title" maxlength="100" required autocomplete="organization-title"></label>
-<label>Country<input name="country" maxlength="100" required autocomplete="country-name"></label>
+<label>Country of origin<input name="country" maxlength="100" required autocomplete="country-name"></label>
 <label class="consent"><input name="consent" type="checkbox" required> I agree to the profile data use described below.</label>
 <div class="auth-actions"><button type="submit" class="guest">Create account</button><button type="button" id="login-tab" class="auth-switch">Back to sign in</button></div></form>
 <section id="verification-stage" class="auth-stage" hidden>
@@ -76,8 +76,26 @@ footer{color:#fff;background:#173e39;padding:18px max(4%,calc((100% - 1280px)/2)
 </section>
 </div>
 <div id="auth-status" class="account-notice auth-feedback" role="status" aria-live="polite" hidden></div>
-<div id="signed-in" hidden><p>You're signed in. Practice data is stored in this browser, not synced to your account. Use separate browser profiles to keep practice activity separate.</p><a class="guest" id="continue" href="/">Continue to website</a> <button type="button" id="logout">Sign out</button></div>
-<aside class="auth-privacy"><h4>How we use your information</h4><p>Firebase handles authentication and password recovery. We store your Firebase user ID, job title or student status, country, sign-in dates and your most recently accessed learning screen in a private database to manage access and understand our learning audience. Only your last supported screen is saved to your account; practice data stays in your browser. Use fictional data in simulations. Do not use your workplace password.</p><p>This is a development preview. Use a test account you control; do not enter workplace-sensitive information.</p></aside>
+<div id="signed-in" hidden>
+<div class="account-profile-head">
+ <div class="account-avatar" id="account-avatar"><span id="account-avatar-initials" aria-hidden="true">?</span><img id="account-avatar-image" alt="" hidden></div>
+ <div class="account-profile-summary"><h2 id="account-display-name">Your profile</h2><p id="account-display-job"></p></div>
+</div>
+<p id="profile-load-status" role="status" aria-live="polite">Loading your profile…</p>
+<form id="account-profile-form" hidden>
+ <div class="profile-photo-controls"><label>Change profile photo<input id="account-photo-input" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="auth-switch" id="account-photo-remove">Use initials</button></div>
+ <p class="profile-help">Optional. A small profile photo is saved privately with your account.</p>
+ <label>Full name<input id="account-full-name" name="full_name" required maxlength="100" autocomplete="name"></label>
+ <label>Registered email address<input id="account-email" type="email" readonly autocomplete="email" placeholder="Sign in again to refresh email"></label>
+ <p class="profile-help" id="account-email-note">Your verified Firebase sign-in email is read-only here.</p>
+ <label>Job title (or Student)<input id="account-job-title" required maxlength="100" autocomplete="organization-title"></label>
+ <label>Country of origin<input id="account-country" required maxlength="100" autocomplete="country-name"></label>
+ <div class="auth-actions"><button type="submit" id="account-save" class="guest">Save changes</button><a id="continue" href="/">Continue to website</a></div>
+ <p id="profile-save-status" role="status" aria-live="polite"></p>
+</form>
+<p class="profile-help">Practice data remains in this browser, not synced to your account.</p>
+</div>
+<aside class="auth-privacy"><h4>How we use your information</h4><p>Firebase handles authentication and password recovery. We store your Firebase user ID, registered email, full name, job title or student status, country of origin, optional profile photo, sign-in dates and last supported learning screen in a private database to manage access and personalize your workspace. Feedback you submit is stored privately for the site owner. Practice tickets and other simulation data stay in your browser. Use fictional data in simulations. Do not use your workplace password.</p><p>This is a development preview. Use a test account you control; do not enter workplace-sensitive information.</p></aside>
 <noscript><p>JavaScript is required to sign in.</p></noscript>
 </div>
 </main>

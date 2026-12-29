@@ -1,6 +1,6 @@
 // Account access gate. Firebase validates credentials; D1 stores only profiles and hashed sessions.
 const SESSION='__Host-wii_session', TTL=3600;
-const PUBLIC_FILES=new Set(['/favicon.ico','/wii.png','/wii-tab.png','/wii-spaced.svg','/apple-touch-icon.png','/dashboard.css','/home-carousel.css','/testing-disclaimer.css','/page-footer.css','/navigation.js','/auth.js','/auth.css','/robots.txt','/dashboard-hero.webp','/roadmap.png']);
+const PUBLIC_FILES=new Set(['/favicon.ico','/wii.png','/wii-tab.png','/wii-spaced.svg','/apple-touch-icon.png','/dashboard.css','/home-carousel.css','/testing-disclaimer.css','/page-footer.css','/navigation.js','/auth.js','/auth.css','/profile-ui.js','/robots.txt','/dashboard-hero.webp','/roadmap.png']);
 const publicHome=new Set(['/','/index.html','/welcome','/welcome.html']);
 const accountPaths=new Set(['/account','/account.html']);
 const authHeaders={'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Robots-Tag':'noindex, nofollow'};
@@ -31,18 +31,33 @@ async function rememberScreen(db,uid,value){const screen=resumeScreen(value);if(
 async function rememberedScreen(db,uid){try{const row=await db.prepare('SELECT screen FROM user_resume WHERE uid=?').bind(uid).first();return resumeScreen(row?.screen)||'/';}catch{return '/';}}
 function redirect(path){return new Response(null,{status:303,headers:{...authHeaders,Location:path}});}
 async function asset(req,env,path){const target=path?new Request(new URL(path,req.url),{method:req.method,headers:req.headers}):req;const r=await env.ASSETS.fetch(target);const h=new Headers(r.headers);for(const [k,v] of Object.entries(authHeaders))h.set(k,v);return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h});}
-async function readJson(req){if(req.headers.get('content-type')?.split(';')[0]!=='application/json')throw Error('input');const stream=req.body?.getReader();if(!stream)throw Error('input');let len=0;const chunks=[];try{while(true){const {done,value}=await stream.read();if(done)break;len+=value.length;if(len>8192){await stream.cancel();throw Error('input');}chunks.push(value);}}finally{stream.releaseLock();}const bytes=new Uint8Array(len);let at=0;for(const c of chunks){bytes.set(c,at);at+=c.length;}const data=JSON.parse(new TextDecoder().decode(bytes));if(!data||typeof data!=='object'||Array.isArray(data))throw Error('input');return data;}
+async function readJson(req,maxBytes=8192){if(req.headers.get('content-type')?.split(';')[0]!=='application/json')throw Error('input');const stream=req.body?.getReader();if(!stream)throw Error('input');let len=0;const chunks=[];try{while(true){const {done,value}=await stream.read();if(done)break;len+=value.length;if(len>maxBytes){await stream.cancel();throw Error('input');}chunks.push(value);}}finally{stream.releaseLock();}const bytes=new Uint8Array(len);let at=0;for(const c of chunks){bytes.set(c,at);at+=c.length;}const data=JSON.parse(new TextDecoder().decode(bytes));if(!data||typeof data!=='object'||Array.isArray(data))throw Error('input');return data;}
 async function firebase(env,method,data){const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+method+'?key='+encodeURIComponent(env.WII_FIREBASE_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const payload=await r.json();if(!r.ok){const e=Error('firebase');e.code=String(payload.error?.message||'').split(' : ')[0];throw e;}return payload;}
 function credentials(data){const email=typeof data.email==='string'?data.email.trim():'';const password=typeof data.password==='string'?data.password:'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||!password||password.length>128)throw Error('input');return {email,password};}
-function profile(data){const job=typeof data.job_title==='string'?data.job_title.trim():'';const country=typeof data.country==='string'?data.country.trim():'';if(!job||job.length>100||!country||country.length>100||data.consent!==true||/[\x00-\x1f]/.test(job+country))throw Error('input');return [job,country];}
-async function saveProfile(db,uid,data){const [job,country]=profile(data);await db.prepare('INSERT INTO user_profiles(uid,job_title,country,created_at) VALUES(?,?,?,?) ON CONFLICT(uid) DO NOTHING').bind(uid,job,country,now()).run();}
+function profileText(value,max=100){if(typeof value!=='string')throw Error('input');const v=value.trim();if(!v||v.length>max||/[\x00-\x1f\x7f]/.test(v))throw Error('input');return v;}
+function profile(data){if(data.consent!==true)throw Error('input');return [profileText(data.full_name),profileText(data.job_title),profileText(data.country)];}
+function verifiedEmail(value){return typeof value==='string'&&value.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)?value.trim():'';}
+function profileAvatar(value){if(value===''||value===null)return '';if(typeof value!=='string'||value.length>60000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value))throw Error('input');let decoded;try{decoded=atob(value.slice(23));}catch{throw Error('input');}if(decoded.length<4||decoded.charCodeAt(0)!==255||decoded.charCodeAt(1)!==216||decoded.charCodeAt(decoded.length-2)!==255||decoded.charCodeAt(decoded.length-1)!==217)throw Error('input');return value;}
+async function ensureIdentity(db){await db.prepare("CREATE TABLE IF NOT EXISTS user_identity (uid TEXT PRIMARY KEY, full_name TEXT NOT NULL DEFAULT '', email TEXT NOT NULL DEFAULT '', country_of_origin TEXT NOT NULL DEFAULT '', avatar TEXT NOT NULL DEFAULT '', updated_at INTEGER NOT NULL)").run();}
+async function saveProfile(db,uid,data,email){const [name,job,country]=profile(data);await ensureIdentity(db);const ts=now();await db.batch([
+ db.prepare('INSERT INTO user_profiles(uid,job_title,country,created_at) VALUES(?,?,?,?) ON CONFLICT(uid) DO NOTHING').bind(uid,job,country,ts),
+ db.prepare("INSERT INTO user_identity(uid,full_name,email,country_of_origin,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET full_name=CASE WHEN user_identity.full_name='' THEN excluded.full_name ELSE user_identity.full_name END, email=excluded.email, country_of_origin=CASE WHEN user_identity.country_of_origin='' THEN excluded.country_of_origin ELSE user_identity.country_of_origin END,updated_at=excluded.updated_at").bind(uid,name,email,country,ts)
+]);}
+async function syncProfileEmail(db,uid,email){if(!email)return;await ensureIdentity(db);await db.prepare("INSERT INTO user_identity(uid,email,updated_at) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET email=excluded.email,updated_at=excluded.updated_at").bind(uid,email,now()).run();}
+async function readProfile(db,uid,summary=false){await ensureIdentity(db);const row=await db.prepare("SELECT p.job_title,i.full_name,i.email,i.country_of_origin,i.avatar FROM user_profiles p LEFT JOIN user_identity i ON p.uid=i.uid WHERE p.uid=?").bind(uid).first();if(!row)return null;const info={full_name:row.full_name||'',job_title:row.job_title||'',avatar:row.avatar||''};return summary?info:{...info,email:row.email||'',country_of_origin:row.country_of_origin||''};}
+async function editProfile(db,uid,data){const name=profileText(data.full_name),job=profileText(data.job_title),country=profileText(data.country_of_origin);const avatar=profileAvatar(data.avatar);await ensureIdentity(db);const ts=now();await db.batch([
+ db.prepare('UPDATE user_profiles SET job_title=? WHERE uid=?').bind(job,uid),
+ db.prepare("INSERT INTO user_identity(uid,full_name,country_of_origin,avatar,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET full_name=excluded.full_name,country_of_origin=excluded.country_of_origin,avatar=excluded.avatar,updated_at=excluded.updated_at").bind(uid,name,country,avatar,ts)
+]);return readProfile(db,uid);}
 async function verifyEmail(env,idToken,site){await firebase(env,'sendOobCode',{requestType:'VERIFY_EMAIL',idToken,continueUrl:site+'/account'});}
 async function authApi(req,env,url){const db=env.WII_ACCOUNTS;const path=url.pathname;
  if(path==='/auth/ticket-settings-key'&&req.method==='GET'){const active=await session(req,db);if(!active)return json(401,{message:'Sign in required.'});return json(200,{key:await hash('wii-ticket-settings:'+active.uid)});}
+ if((path==='/auth/profile'||path==='/auth/profile-summary')&&req.method==='GET'){const active=await session(req,db);if(!active)return json(401,{message:'Sign in required.'});const p=await readProfile(db,active.uid,path==='/auth/profile-summary');return p?json(200,{profile:p}):json(404,{message:'Profile not found.'});}
  if(path==='/auth/status'&&req.method==='GET'){const active=await session(req,db);return json(200,{signedIn:!!active,...(active?{resumeTag:await resumeTag(req)}:{})});}
  if(req.method!=='POST'||req.headers.get('origin')!==url.origin)return json(403,{message:'Request not allowed.'});
- let data;try{data=await readJson(req);}catch{return json(400,{message:'Invalid request.'});}
+ let data;try{data=await readJson(req,path==='/auth/profile'?65536:8192);}catch{return json(400,{message:'Invalid request.'});}
  try{
+  if(path==='/auth/profile'){const active=await session(req,db);if(!active)return json(401,{message:'Sign in required.'});const p=await editProfile(db,active.uid,data);return p?json(200,{profile:p,message:'Profile saved.'}):json(404,{message:'Profile not found.'});}
   if(path==='/auth/ticket-feedback'){
    const active=await session(req,db);if(!active)return json(401,{message:'Sign in before sending feedback.'});
    const kind=typeof data.kind==='string'?data.kind:'';
@@ -64,9 +79,9 @@ async function authApi(req,env,url){const db=env.WII_ACCOUNTS;const path=url.pat
   if(!['/auth/signup','/auth/signin','/auth/resend'].includes(path))return json(404,{message:'Not found.'});
   const creds=credentials(data);
   if(path==='/auth/signup'){
-   if(creds.password.length<12)throw Error('input');profile(data);
+   if(creds.password.length<12)throw Error('input');profile(data);await ensureIdentity(db);
    const result=await firebase(env,'signUp',{...creds,returnSecureToken:true});
-   await saveProfile(db,result.localId,data);
+   await saveProfile(db,result.localId,data,verifiedEmail(result.email)||creds.email);
    // Account and profile were created; failure to send mail must not imply that registration failed.
    try { await verifyEmail(env,result.idToken,url.origin); }
    catch { return json(201,{message:'Account created. The verification email could not be requested. Please resend it before signing in.',verificationRequested:false}); }
@@ -79,8 +94,9 @@ async function authApi(req,env,url){const db=env.WII_ACCOUNTS;const path=url.pat
   if(!user.emailVerified)return json(403,{code:'VERIFY_EMAIL',message:'Verify your email before signing in. You can request another verification email.'});
   if(!await db.prepare('SELECT uid FROM user_profiles WHERE uid=?').bind(user.localId).first()){
    if(data.consent!==true)return json(409,{code:'PROFILE_REQUIRED',message:'Complete your profile to continue.'});
-   await saveProfile(db,user.localId,data);
+   await saveProfile(db,user.localId,data,verifiedEmail(user.email)||verifiedEmail(result.email));
   }
+  await syncProfileEmail(db,user.localId,verifiedEmail(user.email)||verifiedEmail(result.email));
   await db.prepare('DELETE FROM auth_sessions WHERE expires_at<=?').bind(now()).run();
   const old=readCookie(req);if(old)await db.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await hash(old)).run();
   const token=hex(crypto.getRandomValues(new Uint8Array(32)));const ts=now();

@@ -14,7 +14,7 @@ $('verification-copy').textContent=registered?(requested?'Your account was creat
 $('resend-form').hidden=true;$('resend-toggle').hidden=false;$('resend-form').elements.email.value=email;show('verification-stage',$('verification-title'));}
 function failed(email){attemptedEmail=email;$('attempt-email').textContent=email;show('signin-failed',$('failed-title'));}
 function reset(){const f=$('reset-form');f.elements.email.value=attemptedEmail;show('reset-stage',$('reset-title'));}
-function data(form){const d=new FormData(form);return {email:d.get('email')||'',password:d.get('password')||'',job_title:d.get('job_title')||'',country:d.get('country')||'',consent:d.has('consent'),next};}
+function data(form){const d=new FormData(form);return {email:d.get('email')||'',password:d.get('password')||'',full_name:d.get('full_name')||'',job_title:d.get('job_title')||'',country:d.get('country')||'',consent:d.has('consent'),next};}
 async function post(path,body){if(busy)return;busy=true;const buttons=[...document.querySelectorAll('.account-panel button')];buttons.forEach(b=>b.disabled=true);try{
   const r=await fetch('/auth/'+path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();
   if(r.ok&&path==='signin'){clearPasswords();location.assign(d.next||'/');return;}
@@ -41,6 +41,6 @@ $('failed-create').addEventListener('click',()=>signup());
 $('reset').addEventListener('click',reset);
 $('reset-back').addEventListener('click',()=>login($('reset-form').elements.email.value||attemptedEmail));
 $('reset-form').addEventListener('submit',e=>{e.preventDefault();post('reset',{email:e.currentTarget.elements.email.value});});
-$('logout').addEventListener('click',()=>post('logout',{}));
-fetch('/auth/status',{credentials:'same-origin',cache:'no-store'}).then(async r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{forms.hidden=d.signedIn;$('signed-in').hidden=!d.signedIn;message('');}).catch(()=>message('Account service is not available. Please try again later.'));
+
+fetch('/auth/status',{credentials:'same-origin',cache:'no-store'}).then(async r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{forms.hidden=d.signedIn;$('signed-in').hidden=!d.signedIn;if(d.signedIn){$('account-heading').textContent='My Account';document.title='My Account | Women in IT Support';window.WiiProfile?.loadAccount();}message('');}).catch(()=>message('Account service is not available. Please try again later.'));
 })();
