@@ -489,7 +489,7 @@ body.dashboard-home .wii-learning-tiles .wii-tile-name{font-size:clamp(10px,1.04
 body.dashboard-home .wii-learning-tiles .wii-tile-icon-panel{width:clamp(30px,3.8vw,50px);}
 body.dashboard-home .home-waves{display:none;}
 body.dashboard-home footer.wii-explore{background:#153c35;padding:clamp(18px,2.8vw,30px) max(5%,calc((100% - 1100px)/2));}
-body.dashboard-home footer.wii-explore .wii-testing-disclaimer{background:transparent;border:1px solid #d2e7dd;border-radius:8px;text-align:center;color:#f6fbf8;font-size:12px;margin:0 auto 14px;}
+body.dashboard-home footer.wii-explore .wii-testing-disclaimer{background:transparent;border:0;border-radius:0;text-align:center;color:#f6fbf8;font-size:11px;margin:0 auto 14px;}
 body.dashboard-home footer.wii-explore .footer-copy{color:#f0f7f2;}
 @media(min-width:1051px){#home-carousel[data-ready] .carousel-front{width:76%;}#home-carousel .carousel-peek{width:32%;}}
 @media(max-width:1050px){body.dashboard-home .guest-main{width:100%;}body.dashboard-home .guest-side{display:none;}body.dashboard-home #home-carousel.guest-preview::before{display:none;}}
