@@ -333,3 +333,37 @@
 #wii-server-desktop .sw-manager-welcome{padding:12px;margin:0 0 14px}
 #wii-server-desktop .sw-service-overview{padding:10px;margin:0}
 @media(max-width:700px){#wii-server-desktop .sw-window.maximized{inset:0!important;width:100%!important;height:100%!important}}
+
+/* DNS and DHCP: original WII network administration workspaces, full-window layout. */
+.sw-window[data-window=dns],.sw-window[data-window=dhcp]{container-type:inline-size}
+.sw-window[data-window=dns] .sw-window-bar,.sw-window[data-window=dhcp] .sw-window-bar{background:#174e50;color:#e7f7f1;border:0;min-height:34px;padding:5px 9px}
+#wii-server-desktop .sw-window[data-window=dns] .sw-window-bar>svg,#wii-server-desktop .sw-window[data-window=dhcp] .sw-window-bar>svg,#wii-server-desktop .sw-window[data-window=dns] .sw-window-controls button,#wii-server-desktop .sw-window[data-window=dhcp] .sw-window-controls button{color:#d0ebe4}
+#wii-server-desktop .sw-window[data-window=dns] .sw-window-controls button:hover,#wii-server-desktop .sw-window[data-window=dhcp] .sw-window-controls button:hover{background:#38736f}
+.sw-net-workspace{display:flex;flex-direction:column;width:100%;min-height:100%;background:#e7f3ed}
+.sw-net-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:7px 9px;background:#f0f8f4;border-bottom:1px solid #d3e4dd}
+#wii-server-desktop .sw-net-toolbar button{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;border-radius:5px;padding:8px 9px;background:transparent;color:#245b55;font-size:11px}
+#wii-server-desktop .sw-net-toolbar button:hover{border-color:#bbd9ce;background:#dbefe5}
+#wii-server-desktop .sw-net-toolbar svg{width:19px;height:19px;flex-basis:19px}
+.sw-net-crumb{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 11px;background:#dcefe5;color:#325d55;font-size:11px;border-bottom:1px solid #cce2d6}
+.sw-net-layout{display:grid;grid-template-columns:minmax(178px,25%) minmax(0,1fr);gap:10px;padding:10px;flex:1;align-items:stretch}
+#wii-server-desktop .sw-net-tree,.sw-net-panel{padding:0;min-width:0;margin:0;background:#fff;border:1px solid #c6dfd4;border-radius:8px;box-shadow:0 2px 6px #18463b12;overflow:hidden}
+#wii-server-desktop .sw-net-tree h3{padding:10px;background:#f3f9f6;border-bottom:1px solid #d3e5dc;margin:0;font-size:13px}
+.sw-net-branch{padding:7px 6px 3px calc(6px + 10px * var(--depth,0));display:flex;align-items:center;gap:5px;font-size:11px;color:#3f675e;overflow-wrap:anywhere}
+#wii-server-desktop .sw-net-node{display:flex;align-items:center;gap:5px;margin:2px 5px;width:calc(100% - 10px);padding:6px 4px 6px calc(5px + 10px * var(--depth,0));text-align:left;background:transparent;color:#326054;border:1px solid transparent;border-radius:5px;font-size:11px;overflow-wrap:anywhere}
+#wii-server-desktop .sw-net-node.selected{background:#cdeadd;color:#165b4c;border-left:3px solid #29806e}
+#wii-server-desktop .sw-net-branch svg,#wii-server-desktop .sw-net-node svg{width:14px;height:14px;flex-basis:14px;color:#588b7e}
+.sw-net-heading{padding:13px 12px 10px;border-bottom:1px solid #dae8e1;background:#f8fcfa}
+#wii-server-desktop .sw-net-heading h2{font-size:17px;line-height:1.3;margin:0 0 4px}
+#wii-server-desktop .sw-net-heading p{font-size:11px;color:#506f65}
+.sw-net-content{padding:10px;min-width:0}
+.sw-net-content .sw-table{margin:0 0 10px}
+.sw-net-content .sw-table table{min-width:440px}
+.sw-net-content .sw-table th{white-space:normal;background:#e6f2eb;border:0;border-bottom:1px solid #cfe3d9;padding:8px 6px;font-size:11px}
+.sw-net-content .sw-table td{padding:8px 6px;overflow-wrap:anywhere;font-size:11px}
+.sw-net-content .sw-table tr:nth-child(even) td{background:#f7faf8}
+.sw-net-actions{display:flex;flex-wrap:wrap;gap:7px;padding:12px 0 0;border-top:1px solid #dceae2;margin-top:12px}
+#wii-server-desktop .sw-net-actions button{display:inline-flex;gap:5px;align-items:center;font-size:11px;background:#e2f2e8;white-space:normal}
+#wii-server-desktop .sw-net-actions svg{width:14px;height:14px;flex-basis:14px}
+.sw-net-status{display:flex;flex-wrap:wrap;gap:7px 12px;border-top:1px solid #c6ded2;background:#f5fbf7;color:#446f64;font-size:10px;padding:8px 10px}
+.sw-net-status span+span{border-left:1px solid #c9dfd4;padding-left:9px}
+@container (max-width:620px){.sw-net-layout{grid-template-columns:1fr}.sw-net-tree{max-height:195px;overflow:auto!important}.sw-net-toolbar button{padding:6px!important}.sw-net-heading h2{font-size:15px!important}}
