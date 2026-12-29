@@ -59,3 +59,12 @@ html.wii-client-only body > .wii-page-end {display: none !important;}
   .wii-page-end .wii-testing-disclaimer {padding: 14px; font-size: 14px;}
   .wii-page-end footer.wii-page-copyright {padding: 20px 12px; font-size: 13px;}
 }
+
+/* Copyright and creator credit on separate centered lines, at every width. */
+.wii-page-end footer.wii-page-copyright{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:3px;text-align:center;
+}
+.wii-page-end footer.wii-page-copyright .wii-creator-credit{
+ font-size:.92em;line-height:1.4;color:inherit;font-weight:inherit;text-align:center;
+}

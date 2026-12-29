@@ -1186,3 +1186,12 @@ body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-action::after{disp
 #home-carousel #dashboard .ops-sidebar .ops-dashboard-link{
  background:#328c7d;color:white;
 }
+
+/* Centered two-line footer: copyright above the creator credit. */
+body.dashboard-home footer.wii-explore .footer-copy{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:3px;text-align:center;line-height:1.4;
+}
+body.dashboard-home footer.wii-explore .footer-copy .wii-creator-credit{
+ font-size:.92em;color:inherit;font-weight:inherit;text-align:center;
+}
