@@ -1188,9 +1188,10 @@ body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-action::after{disp
 }
 
 /* Centered single-line copyright and credit, wrapping only when needed. */
-body.dashboard-home footer.wii-explore{border-radius:10px;}
+body.dashboard-home footer.wii-explore{border-radius:10px;padding-block:10px;}
+body.dashboard-home footer.wii-explore .wii-testing-disclaimer{margin-bottom:6px;}
 body.dashboard-home footer.wii-explore .footer-copy{
- display:block;text-align:center;font-size:14px;line-height:1.5;
+ display:block;text-align:center;font-size:11px;line-height:1.5;
 }
 body.dashboard-home footer.wii-explore .footer-copy .wii-creator-credit{
  font-size:inherit;color:inherit;font-weight:inherit;
