@@ -221,17 +221,19 @@
     group.append(el('b',label),graphic,el('span',value,'dash-sr-only'),rating,el('small',s.met+' of '+s.total+' on time'),el('small',s.pending+' pending'));
     return group;
   }
-  function activity(now,active){
-    const chart=$('dash-activity');
-    $('dash-active-now').textContent=String(active);
+  function activityDays(now){
     const today=new Date(now);today.setHours(0,0,0,0);
-    const days=Array.from({length:7},(_,i)=>{
+    return Array.from({length:7},(_,i)=>{
       const start=new Date(today);start.setDate(start.getDate()-6+i);
       const end=new Date(start);end.setDate(end.getDate()+1);
       const inDay=t=>Number.isFinite(Number(t))&&Number(t)>0&&Number(t)>=+start&&Number(t)<+end&&Number(t)<=now;
       return {label:start.toLocaleDateString('en-CA',{weekday:'short'}),date:start.toLocaleDateString('en-CA',{year:'numeric',month:'short',day:'numeric'}),received:rows.filter(t=>inDay(t.createdAt)).length,
         resolved:rows.filter(t=>t.status==='Resolved'&&inDay(t.statusHistory?.[0]?.at)).length};
     });
+  }
+  function activity(days,active){
+    const chart=$('dash-activity');
+    $('dash-active-now').textContent=String(active);
     const peak=Math.max(1,...days.flatMap(d=>[d.received,d.resolved]));
     const total=days.reduce((n,d)=>n+d.received+d.resolved,0);
     const summary=days.map(d=>d.date+': '+d.received+' received, '+d.resolved+' resolved').join('; ');
@@ -243,25 +245,80 @@
     chart.innerHTML=`<svg viewBox="0 0 210 91" role="img" aria-label="${esc(summary)}"><path d="M6 10H207M6 29H207M6 48H207M6 67H207" fill="none" stroke="#43736c" stroke-width=".7"/>${bars}</svg>`;
     if(!total)chart.append(el('p','No timed activity in the last 7 days.','dash-trend-empty'));
   }
-  function render(){
-    const now=Date.now(),active=rows.filter(t=>t.status!=='Resolved'),resolved=rows.length-active.length;
+  // One snapshot feeds both the dashboard and the downloaded aggregate report.
+  function snapshot(now=Date.now()){
+    const active=rows.filter(t=>t.status!=='Resolved'),resolved=rows.length-active.length;
     const valid=rows.filter(timed).map(t=>({...t,createdAt:Number(t.createdAt),priority:rank(t)}));
-    const summary=desk.summarize(valid,now);
-    $('dash-updated').textContent='Updated '+clock.format(now);
-    $('dash-kpis').replaceChildren(
-      metric('Total tickets',rows.length,'All recorded requests','teal'),
-      metric('Unresolved',active.length,'Open, in progress or waiting','amber'),
-      metric('Resolved',resolved,'Completed requests','green'),
-      metric('Overdue',summary.overdue,'Active tickets past an SLA deadline','red')
-    );
-    statusChart(desk.statuses.map((label,i)=>({label,value:rows.filter(t=>t.status===label).length,tone:['teal','blue','amber','green'][i]})));
-    priorityChart(desk.ranks.map((label,i)=>({label:'P'+(i+1)+' · '+label,value:rows.filter(t=>rank(t)===i+1).length,tone:['red','amber','teal','blue'][i]})));
-    teamChart(desk.teams.map(label=>({label,value:active.filter(t=>desk.owner(t)===label).length,tone:'teal'})));
-    $('dash-sla').replaceChildren(...summary.sla.map(gauge));
-    const unrecorded=rows.length-valid.length;
-    $('dash-sla-note').textContent='The dark mark shows the 95% target. Pending checks are excluded.'+(unrecorded?' '+unrecorded+' ticket(s) without recorded arrival excluded.':'');
-    activity(now,active.length);
+    return {
+      now,total:rows.length,active:active.length,resolved,unrecorded:rows.length-valid.length,
+      summary:desk.summarize(valid,now),
+      statuses:desk.statuses.map((label,i)=>({label,value:rows.filter(t=>t.status===label).length,tone:['teal','blue','amber','green'][i]})),
+      priorities:desk.ranks.map((label,i)=>({label:'P'+(i+1)+' · '+label,value:rows.filter(t=>rank(t)===i+1).length,tone:['red','amber','teal','blue'][i]})),
+      teams:desk.teams.map(label=>({label,value:active.filter(t=>desk.owner(t)===label).length,tone:'teal'})),
+      days:activityDays(now)
+    };
   }
+  function render(){
+    const s=snapshot();
+    $('dash-updated').textContent='Updated '+clock.format(s.now);
+    $('dash-kpis').replaceChildren(
+      metric('Total tickets',s.total,'All recorded requests','teal'),
+      metric('Unresolved',s.active,'Open, in progress or waiting','amber'),
+      metric('Resolved',s.resolved,'Completed requests','green'),
+      metric('Overdue',s.summary.overdue,'Active tickets past an SLA deadline','red')
+    );
+    statusChart(s.statuses);
+    priorityChart(s.priorities);
+    teamChart(s.teams);
+    $('dash-sla').replaceChildren(...s.summary.sla.map(gauge));
+    $('dash-sla-note').textContent='The dark mark shows the 95% target. Pending checks are excluded.'+(s.unrecorded?' '+s.unrecorded+' ticket(s) without recorded arrival excluded.':'');
+    activity(s.days,s.active);
+  }
+  function reportCsv(s){
+    const table=[['Section','Metric','Value','Unit / notes']];
+    const add=(section,metric,value,notes='')=>table.push([section,metric,value,notes]);
+    add('Report','Name','WII Ticket Dashboard Report');
+    add('Report','Generated',new Date(s.now).toISOString(),'UTC');
+    add('Report','Scope','Practice tickets in this browser','Aggregate data only');
+    add('Report','Activity time zone',Intl.DateTimeFormat().resolvedOptions().timeZone||'Browser local time');
+    add('Ticket overview','Total tickets',s.total,'tickets');
+    add('Ticket overview','Unresolved',s.active,'tickets');
+    add('Ticket overview','Resolved',s.resolved,'tickets');
+    add('Ticket overview','Overdue',s.summary.overdue,'tickets');
+    s.statuses.forEach(d=>add('Ticket status',d.label,d.value,'tickets'));
+    s.priorities.forEach(d=>add('Priority breakdown',d.label,d.value,'tickets'));
+    s.teams.forEach(d=>add('Team workload',d.label,d.value,'unresolved tickets'));
+    add('SLA performance','Target','95%','On-time checks');
+    add('SLA performance','Tickets without recorded arrival',s.unrecorded,'Excluded from SLA');
+    s.summary.sla.forEach((d,i)=>{
+      const label=i===0?'Acknowledgment':'Resolution';
+      add('SLA performance',label+' — on-time rate',d.rate===null?'Pending':percent(d.rate),'Pending checks excluded');
+      add('SLA performance',label+' — on time',d.met,'checks');
+      add('SLA performance',label+' — missed',d.missed,'checks');
+      add('SLA performance',label+' — assessed',d.total,'checks');
+      add('SLA performance',label+' — pending',d.pending,'checks');
+    });
+    s.days.forEach(d=>{
+      add('Last 7 days',d.date+' — received',d.received,'tickets');
+      add('Last 7 days',d.date+' — resolved',d.resolved,'tickets');
+    });
+    // No requester names, subjects, notes, descriptions, or ticket IDs.
+    const cell=value=>{
+      let str=String(value??'');
+      if(typeof value==='string'&&/^[=+\-@\t\r]/.test(str))str="'"+str;
+      return '"'+str.replace(/"/g,'""')+'"';
+    };
+    return table.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
+  }
+  function downloadReport(){
+    const s=snapshot();
+    const url=URL.createObjectURL(new Blob(['\uFEFF',reportCsv(s)],{type:'text/csv;charset=utf-8'}));
+    const a=el('a');
+    a.href=url;a.download='WII-Ticket-Dashboard-Report-'+new Date(s.now).toISOString().slice(0,10)+'.csv';
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  $('dashboard-download-report')?.addEventListener('click',downloadReport);
   function update(queue){rows=queue;if(dashboard)render()}
   window.addEventListener('hashchange',()=>applyView(true));
   window.addEventListener('focus',()=>{if(dashboard)render()});
