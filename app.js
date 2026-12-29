@@ -142,7 +142,7 @@ content.innerHTML=notice+'<label>Field note<textarea rows="10" placeholder="What
 const area=content.querySelector('textarea'),btn=content.querySelector('button');area.value=data.draft;btn.disabled=!area.value.trim()
 area.oninput=()=>{data.draft=area.value;btn.disabled=!area.value.trim();save()}
 btn.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([area.value],{type:'text/plain'}));a.download='field-note.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}}
-const tools={lab:['Virtual lab setup',lab],tickets:['Helpdesk Ticketing System Simulator',tickets],draft:['Write a field note',draft]}
+const tools={lab:['Server Practice Environment setup',lab],tickets:['Helpdesk Ticketing System Simulator',tickets],draft:['Write a field note',draft]}
 function route(){
 const key=location.hash.slice(1)
 

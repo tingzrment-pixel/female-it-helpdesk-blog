@@ -146,7 +146,7 @@ view.innerHTML=`<div class="reviewer">
 <p id="scope" class="muted"></p>
 <div class="summaryline"><b id="totalnote" role="status"></b><button id="expandnotes">Expand all</button></div>
 <div id="notelist"></div>
-<div id="supplement"><h3>Continue practising</h3><div class="refbar"><a href="/lab">Virtual lab →</a><a href="/entra">Microsoft Entra ID →</a><a href="/powershell/">PowerShell →</a></div>
+<div id="supplement"><h3>Continue practising</h3><div class="refbar"><a href="/lab">Server Practice Environment →</a><a href="/entra">Microsoft Entra ID →</a><a href="/powershell/">PowerShell →</a></div>
 <p class="muted">Microsoft Learn</p><div class="refbar"><a href="https://learn.microsoft.com/en-us/windows-server/administration/server-manager/server-manager">Server Manager</a><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/activity-log">Azure Activity Log</a><a href="https://learn.microsoft.com/en-us/azure/service-health/overview">Azure Service Health</a><a href="https://learn.microsoft.com/en-us/microsoft-365/enterprise/view-service-health?view=o365-worldwide">Microsoft 365 service health</a></div></div>
 </div>`
 const find=id=>view.querySelector('#'+id),input=find('findnote'),list=find('notelist'),toggle=find('expandnotes'),buttons=[...view.querySelectorAll('[data-section]')]

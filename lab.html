@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Active Directory Practice Lab | Windows Server Simulator</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Server Practice Environment | Windows Server Simulator</title>
 <meta name="description" content="Create users, computers and OUs on DC01. Link a Group Policy, join PC01 to the domain and practise file sharing in a free browser simulation.">
 <link rel="canonical" href="https://womeninitsupport.pages.dev/lab">
 <meta property="og:site_name" content="Women in IT Support">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Active Directory Practice Lab | Windows Server Simulator">
+<meta property="og:title" content="Server Practice Environment | Windows Server Simulator">
 <meta property="og:description" content="Create users, computers and OUs on DC01. Link a Group Policy, join PC01 to the domain and practise file sharing in a free browser simulation.">
 <meta property="og:url" content="https://womeninitsupport.pages.dev/lab">
 <meta property="og:image" content="https://womeninitsupport.pages.dev/roadmap.png">
 <meta property="og:image:alt" content="Helpdesk career roadmap from IT foundations to specialization">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://womeninitsupport.pages.dev/#website","url":"https://womeninitsupport.pages.dev/","name":"Women in IT Support","inLanguage":"en"},{"@type":"WebPage","@id":"https://womeninitsupport.pages.dev/lab#page","url":"https://womeninitsupport.pages.dev/lab","name":"Active Directory Practice Lab | Windows Server Simulator","description":"Create users, computers and OUs on DC01. Link a Group Policy, join PC01 to the domain and practise file sharing in a free browser simulation.","inLanguage":"en","isPartOf":{"@id":"https://womeninitsupport.pages.dev/#website"}}]}</script><link rel="icon" type="image/x-icon" href="/favicon.ico?v=4"><link rel="icon" type="image/png" sizes="32x32" href="/wii.png?v=4"><link rel="icon" type="image/png" sizes="16x16" href="/wii-tab.png?v=4"><link rel="icon" type="image/svg+xml" sizes="any" href="/wii-spaced.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://womeninitsupport.pages.dev/#website","url":"https://womeninitsupport.pages.dev/","name":"Women in IT Support","inLanguage":"en"},{"@type":"WebPage","@id":"https://womeninitsupport.pages.dev/lab#page","url":"https://womeninitsupport.pages.dev/lab","name":"Server Practice Environment | Windows Server Simulator","description":"Create users, computers and OUs on DC01. Link a Group Policy, join PC01 to the domain and practise file sharing in a free browser simulation.","inLanguage":"en","isPartOf":{"@id":"https://womeninitsupport.pages.dev/#website"}}]}</script><link rel="icon" type="image/x-icon" href="/favicon.ico?v=4"><link rel="icon" type="image/png" sizes="32x32" href="/wii.png?v=4"><link rel="icon" type="image/png" sizes="16x16" href="/wii-tab.png?v=4"><link rel="icon" type="image/svg+xml" sizes="any" href="/wii-spaced.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@72,650&amp;display=swap"><style>
 *{box-sizing:border-box}body{margin:0;background:#f9f7f2;color:#202330;font:17px/1.55 system-ui,sans-serif;--green:#127569}a{color:var(--green);font-weight:650;text-decoration:none}nav,section,footer{padding:64px max(5%,(100% - 1180px)/2)}nav,footer,.row,.brand{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}nav{padding-block:18px;background:linear-gradient(to bottom,#e0efe9 0%,#f9f7f2 100%);font-size:15px}nav a{color:inherit}nav .row{gap:4px}nav .row a{padding:9px 12px;border-radius:26px}nav .row a:is(:hover,:focus-visible){background:var(--green);color:#fff;text-decoration:none}nav .brand:hover{text-decoration:none}@media(max-width:380px){nav .row a{padding:8px 6px}}.brand{line-height:1.3;gap:10px}.brand b{background:var(--green);color:white;padding:10px 6px;border-radius:13px}.brand small{display:block;font-size:10px;letter-spacing:1.4px;font-weight:500}
 button,.btn,input,textarea,select{font:inherit;padding:12px 19px;border-radius:26px;border:1px solid var(--green);color:var(--green);background:transparent;max-width:100%}button,.btn{cursor:pointer;font-weight:650;font-size:15px;display:inline-block}.solid,button:hover,.btn:hover{background:var(--green);color:white}.solid:hover{background:#104e48}a:hover{text-decoration:underline}.btn:hover{text-decoration:none}h1,h2,h3{line-height:1.08;letter-spacing:-.05em;margin:18px 0}h1{font-size:clamp(48px,5.7vw,78px);letter-spacing:-.066em}h2{font-size:clamp(34px,4vw,54px)}h3{font-size:25px;letter-spacing:-.03em}p{color:#525963;max-width:57ch;margin:14px 0 24px}strong{color:#14675f;letter-spacing:1.6px;text-transform:uppercase;font-size:12px}#top{display:grid;grid-template-columns:54% 46%;align-items:center;padding-block:66px}#top p{font-size:19px;max-width:47ch}.actions{display:flex;gap:10px;flex-wrap:wrap}em{font:italic 1.1em Georgia;color:var(--green)}svg{width:100%}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:35px}article{border-top:2px solid #92bcb1;padding:22px 0;display:flex;flex-direction:column;align-items:start}article a{margin-top:auto}#about{background:#e2f1ea}#about .grid{grid-template-columns:repeat(4,1fr)}#about a{font-size:20px}footer{background:#173e39;color:white}footer a{color:white}dialog{border:0;border-radius:22px;width:min(650px,94%);padding:32px;background:#fffefa;color:inherit;overflow-wrap:anywhere}dialog::backdrop{background:#132627a8}body:has(dialog[open]){overflow:hidden}dialog h2{font-size:36px}input,textarea,select{background:white;border-radius:12px;color:inherit}label{display:block;margin:14px 0}label input:not([type=checkbox]),textarea{width:100%}input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}.ticket{padding:18px 0;border-top:1px solid #bbb;white-space:pre-wrap}
@@ -120,7 +120,7 @@ body:has(#labConsole.expanded){overflow:hidden}
 #screen.manager .server-identity b{font-size:16px;display:block;margin-bottom:4px}
 #screen.manager .server-identity small{color:#42655c}
 
-</style><script src="directory.js?v=ad-console3"></script><script>const wiiLabParams=new URLSearchParams(location.search);if(wiiLabParams.get("embed")==="1"||location.protocol==="file:"||["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-lab-embed");if(["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-client-only")</script><style>
+</style><script src="directory.js?v=ad-console3"></script><script>if(location.protocol!=="file:"&&(!new URLSearchParams(location.search).has("client")&&new URLSearchParams(location.search).get("embed")!=="1"&&new URLSearchParams(location.search).get("view")!=="classic"&&!["#srv01","#lin01"].includes(location.hash))){document.documentElement.classList.add("wii-server-desktop-mode")}</script><link rel="stylesheet" href="/server-desktop.css?v=system-tray3"><script>const wiiLabParams=new URLSearchParams(location.search);if(wiiLabParams.get("embed")==="1"||location.protocol==="file:"||["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-lab-embed");if(["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-client-only")</script><style>
 /* Hide only the nested site navigation, even after the shared nav script applies its styles. */
 
 /* Original WII enterprise access surface — not an operating-system replica. */
@@ -396,7 +396,7 @@ html:not(.wii-client-only) #screen.endpoint-screen,
 #labConsole.expanded .pc-stage{flex:1 1 0;min-height:min(240px,40dvh)}
 </style>
 <link rel="stylesheet" href="/testing-disclaimer.css?v=1"><link rel="stylesheet" href="/page-footer.css?v=footer-single1">
-<body><nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>VLab</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="/navigation.js?v=universal-nav1"></script><main><header><div><h1 style="font-size:12px;line-height:1.5;letter-spacing:normal;margin:0 0 8px"><strong>Virtual Lab</strong></h1></div></header>
+<body><nav id="practice-top"><a class="brand" href="./"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="./#dashboard"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="10" rx="1.3"/><rect x="14" y="3" width="7" height="6" rx="1.3"/><rect x="3" y="17" width="7" height="4" rx="1.3"/><rect x="14" y="13" width="7" height="8" rx="1.3"/></svg>Dashboard</a><a href="/reference"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Reference</a><a href="/practice"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="15" rx="2"/><path d="m7 8 3 3-3 3m6 0h4m-5 4v3m-5 0h10"/></svg>Practice</a><a href="/lab" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M6 8l2.5 2.5L6 13m5 0h5"/></svg>Server Practice Environment</a><a href="/learning"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v6q6 5 12 0v-6m4-2v7"/></svg>Learning Path</a><a href="/tools"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>Tools</a></div></nav><script src="/navigation.js?v=universal-nav1"></script><main id="wii-classic-lab"><header><div><h1 style="font-size:12px;line-height:1.5;letter-spacing:normal;margin:0 0 8px"><strong>Server Practice Environment</strong></h1></div></header>
 <div class="notice">WII training simulation of directory administration. Use fictional accounts and passwords only. Training domain state is shared across this browser's tabs. Reset lab clears it.</div>
 <div class="bench">
 <div class="console" id="labConsole">
@@ -409,10 +409,50 @@ html:not(.wii-client-only) #screen.endpoint-screen,
 </div>
 <ol hidden id="events"></ol>
 <p class="notice lab-legal">Microsoft product names are used for educational reference. This original browser simulation does not run Microsoft Active Directory or Windows Server and is not affiliated with or endorsed by Microsoft.</p></main>
+<main id="wii-server-desktop" hidden>
+<div class="sw-top"><div><h1>Server Practice Environment</h1><p>Windows Server 2022 concepts · DC01 · LAB.TEST</p></div><div class="sw-top-actions"><a href="/lab?view=classic">Advanced lab tools</a><button type="button" id="sw-reset">Reset Lab</button></div></div>
+<div class="sw-layout">
+<div class="sw-shell">
+<div class="sw-desktop">
+<aside class="sw-launcher" aria-label="Launch consoles">
+<button type="button" data-open="manager"><span data-tool-icon="manager"></span>Server Manager</button>
+<button type="button" data-open="ad"><span data-tool-icon="ad"></span>ADUC</button>
+<button type="button" data-open="dns"><span data-tool-icon="dns"></span>DNS</button>
+<button type="button" data-open="dhcp"><span data-tool-icon="dhcp"></span>DHCP</button>
+<button type="button" data-open="ps"><span data-tool-icon="ps"></span>PowerShell</button>
+</aside>
+<div class="sw-stage" id="sw-stage"><div class="sw-wallpaper-lines"></div><div class="sw-wallpaper"><strong>WII · Server 2022 Practice</strong><small>DC01 · LAB.TEST</small></div></div>
+</div>
+<div class="sw-taskbar"><button type="button" id="sw-start" aria-controls="sw-start-menu" aria-expanded="false"><span data-tool-icon="start"></span><span>Start</span></button><div id="sw-tasks" class="sw-tasks" aria-label="Open console windows"></div><div class="sw-system-tray" aria-label="System tray">
+<button type="button" id="sw-network" aria-label="Simulated network status" aria-controls="sw-network-popover" aria-expanded="false" title="Network status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8M6 12h4"/></svg></button>
+<button type="button" id="sw-volume" aria-label="Simulated volume" aria-controls="sw-volume-popover" aria-expanded="false" title="Volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a4.5 4.5 0 0 1 0 6M18.5 6a8 8 0 0 1 0 12"/></svg></button>
+<div class="sw-clock" aria-label="Local date and time"><time id="sw-clock-time"></time><span id="sw-clock-date"></span></div>
+<div id="sw-network-popover" class="sw-tray-popover" hidden><h3>Network connection</h3><p id="sw-network-detail">Checking simulated DC01…</p><p>LAB.TEST · 192.168.10.10</p><a href="/virtualization">Open Virtual Tool</a></div>
+<div id="sw-volume-popover" class="sw-tray-popover" hidden><h3>Practice desktop volume</h3><label for="sw-volume-slider">Level <output id="sw-volume-level">70%</output></label><input id="sw-volume-slider" type="range" min="0" max="100" value="70" aria-label="Simulated volume level"><button type="button" id="sw-mute">Mute</button><p>Simulated control only; does not change device audio.</p></div>
+</div></div>
+<div class="sw-start-menu" id="sw-start-menu" hidden><h3>Launch a console</h3>
+<button type="button" data-open="manager"><span data-tool-icon="manager"></span>Server Manager</button>
+<button type="button" data-open="ad"><span data-tool-icon="ad"></span>Active Directory Users and Computers</button>
+<button type="button" data-open="dns"><span data-tool-icon="dns"></span>DNS Console</button>
+<button type="button" data-open="dhcp"><span data-tool-icon="dhcp"></span>DHCP Console</button>
+<button type="button" data-open="ps"><span data-tool-icon="ps"></span>PowerShell</button>
+</div>
+<div class="sw-status-bar" id="sw-status" role="status" aria-live="polite">Loading local domain data…</div>
+</div>
+<aside class="sw-guide" aria-label="Lab guide and training ticket">
+<div class="sw-guide-head"><h2>Lab Guide &amp; Ticket</h2><span class="sw-pill" id="sw-progress">0 / 4 complete</span></div>
+<div class="sw-ticket"><small>Training ticket · SRV-101</small><h3>Prepare IT onboarding</h3><p>Create a fictional employee account, restore access to an existing account, and configure network records.</p></div>
+<ol id="sw-checks" class="sw-checks"></ol>
+<button type="button" class="sw-primary" id="sw-verify">Verify ticket requirements</button>
+<p id="sw-guide-result" class="sw-guide-result">Select a console to begin.</p>
+<p class="sw-note">Practice only. Use fictional credentials beginning with WII-Lab-. The environment runs entirely in this browser and does not execute real Windows or PowerShell commands. Data is saved on this browser and shared with connected practice devices.</p>
+</aside></div></main>
+
 <div class="wii-page-end">
 <footer class="wii-page-copyright"><span class="wii-footer-copyright">&copy; 2026 Women in IT Support. All rights reserved.</span> <span class="wii-creator-credit">- Created by Julieper Maquiso</span></footer>
 </div>
 <script>(()=>{
+if(document.documentElement.classList.contains("wii-server-desktop-mode"))return;
 const $=id=>document.getElementById(id)
 const machines=[
  ['DC01','Domain controller','Windows Server',10,4,'M12 3l9 4v5q0 6-9 10Q3 18 3 12V7z M8 12l3 3 5-6'],
@@ -461,11 +501,11 @@ const profileIP=k=>'192.168.10.'+profiles[k].octet
 const up=i=>s.on[i]&&s.lan[i]
 let sharedAvailable=solo,lastRevision=null,lastData=null,syncIssue='';
 function domainData(){
- return {epoch:s.epoch,ad:{next:s.ad.next,objects:s.ad.objects},enrolled:s.enrolled,clientNetwork:s.clientNetwork,on:[s.on[0],s.on[1],s.on[3]],lan:[s.lan[0],s.lan[1],s.lan[3]],share:s.share,sharePrincipal:s.sharePrincipal}
+ return {epoch:s.epoch,ad:{next:s.ad.next,objects:s.ad.objects},...(s.server?{server:s.server}:{}),enrolled:s.enrolled,clientNetwork:s.clientNetwork,on:[s.on[0],s.on[1],s.on[3]],lan:[s.lan[0],s.lan[1],s.lan[3]],share:s.share,sharePrincipal:s.sharePrincipal}
 }
 function applyDomain(data){
  const changedEpoch=s.epoch!==data.epoch
- s.epoch=data.epoch;s.ad.next=data.ad.next;s.ad.objects=data.ad.objects
+ s.epoch=data.epoch;s.ad.next=data.ad.next;s.ad.objects=data.ad.objects;s.server=data.server
  if(![0,...s.ad.objects.map(o=>o.id)].includes(s.ad.folder))s.ad.folder=0
  s.enrolled=data.enrolled;s.clientNetwork=data.clientNetwork
  ;[0,1,3].forEach((i,j)=>{s.on[i]=data.on[j];s.lan[i]=data.lan[j]})
@@ -503,14 +543,20 @@ function reconcileDomain(){
  }
 }
 function initDomain(){const old=s;s=init();const data=domainData();s=old;return data}
-const domainReady=()=>sharedAvailable&&up(0)&&up(2)&&s.clientNetwork[s.endpoint].dns===ip(0)
+const domainReady=()=>sharedAvailable&&up(0)&&up(2)&&s.server?.services?.NTDS!=="Stopped"&&s.server?.services?.DNS!=="Stopped"&&s.clientNetwork[s.endpoint].dns===ip(0)
 function domainProblem(){
- return !sharedAvailable?'Browser storage is unavailable; shared LAB.TEST cannot connect.':!up(0)||!up(2)?'Reconnect the workstation and DC01 to the simulated network.':'Set preferred DNS to 192.168.10.10 in Device settings.'
+ return !sharedAvailable?'Browser storage is unavailable; shared LAB.TEST cannot connect.':!up(0)||!up(2)?'Reconnect the workstation and DC01 to the simulated network.':s.server?.services?.NTDS==='Stopped'||s.server?.services?.DNS==='Stopped'?'Start directory and DNS services in Server Manager.':'Set preferred DNS to 192.168.10.10 in Device settings.'
 }
 function domainHosts(){
- return [{name:'DC01',ip:ip(0),online:up(0),on:s.on[0],lan:s.lan[0],record:true,vm:0},{name:'SRV01',ip:ip(1),online:up(1),on:s.on[1],lan:s.lan[1],record:true,vm:1},{name:'LIN01',ip:ip(3),online:up(3),on:s.on[3],lan:s.lan[3],record:true,vm:3},...Object.entries(profiles).map(([k,p])=>({name:p.device,ip:profileIP(k),online:s.clientNetwork[k].on&&s.clientNetwork[k].lan,on:s.clientNetwork[k].on,lan:s.clientNetwork[k].lan,record:!!s.enrolled[k],key:k}))]
+ const hosts=[{name:'DC01',ip:ip(0),online:up(0),on:s.on[0],lan:s.lan[0],record:true,vm:0},{name:'SRV01',ip:ip(1),online:up(1),on:s.on[1],lan:s.lan[1],record:true,vm:1},{name:'LIN01',ip:ip(3),online:up(3),on:s.on[3],lan:s.lan[3],record:true,vm:3},...Object.entries(profiles).map(([k,p])=>({name:p.device,ip:profileIP(k),online:s.clientNetwork[k].on&&s.clientNetwork[k].lan,on:s.clientNetwork[k].on,lan:s.clientNetwork[k].lan,record:!!s.enrolled[k],key:k}))]
+ const records=Array.isArray(s.server?.dns)?s.server.dns:[];
+ for(const r of records){
+  if(!r||typeof r.name!=='string'||!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(r.name)||typeof r.ip!=='string'||!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(r.ip)||!r.ip.split('.').every(n=>+n<=255))continue;
+  if(!hosts.some(h=>h.name.toLowerCase()===r.name))hosts.push({name:r.name,ip:r.ip,online:false,on:false,lan:false,record:true});
+ }
+ return hosts;
 }
-function lookupHost(h){return !sharedAvailable||!up(0)?'DNS unavailable. Check DC01 and shared lab storage.':!h?.record?'No DNS record. Enroll the workstation in LAB.TEST first.':h.name+'.lab.test → '+h.ip+' · '+(h.online?'Online':'Host offline, record retained')}
+function lookupHost(h){return !sharedAvailable||!up(0)||s.server?.services?.DNS==='Stopped'?'DNS unavailable. Check DC01 and shared lab storage.':!h?.record?'No DNS record. Enroll the workstation in LAB.TEST first.':h.name+'.lab.test → '+h.ip+' · '+(h.online?'Online':'Host offline, record retained')}
 
 const btn=(a,title,cl='')=>'<button type="button" data-act="'+a+'" class="'+cl+'">'+title+'</button>'
 const tile=(title,value)=>'<div class="item"><small>'+title+'</small><b>'+value+'</b></div>'
@@ -1028,4 +1074,4 @@ if(!solo)window.addEventListener('storage',e=>{if(e.key===virtualManagerKey){con
 
 render()
 })()
-</script><script>if(location.protocol!=="file:"&&new URLSearchParams(location.search).get("embed")!=="1"&&!document.documentElement.classList.contains("wii-client-only")){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>
+</script><script>if(document.documentElement.classList.contains("wii-server-desktop-mode"))document.getElementById("wii-server-desktop").hidden=false;</script><script src="/server-state.js?v=1"></script><script src="/server-desktop.js?v=system-tray3"></script><script>if(location.protocol!=="file:"&&new URLSearchParams(location.search).get("embed")!=="1"&&!document.documentElement.classList.contains("wii-client-only")){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>

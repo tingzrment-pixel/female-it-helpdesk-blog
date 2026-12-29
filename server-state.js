@@ -1,0 +1,94 @@
+/* Original WII browser-only training engine. No real server, network or command execution. */
+(function(root){
+'use strict';
+const KEY='wii.enterprise.lab.v1',uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const DOMAIN='lab.test',DC='192.168.10.10',SCOPE='192.168.10.0';
+const copy=x=>structuredClone(x), required=(v,m)=>{if(!v)throw Error(m);return v;};
+const ipv4=s=>typeof s==='string'&&/^(0|[1-9]\d{0,2})(\.(0|[1-9]\d{0,2})){3}$/.test(s)&&s.split('.').every(x=>+x<=255);
+const host=s=>String(s||'').trim().toLowerCase().replace(/\.lab\.test\.?$/,'');
+const nameOK=s=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(s);
+const mac=s=>String(s||'').replace(/[:-]/g,'').toUpperCase();
+const services={NTDS:'Active Directory Domain Services',DNS:'DNS Server',DHCPServer:'DHCP Server'};
+function defaults(directory){
+ const ad=directory.init();
+ return {epoch:uid(),ad:{next:ad.next,objects:ad.objects},enrolled:{windows:false,mac:false,linux:false},
+ clientNetwork:Object.fromEntries(['windows','mac','linux'].map(k=>[k,{on:true,lan:true,dns:DC}])),on:[true,true,true],lan:[true,true,true],share:false,sharePrincipal:null,server:serverDefaults()};
+}
+function serverDefaults(){return {version:1,dns:[{name:'dc01',ip:DC},{name:'srv01',ip:'192.168.10.20'},{name:'lin01',ip:'192.168.10.40'}],dhcp:{scope:SCOPE,start:'192.168.10.50',end:'192.168.10.199',leases:[{name:'training-client',ip:'192.168.10.51',mac:'020000000051'}],reservations:[]},services:{NTDS:'Running',DNS:'Running',DHCPServer:'Running'}}}
+function validate(d){
+ required(d&&typeof d.epoch==='string'&&Number.isInteger(d.ad?.next)&&Array.isArray(d.ad.objects)&&d.ad.objects.every(x=>x&&Number.isInteger(x.id)&&typeof x.name==='string'&&typeof x.type==='string')&&Array.isArray(d.on)&&d.on.length===3&&Array.isArray(d.lan)&&d.lan.length===3&&d.enrolled&&['windows','mac','linux'].every(k=>d.clientNetwork?.[k]),'Shared lab data is invalid. Existing data has not been overwritten.');
+ if(!d.server)d.server=serverDefaults();
+ const s=d.server;
+ required(s.version===1&&Array.isArray(s.dns)&&s.dns.every(x=>x&&nameOK(x.name)&&ipv4(x.ip))&&s.dhcp?.scope===SCOPE&&Array.isArray(s.dhcp.leases)&&Array.isArray(s.dhcp.reservations)&&[...s.dhcp.leases,...s.dhcp.reservations].every(x=>x&&typeof x.name==='string'&&ipv4(x.ip)&&/^[A-F0-9]{12}$/.test(x.mac))&&Object.keys(services).every(k=>['Running','Stopped'].includes(s.services?.[k])),'Server state is invalid. Existing data has not been overwritten.');
+ return d;
+}
+function createStore(storage,directory){
+ let envelope=null;
+ function read(){const raw=storage.getItem(KEY);if(raw===null){const initial={revision:uid(),data:defaults(directory)};storage.setItem(KEY,JSON.stringify(initial));return initial}const e=JSON.parse(raw);required(typeof e?.revision==='string','Invalid lab revision.');validate(e.data);return e;}
+ function load(){envelope=read();return copy(envelope.data);}
+ function change(fn){const latest=read(),draft=copy(latest.data),result=fn(draft);validate(draft);const next={revision:uid(),data:draft};storage.setItem(KEY,JSON.stringify(next));envelope=next;return result;}
+ function reset(){read();const next={revision:uid(),data:defaults(directory)};storage.setItem(KEY,JSON.stringify(next));envelope=next;return copy(next.data);}
+ return {load,change,reset,get serverState(){return copy(envelope?.data||load())}};
+}
+const users=d=>d.ad.objects.filter(o=>o.type==='User');
+const ous=d=>d.ad.objects.filter(o=>o.type==='OU');
+const account=d=>String(d||'').toLowerCase().replace(/@lab\.test$/,'');
+function requireService(d,key){required(d.on[0]&&d.lan[0], 'DC01 is offline or disconnected. Check the Virtual Tool.');required(d.server.services[key]==='Running',services[key]+' is stopped. Start it in Server Manager.');}
+function pathOf(d,id){let parts=[],seen=new Set();while(id){required(!seen.has(id),'Invalid directory path.');seen.add(id);const o=required(d.ad.objects.find(x=>x.id===id),'Directory location not found.');parts.push((o.type==='OU'?'OU=':'CN=')+o.name);id=o.parent;}return [...parts,'DC=lab','DC=test'].join(',');}
+function parentId(d,path,fallback=1){if(path===undefined||path==='')return fallback;const p=String(path).toLowerCase();if(p==='dc=lab,dc=test')return 0;return required(d.ad.objects.find(o=>['OU','Container'].includes(o.type)&&pathOf(d,o.id).toLowerCase()===p),'Location not found in LAB.TEST.').id;}
+function addUser(d,dir,{name,login,parent=1,enabled=true}){requireService(d,'NTDS');return dir.saveObject(d.ad,'User',{title:name,account:login,parent,state:enabled?'Enabled':'Disabled'});}
+function addOU(d,dir,{name,parent=0}){requireService(d,'NTDS');return dir.saveObject(d.ad,'OU',{title:name,parent});}
+function userAction(d,dir,login,action,credential){requireService(d,'NTDS');const o=required(dir.user(d.ad,account(login)),'User not found.');return dir.accountAction(d.ad,o.id,action,credential);}
+function addDNS(d,name,ip,zone=DOMAIN){requireService(d,'DNS');name=host(name);required(String(zone).toLowerCase()===DOMAIN,'Only lab.test is available.');required(nameOK(name),'Enter a valid host name.');required(ipv4(ip),'Enter a valid IPv4 address.');required(!d.server.dns.some(x=>x.name===name),'Host record already exists.');d.server.dns.push({name,ip});return name+'.'+DOMAIN+' → '+ip;}
+function resolveDNS(d,name){requireService(d,'DNS');name=host(name);const match=d.server.dns.find(x=>x.name===name);if(match)return match.ip;const clients={pc01:['windows','192.168.10.30'],mac01:['mac','192.168.10.31'],lnx01:['linux','192.168.10.32']};const c=clients[name];return c&&d.enrolled[c[0]]?c[1]:null;}
+function addReservation(d,name,ip,client,scope=SCOPE){requireService(d,'DHCPServer');required(scope===SCOPE,'Only the 192.168.10.0 scope is available.');name=String(name||'').trim();required(/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}$/.test(name),'Enter a fictional client name.');const m=mac(client);required(/^[A-F0-9]{12}$/.test(m),'Enter a six-byte MAC address.');required(ipv4(ip)&&ip.startsWith('192.168.10.')&&+ip.split('.')[3]>=50&&+ip.split('.')[3]<=199,'Address must be in 192.168.10.50–199.');const all=[...d.server.dhcp.leases,...d.server.dhcp.reservations];required(!all.some(x=>x.ip===ip||x.mac===m),'IP address or client ID is already assigned.');d.server.dhcp.reservations.push({name,ip,mac:m});return name+' reserved '+ip;}
+function serviceAction(d,name,run){required(d.on[0]&&d.lan[0],'DC01 is offline or disconnected.');const key=required(Object.keys(services).find(k=>k.toLowerCase()===String(name).toLowerCase()),'Use NTDS, DNS or DHCPServer.');d.server.services[key]=run?'Running':'Stopped';return services[key]+' — '+d.server.services[key];}
+function tokenize(input){const a=[];let token='',quote='',started=false;for(const ch of input.trim()){if(quote){if(ch===quote)quote='';else token+=ch;started=true;}else if(ch==='"'||ch==="'"){quote=ch;started=true;}else if(/\s/.test(ch)){if(started){a.push(token);token='';started=false;}}else{token+=ch;started=true;}}required(!quote,'Close the quoted argument.');if(started)a.push(token);return a;}
+function flags(tokens,allowed,switches=[]){const out={};for(let i=0;i<tokens.length;i++){const k=tokens[i].toLowerCase();required(k.startsWith('-')&&allowed.includes(k.slice(1))&&!Object.hasOwn(out,k.slice(1)),'Unsupported or duplicate parameter: '+tokens[i]);const name=k.slice(1);if(switches.includes(name))out[name]=true;else{required(i+1<tokens.length&&!tokens[i+1].startsWith('-'),'Missing value for '+tokens[i]);out[name]=tokens[++i];}}return out;}
+const rowUser=(d,dir,o)=>o.account+' | '+o.name+' | '+dir.accountStatus(o)+' | '+pathOf(d,o.parent);
+const help=[
+ 'Get-ADUser -Filter *','Get-ADUser -Identity amorgan','New-ADUser -Name "Alice Chen" -SamAccountName alice.chen -Path "OU=IT Department,DC=lab,DC=test"','New-ADOrganizationalUnit -Name Support -Path "DC=lab,DC=test"','Get-ADOrganizationalUnit -Filter *','Unlock-ADAccount -Identity amorgan','Set-ADAccountPassword -Identity amorgan -Reset -NewPassword <fictional WII-Lab- password>','Add-DnsServerResourceRecordA -Name intranet -ZoneName lab.test -IPv4Address 192.168.10.25','Get-DnsServerResourceRecord -ZoneName lab.test','nslookup intranet.lab.test','Add-DhcpServerv4Reservation -ScopeId 192.168.10.0 -Name training-pc -IPAddress 192.168.10.60 -ClientId 02-00-00-00-00-60','Get-DhcpServerv4Reservation -ScopeId 192.168.10.0','Get-DhcpServerv4Lease -ScopeId 192.168.10.0','Get-Service','Start-Service -Name DNS','Stop-Service -Name DNS','ipconfig /all','Clear-Host'];
+async function command(store,dir,input){
+ const tokens=tokenize(input);if(!tokens.length)return '';const cmd=tokens.shift().toLowerCase();let p,d=store.load(),result;
+ switch(cmd){
+ case 'help':case 'get-help':return help.join('\n');
+ case 'clear-host':case 'cls':return {clear:true};
+ case 'get-aduser':
+  requireService(d,'NTDS');p=flags(tokens,['identity','filter']);required((p.identity&&!p.filter)||(p.filter==='*'&&!p.identity),'Use -Identity or -Filter *.');return (p.identity?[required(dir.user(d.ad,account(p.identity)),'User not found.')]:users(d)).map(o=>rowUser(d,dir,o)).join('\n')||'No users.';
+ case 'get-adorganizationalunit':
+  requireService(d,'NTDS');p=flags(tokens,['filter']);required(!p.filter||p.filter==='*','Only -Filter * is supported.');return ous(d).map(o=>pathOf(d,o.id)).join('\n');
+ case 'new-aduser':
+  p=flags(tokens,['name','samaccountname','path','enabled']);required(p.name&&p.samaccountname,'Use -Name and -SamAccountName.');required(p.enabled===undefined||/^\$(true|false)$/i.test(p.enabled),'Use -Enabled $true or $false.');result=store.change(x=>addUser(x,dir,{name:p.name,login:p.samaccountname,parent:parentId(x,p.path),enabled:p.enabled?.toLowerCase()!=='$false'}));return 'Created '+result.account+'@lab.test';
+ case 'new-adorganizationalunit':
+  p=flags(tokens,['name','path']);required(p.name,'Use -Name.');return 'Created OU '+store.change(x=>addOU(x,dir,{name:p.name,parent:parentId(x,p.path,0)})).name;
+ case 'unlock-adaccount':
+  p=flags(tokens,['identity']);required(p.identity,'Use -Identity.');return 'Unlocked '+store.change(x=>userAction(x,dir,p.identity,'unlock')).account;
+ case 'set-adaccountpassword':
+  p=flags(tokens,['identity','reset','newpassword'],['reset']);required(p.identity&&p.reset&&p.newpassword,'Use -Identity, -Reset and a fictional -NewPassword.');const credential=await dir.makePracticeCredential(p.newpassword);return 'Password reset for '+store.change(x=>userAction(x,dir,p.identity,'reset',credential)).account;
+ case 'add-dnsserverresourcerecorda':
+  p=flags(tokens,['name','zonename','ipv4address']);return store.change(x=>addDNS(x,p.name,p.ipv4address,p.zonename));
+ case 'get-dnsserverresourcerecord':
+  requireService(d,'DNS');p=flags(tokens,['zonename']);required(!p.zonename||p.zonename.toLowerCase()===DOMAIN,'Only lab.test is available.');return d.server.dns.map(x=>x.name+'.lab.test | A | '+x.ip).join('\n');
+ case 'nslookup':
+  required(tokens.length===1,'Use nslookup <host>.');result=resolveDNS(d,tokens[0]);return 'Server: DC01.lab.test ('+DC+')\n'+(result?'Name: '+host(tokens[0])+'.lab.test\nAddress: '+result:'*** Host not found.');
+ case 'add-dhcpserverv4reservation':
+  p=flags(tokens,['scopeid','name','ipaddress','clientid']);return store.change(x=>addReservation(x,p.name,p.ipaddress,p.clientid,p.scopeid));
+ case 'get-dhcpserverv4reservation':case 'get-dhcpserverv4lease':
+  requireService(d,'DHCPServer');p=flags(tokens,['scopeid']);required(!p.scopeid||p.scopeid===SCOPE,'Only the training scope is available.');return d.server.dhcp[cmd.endsWith('lease')?'leases':'reservations'].map(x=>x.name+' | '+x.ip+' | '+x.mac).join('\n')||'None.';
+ case 'get-service':
+  p=flags(tokens,['name']);return Object.entries(d.server.services).filter(([k])=>!p.name||k.toLowerCase()===p.name.toLowerCase()).map(([k,v])=>k+' | '+v+' | '+services[k]).join('\n')||'No matching service.';
+ case 'start-service':case 'stop-service':
+  p=flags(tokens,['name']);return store.change(x=>serviceAction(x,p.name,cmd==='start-service'));
+ case 'ipconfig':
+  required(tokens.length===0||(tokens.length===1&&tokens[0].toLowerCase()==='/all'),'Use ipconfig /all.');return 'DC01 | LAB.TEST\nNetwork adapter: '+(d.on[0]&&d.lan[0]?'Connected':'Disconnected')+'\nIPv4: '+DC+'\nSubnet mask: 255.255.255.0\nDNS: '+DC+'\nDHCP enabled: No (static server address)';
+ default:throw Error('Unsupported simulated cmdlet. Type help for supported commands.');
+ }
+}
+function checks(d){const a=users(d).find(o=>o.account==='alice.chen');const m=users(d).find(o=>o.account==='amorgan');return [
+ {label:'Create alice.chen in IT Department',pass:!!a&&d.ad.objects.some(o=>o.id===a.parent&&o.type==='OU'&&o.name.toLowerCase()==='it department')&&!a.disabled},
+ {label:'Unlock amorgan',pass:!!m&&!m.locked&&!m.disabled},
+ {label:'Add intranet.lab.test → 192.168.10.25',pass:d.server.dns.some(x=>x.name==='intranet'&&x.ip==='192.168.10.25')},
+ {label:'Reserve 192.168.10.60 for 02-00-00-00-00-60',pass:d.server.dhcp.reservations.some(x=>x.ip==='192.168.10.60'&&x.mac==='020000000060')}
+];}
+root.WIIServerLab={KEY,DOMAIN,DC,SCOPE,services,createStore,serverDefaults,users,ous,pathOf,parentId,addUser,addOU,userAction,addDNS,resolveDNS,addReservation,serviceAction,checks,command};
+})(typeof window!=='undefined'?window:globalThis);

@@ -47,7 +47,7 @@ function load(){
   const rawDomain=localStorage.getItem(domainKey);
   domain=rawDomain?JSON.parse(rawDomain):defaultDomain();
   const d=domain?.data;
-  if(!domain?.revision||!d?.epoch||!Array.isArray(d.ad?.objects)||!Array.isArray(d.on)||d.on.length!==3||!Array.isArray(d.lan)||d.lan.length!==3||!d.enrolled||!['windows','mac','linux'].every(k=>typeof d.clientNetwork?.[k]?.on==='boolean'&&typeof d.clientNetwork[k].lan==='boolean'))throw Error('Invalid shared training state. Open Virtual Lab to review your session.');
+  if(!domain?.revision||!d?.epoch||!Array.isArray(d.ad?.objects)||!Array.isArray(d.on)||d.on.length!==3||!Array.isArray(d.lan)||d.lan.length!==3||!d.enrolled||!['windows','mac','linux'].every(k=>typeof d.clientNetwork?.[k]?.on==='boolean'&&typeof d.clientNetwork[k].lan==='boolean'))throw Error('Invalid shared training state. Open Server Practice Environment to review your session.');
   if(!rawDomain)localStorage.setItem(domainKey,JSON.stringify(domain));
   const raw=localStorage.getItem(managerKey);
   state=raw?JSON.parse(raw):defaultManager();

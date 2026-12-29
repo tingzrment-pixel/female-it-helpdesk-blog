@@ -50,9 +50,9 @@ window.WII_MODULES = [
  scenario:'A workstation boots normally, but an approved application is slow and the CPU is consistently near full usage.',
  question:'Which evidence best helps isolate the bottleneck?',choices:['The user’s wallpaper','Process-level CPU and memory activity during the slowdown','The name of the printer'],correct:1,
  feedback:['Appearance is unrelated to resource usage.','Correct. Observe processes over time and correlate with the affected task before taking action.','Printer identity alone does not establish the cause.'],
- practice:'In the virtual lab, explore a fictional client or Linux device. Identify its role, settings and supported commands. Use the desktop toolkit for process/log examples.',
+ practice:'In the Server Practice Environment, explore a fictional client or Linux device. Identify its role, settings and supported commands. Use the desktop toolkit for process/log examples.',
  verify:'Explain the difference between a process, background service and file permission. Identify the evidence to gather before ending a process.',
- apply:'Write a ticket describing a slow workstation, including safe checks and when to escalate.',link:'/lab',linkLabel:'Explore virtual lab'},
+ apply:'Write a ticket describing a slow workstation, including safe checks and when to escalate.',link:'/lab',linkLabel:'Explore Server Practice Environment'},
 { id:'network',title:'Networking Basics',summary:'IP addresses, LAN/WAN, Wi-Fi, DNS, DHCP and connectivity',
  concepts:[
  ['Networks','A LAN connects devices locally; WLAN is a wireless LAN; WAN connects distant networks. Ethernet and Wi-Fi provide different access methods.'],
@@ -78,9 +78,9 @@ window.WII_MODULES = [
  scenario:'A fictional server hosts the team file share. Employees can sign in, but nobody can open the share after a host failure.',
  question:'What is the most useful next step?',choices:['Reset all passwords','Confirm the file service and VM/host availability, assess scope and escalate to the infrastructure owner','Create a new domain for every user'],correct:1,
  feedback:['Successful sign-in suggests credentials are not the primary symptom.','Correct. Correlate host and service availability and avoid unapproved recovery actions.','Creating domains will not restore the failed share.'],
- practice:'Explore DC01, SRV01 and PC01 in the virtual lab. Identify which component handles identity, which hosts the share, and which consumes it.',
+ practice:'Explore DC01, SRV01 and PC01 in the Server Practice Environment. Identify which component handles identity, which hosts the share, and which consumes it.',
  verify:'Describe a safe recovery plan and distinguish a VM snapshot from a tested backup.',
- apply:'Trace the dependent components in the interactive infrastructure map and write an escalation note.',link:'/lab',linkLabel:'Open enterprise virtual lab'},
+ apply:'Trace the dependent components in the interactive infrastructure map and write an escalation note.',link:'/lab',linkLabel:'Open Server Practice Environment'},
 { id:'helpdesk',title:'Helpdesk Operations',summary:'L1–L3 support, ticket lifecycle, escalation and ownership',
  concepts:[
  ['Support responsibilities','L1 receives and triages; L2 handles deeper technical diagnosis; L3 or specialist teams address complex platform problems. Exact responsibilities depend on the organization.'],

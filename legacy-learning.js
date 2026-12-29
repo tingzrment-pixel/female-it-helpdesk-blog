@@ -8,7 +8,7 @@ const lessons=[
  exercise:'Log a Hardware ticket for a blank monitor. In the description, record the original symptom, the result with a known working cable and how you would confirm the fix with the employee.'},
  {name:'System administration',title:'Give a teammate access',guide:'008',read:'Shared folder access denied',
  intro:'Maya needs to read a shared document. Creating her account establishes who she is. Folder permissions decide what she can do. Test both from her workstation.',
- exercise:'In the virtual lab, create Maya on DC01 and grant read access to TeamDocs on SRV01. Join PC01 to LAB.TEST, sign in as Maya and open TeamDocs. On LIN01, run “ping srv01”.'},
+ exercise:'In the Server Practice Environment, create Maya on DC01 and grant read access to TeamDocs on SRV01. Join PC01 to LAB.TEST, sign in as Maya and open TeamDocs. On LIN01, run “ping srv01”.'},
  {name:'Cloud & cybersecurity',title:'Recognize a suspicious sign-in',guide:'036',read:'Unexpected MFA prompts',
  intro:'An employee reports repeated cloud sign-in requests during lunch. They did not start a sign-in. An unexpected approval request deserves attention even when the employee still has access.',
  exercise:'Write a fictional incident ticket for three unexpected prompts. Record the time, affected service, whether a request was approved and the escalation owner. Leave passwords and codes out of the ticket.'}
@@ -81,7 +81,7 @@ function render(focus){
  $('guide').href='reference.html#KB-'+l.guide
  $('guide').textContent='Read the guide · '+l.read+' ↗'
  $('tool').href=i===2?'lab.html':'ticketing.html'
- $('tool').textContent=i===2?'Open virtual lab ↗':'Open ticket simulator ↗'
+ $('tool').textContent=i===2?'Open Server Practice Environment ↗':'Open ticket simulator ↗'
  $('tried').checked=!!state['task'+i]
  $('tried').onchange=e=>saveField('task'+i,e.target.checked)
  update()
