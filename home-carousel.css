@@ -1180,3 +1180,9 @@ body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-action::after{disp
 @container(max-width:280px){
  body.dashboard-home #home-carousel #helpdesk-roadmap .roadmap-medallions .wii-tile-grid{grid-template-columns:1fr;}
 }
+
+/* Preserve the Home dashboard sidebar highlight without incorrectly marking
+   the link to a different page as aria-current. */
+#home-carousel #dashboard .ops-sidebar .ops-dashboard-link{
+ background:#328c7d;color:white;
+}
