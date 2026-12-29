@@ -83,7 +83,7 @@
       row.dataset.category=id;row.draggable=true;row.tabIndex=-1;
       const grip=node('span','⠿','drag-handle');grip.setAttribute('aria-hidden','true');
       const title=node('span',label,'category-label');if(item)title.title='Opens '+labels.get(item.target);
-      row.append(grip,title,action('↑','Move '+label+' up',()=>move(id,i-1),i===0),action('↓','Move '+label+' down',()=>move(id,i+1),i===state.order.length-1));
+      row.append(grip,title,action('↑','Move '+label+' to top',()=>move(id,0),i===0),action('↓','Move '+label+' to bottom',()=>move(id,state.order.length-1),i===state.order.length-1));
       if(item)row.append(action('×','Remove '+label,()=>{state.custom=state.custom.filter(x=>x.id!==id);state.order=state.order.filter(x=>x!==id);changed();}));
       row.addEventListener('dragstart',e=>{dragged=id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',id);});
       row.addEventListener('dragover',e=>{if(dragged&&dragged!==id){e.preventDefault();e.dataTransfer.dropEffect='move';row.classList.add('drag-over');}});
