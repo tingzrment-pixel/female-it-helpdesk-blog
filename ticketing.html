@@ -145,7 +145,19 @@ main :focus-visible{outline:2px solid #127569;outline-offset:2px}
 @media(max-width:900px){#board .workspace{display:block}#board #teams{grid-template-columns:repeat(4,1fr);position:static}#board #teams button{padding:10px}}
 @media(max-width:680px){#board #teams{grid-template-columns:repeat(2,1fr)}#board #list .entry{grid-template-columns:auto 1fr}.times{grid-template-columns:1fr;padding:4px 14px}.times>div,#board .times>div{padding:10px 0;border-left:0;border-top:1px solid #caddd6}.times>div:first-child{border-top:0}#board #latest{margin-inline:14px}}
 #editor #legacyArrival{margin:3px 0;font-size:12px}#editor #legacyArrival input{font-size:13px;padding:6px}.times>div{min-width:0}#board .received small{font-size:12px}#board .columns{letter-spacing:.7px}
-</style><link rel="stylesheet" href="/ticketing-workspace.css?v=profile1"><link rel="stylesheet" href="/testing-disclaimer.css?v=1"><link rel="stylesheet" href="/page-footer.css?v=footer-single1">
+</style><link rel="stylesheet" href="/ticketing-workspace.css?v=profile1">
+<style>
+@media(min-width:761px) and (min-height:450px){
+  .ticket-sidebar .ticket-side-nav{overflow:hidden}
+  .ticket-sidebar .ticket-side-main{min-height:0;overflow:auto;align-content:start;overscroll-behavior:contain}
+  .ticket-sidebar .ticket-side-bottom{flex-shrink:0}
+}
+#ticket-category-order li button{min-width:28px;min-height:30px;padding:4px 6px;font-size:15px}
+@media(max-width:380px){
+  #ticket-category-order li{flex-wrap:wrap;gap:4px}
+  #ticket-category-order li .category-label{flex:1 1 calc(100% - 30px)}
+}
+</style><link rel="stylesheet" href="/testing-disclaimer.css?v=1"><link rel="stylesheet" href="/page-footer.css?v=footer-single1">
 <body class="wii-ticketing"><script src="network-notes.js"></script>
 <div class="ticket-shell">
 <aside class="ticket-sidebar">
@@ -236,8 +248,8 @@ main :focus-visible{outline:2px solid #127569;outline-offset:2px}
   <header class="personal-head"><h2 id="ticket-preferences-title">Workspace settings</h2><button type="button" id="ticket-preferences-close" aria-label="Close settings">×</button></header>
   <div class="personal-body">
     <p>Customize your workspace. Changes are saved for your signed-in account on this browser only, not synced to other devices.</p>
-    <section class="personal-section"><h3>Catalogs</h3><p>Drag categories to any position, or use the up and down arrows to move directly to the top or bottom of the catalog list. New catalogs are named shortcuts to existing workspace tools.</p>
-    <ul id="ticket-category-order" class="personal-order" aria-label="Menu category order"></ul>
+    <section class="personal-section"><h3>Catalogs</h3><p>Drag catalogs to reorder them. Use ↑ and ↓ to move one position, or ⇈ and ⇊ to jump to the top or bottom. Settings and Help Center stay fixed below the catalogs. New catalogs are shortcuts to existing workspace tools.</p>
+    <ul id="ticket-category-order" class="personal-order" aria-label="Catalog order"></ul>
     <form id="ticket-category-form" class="personal-form">
       <label>Catalog name<input type="text" id="ticket-category-name" required maxlength="32" placeholder="e.g., My troubleshooting guides"></label>
       <label>Open this workspace tool<select id="ticket-category-target"></select></label>
@@ -270,4 +282,4 @@ main :focus-visible{outline:2px solid #127569;outline-offset:2px}
     </form></section>
   </div>
 </dialog>
-<script src="desk-policy.js"></script><script src="/ticketing-dashboard.js?v=dashboard-report1"></script><script src="/ticketing-workspace.js?v=personalization1"></script><script src="/ticket-personalization.js?v=jump-arrows1" defer></script><script src="ticket-board.js?v=ticketing-workspace1"></script><script defer src="/profile-ui.js?v=1"></script><script defer src="/audience.js"></script><script defer src="/navigation.js?v=universal-nav1"></script></body></html>
+<script src="desk-policy.js"></script><script src="/ticketing-dashboard.js?v=dashboard-report1"></script><script src="/ticketing-workspace.js?v=personalization1"></script><script src="/ticket-personalization.js?v=catalog-reorder2" defer></script><script src="ticket-board.js?v=ticketing-workspace1"></script><script defer src="/profile-ui.js?v=1"></script><script defer src="/audience.js"></script><script defer src="/navigation.js?v=universal-nav1"></script></body></html>

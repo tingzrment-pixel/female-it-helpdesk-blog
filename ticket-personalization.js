@@ -67,30 +67,41 @@
     }).filter(Boolean);
     menu.replaceChildren(...elements);
   }
-  function move(id,to){
+  function move(id,to,focusAction){
     const from=state.order.indexOf(id);
     if(from<0||to<0||to>=state.order.length||from===to)return;
-    state.order.splice(from,1);state.order.splice(to,0,id);changed(id);
+    state.order.splice(from,1);state.order.splice(to,0,id);changed(id,focusAction);
   }
   function action(text,title,onclick,disabled=false){
     const b=node('button',text);b.type='button';b.setAttribute('aria-label',title);b.title=title;b.disabled=disabled;b.addEventListener('click',onclick);return b;
   }
   let dragged=null;
-  function renderOrder(focusId){
+  function renderOrder(focusId,focusAction){
     const list=$('ticket-category-order');list.replaceChildren();
     for(const [i,id] of state.order.entries()){
       const item=customEntry(id), label=labelFor(id), row=node('li');
       row.dataset.category=id;row.draggable=true;row.tabIndex=-1;
       const grip=node('span','⠿','drag-handle');grip.setAttribute('aria-hidden','true');
       const title=node('span',label,'category-label');if(item)title.title='Opens '+labels.get(item.target);
-      row.append(grip,title,action('↑','Move '+label+' to top',()=>move(id,0),i===0),action('↓','Move '+label+' to bottom',()=>move(id,state.order.length-1),i===state.order.length-1));
+      // Fixed sidebar actions are not in builtinIds or state.order, so neither
+      // the arrows nor drag-and-drop can move Settings or Help Center.
+      const first=i===0,last=i===state.order.length-1;
+      row.append(grip,title,
+        action('⇈','Move '+label+' to top',()=>move(id,0,'top'),first),
+        action('↑','Move '+label+' up one position',()=>move(id,i-1,'up'),first),
+        action('↓','Move '+label+' down one position',()=>move(id,i+1,'down'),last),
+        action('⇊','Move '+label+' to bottom',()=>move(id,state.order.length-1,'bottom'),last));
       if(item)row.append(action('×','Remove '+label,()=>{state.custom=state.custom.filter(x=>x.id!==id);state.order=state.order.filter(x=>x!==id);changed();}));
       row.addEventListener('dragstart',e=>{dragged=id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',id);});
       row.addEventListener('dragover',e=>{if(dragged&&dragged!==id){e.preventDefault();e.dataTransfer.dropEffect='move';row.classList.add('drag-over');}});
       row.addEventListener('dragleave',()=>row.classList.remove('drag-over'));
       row.addEventListener('drop',e=>{e.preventDefault();row.classList.remove('drag-over');if(dragged)move(dragged,i);dragged=null;});
       row.addEventListener('dragend',()=>{dragged=null;for(const n of list.children)n.classList.remove('drag-over');});
-      list.append(row);if(id===focusId)row.focus({preventScroll:true});
+      list.append(row);if(id===focusId){
+        const index={top:2,up:3,down:4,bottom:5}[focusAction];
+        const button=index===undefined?null:row.children[index];
+        (button&&!button.disabled?button:row).focus({preventScroll:true});
+      }
     }
   }
   function applyAppearance(){
@@ -102,7 +113,7 @@
     $('ticket-settings-page-size').value=state.pageSize;
     if($('ticket-page-size').value!==state.pageSize){$('ticket-page-size').value=state.pageSize;$('ticket-page-size').dispatchEvent(new Event('change'));}
   }
-  function changed(focusId){buildMenu();renderOrder(focusId);applyAppearance();persist();}
+  function changed(focusId,focusAction){buildMenu();renderOrder(focusId,focusAction);applyAppearance();persist();}
   for(const [id,label] of builtin){const o=node('option',label);o.value=id;$('ticket-category-target').append(o);}
   $('ticket-category-form').addEventListener('submit',e=>{
     e.preventDefault();const label=$('ticket-category-name').value.trim(),target=$('ticket-category-target').value;
