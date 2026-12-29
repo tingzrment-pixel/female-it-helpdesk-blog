@@ -62,7 +62,7 @@ html.wii-client-only body > .wii-page-end {display: none !important;}
 
 /* Centered copyright and creator credit, as a single line when space allows. */
 .wii-page-end footer.wii-page-copyright{
- display:block;text-align:center;border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.5;
+ display:block;text-align:center;border-radius:0;padding:10px 12px;font-size:11px;line-height:1.5;
 }
 .wii-page-end footer.wii-page-copyright .wii-creator-credit{
  font-size:inherit;color:inherit;font-weight:inherit;
