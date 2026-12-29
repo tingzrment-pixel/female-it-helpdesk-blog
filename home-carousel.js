@@ -8,10 +8,13 @@
   const labels = ['IT Operations Dashboard','Practice. Explore. Build.','Helpdesk Roadmap'];
   const dots = '<span class="preview-chrome" aria-hidden="true"><i></i><i></i><i></i></span>';
   const toolIcons = Array.from(root.querySelectorAll('.preview-tool')).map(a => '<span>'+a.querySelector('svg').outerHTML+a.querySelector('strong').textContent+'</span>').join('');
+  const roadmapBadges = Array.from(root.querySelectorAll('#helpdesk-roadmap .wii-tile-front')).map(tile =>
+    '<span class="peek-medallion"><span class="peek-medallion-face">'+tile.querySelector('.wii-tile-icon-panel svg').outerHTML+'<span class="peek-medallion-label">'+tile.querySelector('.wii-tile-name').innerHTML+'</span></span></span>'
+  ).join('');
   const thumbnails = [
     '<span class="peek-bars" aria-hidden="true"><i style="--h:35%"></i><i style="--h:68%"></i><i style="--h:45%"></i><i style="--h:90%"></i><i style="--h:61%"></i></span><small>Live ticket metrics</small>',
     '<span class="peek-mini" aria-hidden="true">'+toolIcons+'</span>',
-    '<span class="peek-steps" aria-hidden="true"><span>IT Fundamentals</span><span>System</span><span>Network</span><span>Security</span><span>DevOps</span><span>AI</span></span>'
+    '<span class="peek-medallion-grid" aria-hidden="true">'+roadmapBadges+'</span>'
   ];
   let active = 0;
   const modulo = i => (i+slides.length)%slides.length;
@@ -32,7 +35,7 @@
     peeks.forEach(b => {
       const n = modulo(active+Number(b.dataset.step));
       b.setAttribute('aria-label','Show '+names[n]);
-      b.innerHTML = dots+'<span class="peek-content"><span class="peek-title">'+labels[n]+'</span>'+thumbnails[n]+'</span>';
+      b.innerHTML = dots+'<span class="peek-content'+(n===2?' peek-roadmap-content':'')+'"><span class="peek-title">'+labels[n]+'</span>'+thumbnails[n]+'</span>';
     });
     root.querySelector('.carousel-announcement').textContent = names[active]+' · screen '+(active+1)+' of '+slides.length;
     if (writeHash) history.replaceState(history.state,'',location.pathname+location.search+'#'+slides[active].id);

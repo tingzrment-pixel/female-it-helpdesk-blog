@@ -1005,3 +1005,58 @@ body.dashboard-home #home-carousel.guest-preview .guest-carousel-controls{
  #home-carousel[data-ready] .carousel-controls,
  body.dashboard-home #home-carousel.guest-preview .guest-carousel-controls{margin-top:20px;}
 }
+
+/* Six tiny mint medallions inside the Roadmap rear peek only.
+   The full interactive Roadmap and carousel frame are unchanged. */
+#home-carousel .peek-medallion-grid{
+ --peek-scallop: polygon(99.10% 50.00%,98.93% 51.60%,98.44% 53.17%,97.70% 54.70%,96.80% 56.16%,95.85% 57.57%,94.98% 58.95%,94.26% 60.32%,93.76% 61.72%,93.49% 63.19%,93.42% 64.74%,93.49% 66.37%,93.61% 68.06%,93.66% 69.78%,93.54% 71.47%,93.17% 73.08%,92.52% 74.55%,91.57% 75.85%,90.36% 76.97%,88.96% 77.92%,87.45% 78.73%,85.92% 79.48%,84.48% 80.24%,83.17% 81.07%,82.03% 82.03%,81.07% 83.17%,80.24% 84.48%,79.48% 85.92%,78.73% 87.45%,77.92% 88.96%,76.97% 90.36%,75.85% 91.57%,74.55% 92.52%,73.08% 93.17%,71.47% 93.54%,69.78% 93.66%,68.06% 93.61%,66.37% 93.49%,64.74% 93.42%,63.19% 93.49%,61.72% 93.76%,60.32% 94.26%,58.95% 94.98%,57.57% 95.85%,56.16% 96.80%,54.70% 97.70%,53.17% 98.44%,51.60% 98.93%,50.00% 99.10%,48.40% 98.93%,46.83% 98.44%,45.30% 97.70%,43.84% 96.80%,42.43% 95.85%,41.05% 94.98%,39.68% 94.26%,38.28% 93.76%,36.81% 93.49%,35.26% 93.42%,33.63% 93.49%,31.94% 93.61%,30.22% 93.66%,28.53% 93.54%,26.92% 93.17%,25.45% 92.52%,24.15% 91.57%,23.03% 90.36%,22.08% 88.96%,21.27% 87.45%,20.52% 85.92%,19.76% 84.48%,18.93% 83.17%,17.97% 82.03%,16.83% 81.07%,15.52% 80.24%,14.08% 79.48%,12.55% 78.73%,11.04% 77.92%,9.64% 76.97%,8.43% 75.85%,7.48% 74.55%,6.83% 73.08%,6.46% 71.47%,6.34% 69.78%,6.39% 68.06%,6.51% 66.37%,6.58% 64.74%,6.51% 63.19%,6.24% 61.72%,5.74% 60.32%,5.02% 58.95%,4.15% 57.57%,3.20% 56.16%,2.30% 54.70%,1.56% 53.17%,1.07% 51.60%,0.90% 50.00%,1.07% 48.40%,1.56% 46.83%,2.30% 45.30%,3.20% 43.84%,4.15% 42.43%,5.02% 41.05%,5.74% 39.68%,6.24% 38.28%,6.51% 36.81%,6.58% 35.26%,6.51% 33.63%,6.39% 31.94%,6.34% 30.22%,6.46% 28.53%,6.83% 26.92%,7.48% 25.45%,8.43% 24.15%,9.64% 23.03%,11.04% 22.08%,12.55% 21.27%,14.08% 20.52%,15.52% 19.76%,16.83% 18.93%,17.97% 17.97%,18.93% 16.83%,19.76% 15.52%,20.52% 14.08%,21.27% 12.55%,22.08% 11.04%,23.03% 9.64%,24.15% 8.43%,25.45% 7.48%,26.92% 6.83%,28.53% 6.46%,30.22% 6.34%,31.94% 6.39%,33.63% 6.51%,35.26% 6.58%,36.81% 6.51%,38.28% 6.24%,39.68% 5.74%,41.05% 5.02%,42.43% 4.15%,43.84% 3.20%,45.30% 2.30%,46.83% 1.56%,48.40% 1.07%,50.00% 0.90%,51.60% 1.07%,53.17% 1.56%,54.70% 2.30%,56.16% 3.20%,57.57% 4.15%,58.95% 5.02%,60.32% 5.74%,61.72% 6.24%,63.19% 6.51%,64.74% 6.58%,66.37% 6.51%,68.06% 6.39%,69.78% 6.34%,71.47% 6.46%,73.08% 6.83%,74.55% 7.48%,75.85% 8.43%,76.97% 9.64%,77.92% 11.04%,78.73% 12.55%,79.48% 14.08%,80.24% 15.52%,81.07% 16.83%,82.03% 17.97%,83.17% 18.93%,84.48% 19.76%,85.92% 20.52%,87.45% 21.27%,88.96% 22.08%,90.36% 23.03%,91.57% 24.15%,92.52% 25.45%,93.17% 26.92%,93.54% 28.53%,93.66% 30.22%,93.61% 31.94%,93.49% 33.63%,93.42% 35.26%,93.49% 36.81%,93.76% 38.28%,94.26% 39.68%,94.98% 41.05%,95.85% 42.43%,96.80% 43.84%,97.70% 45.30%,98.44% 46.83%,98.93% 48.40%);
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ width:100%;max-width:180px;gap:3px;margin:0;align-items:center;
+}
+#home-carousel .peek-medallion{
+ --badge-light:#C9F4E3;--badge-dark:#C9F4E3;--badge-ink:#103E35;--badge-outline:#84CDB3;
+ min-width:0;width:100%;aspect-ratio:1;display:block;
+ filter:drop-shadow(0 3px 3px #173e3930);
+}
+#home-carousel .peek-medallion:is(:nth-child(1),:nth-child(4)){
+ --badge-light:#26594D;--badge-dark:#103E35;--badge-ink:#C9F4E3;--badge-outline:#84CDB3;
+}
+#home-carousel .peek-medallion:is(:nth-child(2),:nth-child(5)){
+ --badge-light:#A7DFCA;--badge-dark:#84CDB3;--badge-ink:#103E35;--badge-outline:#C9F4E3;
+}
+#home-carousel .peek-medallion:is(:nth-child(3),:nth-child(6)){
+ --badge-light:#E8FBF3;--badge-dark:#C9F4E3;--badge-ink:#103E35;--badge-outline:#84CDB3;
+}
+#home-carousel .peek-medallion-face{
+ position:relative;isolation:isolate;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:3px;
+ width:100%;height:100%;aspect-ratio:1;min-width:0;padding:12% 6%;
+ clip-path:var(--peek-scallop);background:var(--badge-outline);color:var(--badge-ink);
+}
+#home-carousel .peek-medallion-face::before{
+ content:"";position:absolute;inset:3.5%;z-index:-1;clip-path:var(--peek-scallop);
+ background:linear-gradient(145deg,var(--badge-light),var(--badge-dark));
+}
+#home-carousel .peek-medallion-face svg{
+ display:block;flex:0 0 auto;width:37%;height:auto;aspect-ratio:1;color:inherit;
+}
+#home-carousel .peek-medallion-label{
+ display:block;text-align:center;font-size:clamp(6px,.65vw,10px);line-height:1.05;
+ text-transform:uppercase;font-weight:800;letter-spacing:0;white-space:normal;overflow-wrap:normal;
+}
+#home-carousel .peek-medallion:first-child .peek-medallion-label{
+ font-size:clamp(5px,.51vw,8px);letter-spacing:-.025em;
+}
+@media(min-width:901px){
+ #home-carousel[data-ready] .peek-content.peek-roadmap-content,
+ body.dashboard-home #home-carousel.guest-preview .guest-roadmap-content{
+  width:48%;max-width:48%;padding:7px 5px;gap:5px;align-items:flex-start;
+ }
+ #home-carousel[data-ready] .peek-roadmap-content .peek-title,
+ body.dashboard-home #home-carousel.guest-preview .guest-roadmap-content>strong{
+  max-width:100%;font-size:clamp(10px,1.05vw,14px);line-height:1.15;
+ }
+ body.dashboard-home #home-carousel.guest-preview .guest-roadmap-content .peek-medallion-grid{
+  margin-top:6px;
+ }
+}
