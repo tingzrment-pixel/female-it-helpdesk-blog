@@ -498,3 +498,17 @@
  #wii-server-desktop .sw-ad-property-overlay{padding:5px}
  #wii-server-desktop .sw-ad-property-popup .sw-fields{grid-template-columns:1fr}
 }
+
+/* Exercise is an on-demand floating utility, never a reserved sidebar. */
+#wii-server-desktop .sw-layout{grid-template-columns:minmax(0,1fr)}
+#wii-server-desktop .sw-top-actions{justify-content:flex-end}
+#wii-server-desktop #sw-exercise{display:inline-flex;align-items:center;gap:7px}
+#wii-server-desktop #sw-exercise [data-tool-icon]{display:flex;align-items:center}
+#wii-server-desktop #sw-exercise svg{width:16px;height:16px;flex-basis:16px}
+#wii-server-desktop .sw-exercise-panel{position:absolute;top:12px;right:12px;width:min(390px,calc(100% - 24px));max-height:calc(100% - 100px);overflow:auto;overscroll-behavior:contain;z-index:250;background:#fafffc;border:1px solid #9cc9b8;border-radius:10px;box-shadow:0 12px 32px #082f3860;padding:12px}
+#wii-server-desktop .sw-exercise-panel .sw-guide-head{align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:2px 0 9px;border-bottom:1px solid #cce0d8;background:#fafffc}
+#wii-server-desktop .sw-exercise-panel .sw-guide-head h2{flex:1;min-width:105px;font-size:15px;line-height:1.25}
+#wii-server-desktop #sw-exercise-close{width:28px;height:28px;flex:none;padding:0;font-size:21px;line-height:1;border-color:#c7dfd3}
+#wii-server-desktop .sw-exercise-panel .sw-checks{grid-template-columns:minmax(0,1fr)}
+#wii-server-desktop .sw-exercise-panel .sw-guide-result{min-height:1.45em}
+@media(max-width:700px){#wii-server-desktop .sw-top-actions{justify-content:flex-start}#wii-server-desktop .sw-exercise-panel{top:6px;right:6px;width:min(390px,calc(100% - 12px));max-height:calc(100% - 100px)}}

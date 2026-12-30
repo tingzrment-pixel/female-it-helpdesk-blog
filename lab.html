@@ -120,7 +120,7 @@ body:has(#labConsole.expanded){overflow:hidden}
 #screen.manager .server-identity b{font-size:16px;display:block;margin-bottom:4px}
 #screen.manager .server-identity small{color:#42655c}
 
-</style><script src="directory.js?v=ad-core-properties1"></script><script>if(location.protocol!=="file:"&&(!new URLSearchParams(location.search).has("client")&&new URLSearchParams(location.search).get("embed")!=="1"&&new URLSearchParams(location.search).get("view")!=="classic"&&!["#srv01","#lin01"].includes(location.hash))){document.documentElement.classList.add("wii-server-desktop-mode")}</script><link rel="stylesheet" href="/server-desktop.css?v=ad-properties-popup1"><script>const wiiLabParams=new URLSearchParams(location.search);if(wiiLabParams.get("embed")==="1"||location.protocol==="file:"||["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-lab-embed");if(["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-client-only")</script><style>
+</style><script src="directory.js?v=ad-core-properties1"></script><script>if(location.protocol!=="file:"&&(!new URLSearchParams(location.search).has("client")&&new URLSearchParams(location.search).get("embed")!=="1"&&new URLSearchParams(location.search).get("view")!=="classic"&&!["#srv01","#lin01"].includes(location.hash))){document.documentElement.classList.add("wii-server-desktop-mode")}</script><link rel="stylesheet" href="/server-desktop.css?v=exercise-button1"><script>const wiiLabParams=new URLSearchParams(location.search);if(wiiLabParams.get("embed")==="1"||location.protocol==="file:"||["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-lab-embed");if(["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-client-only")</script><style>
 /* Hide only the nested site navigation, even after the shared nav script applies its styles. */
 
 /* Original WII enterprise access surface — not an operating-system replica. */
@@ -410,7 +410,7 @@ html:not(.wii-client-only) #screen.endpoint-screen,
 <ol hidden id="events"></ol>
 <p class="notice lab-legal">Microsoft product names are used for educational reference. This original browser simulation does not run Microsoft Active Directory or Windows Server and is not affiliated with or endorsed by Microsoft.</p></main>
 <main id="wii-server-desktop" hidden>
-<div class="sw-top"><div><h1>Server Practice Environment</h1><p>Windows Server 2022 concepts · DC01 · LAB.TEST</p></div><div class="sw-top-actions"><a href="/lab?view=classic">Advanced lab tools</a><button type="button" id="sw-reset">Reset Lab</button></div></div>
+<div class="sw-top"><div><h1>Server Practice Environment</h1><p>Windows Server 2022 concepts · DC01 · LAB.TEST</p></div><div class="sw-top-actions"><button type="button" class="sw-primary" id="sw-exercise" aria-controls="sw-exercise-panel" aria-expanded="false"><span data-tool-icon="checks"></span>System Generated Exercise</button><button type="button" id="sw-reset">Reset Lab</button></div></div>
 <div class="sw-layout">
 <div class="sw-shell">
 <div class="sw-desktop">
@@ -429,7 +429,7 @@ html:not(.wii-client-only) #screen.endpoint-screen,
 <button type="button" id="sw-start-find" aria-label="Find an application" title="Find an application" aria-controls="sw-start-search-wrap" aria-expanded="false"><span data-tool-icon="search"></span></button>
 <span class="sw-start-rail-gap"></span>
 <button type="button" id="sw-start-desktop" title="Show desktop" aria-label="Show desktop"><span data-tool-icon="screen"></span></button>
-<button type="button" id="sw-start-guide" title="Lab guide and ticket" aria-label="Lab guide and ticket"><span data-tool-icon="checks"></span></button>
+<button type="button" id="sw-start-guide" title="System Generated Exercise" aria-label="System Generated Exercise" aria-controls="sw-exercise-panel" aria-expanded="false"><span data-tool-icon="checks"></span></button>
 <button type="button" id="sw-start-fullscreen" title="Toggle full screen" aria-label="Toggle full screen"><span data-tool-icon="fullscreen"></span></button>
 </div>
 <div class="sw-start-catalog"><h3>All apps</h3>
@@ -452,15 +452,14 @@ html:not(.wii-client-only) #screen.endpoint-screen,
 <a class="sw-start-tile" data-start-name="group policy" href="/lab?view=classic#group-policy"><span data-tool-icon="policy"></span><span>Group Policy</span></a>
 </div></div></div>
 <div class="sw-status-bar" id="sw-status" role="status" aria-live="polite">Loading local domain data…</div>
-</div>
-<aside class="sw-guide" aria-label="Lab guide and training ticket">
-<div class="sw-guide-head"><h2>Lab Guide &amp; Ticket</h2><span class="sw-pill" id="sw-progress">0 / 4 complete</span></div>
+<aside class="sw-guide sw-exercise-panel" id="sw-exercise-panel" aria-labelledby="sw-exercise-title" hidden>
+<div class="sw-guide-head"><h2 id="sw-exercise-title">System Generated Exercise</h2><span class="sw-pill" id="sw-progress">0 / 4 complete</span><button type="button" id="sw-exercise-close" aria-label="Close exercise">×</button></div>
 <div class="sw-ticket"><small>Training ticket · SRV-101</small><h3>Prepare IT onboarding</h3><p>Create a fictional employee account, restore access to an existing account, and configure network records.</p></div>
 <ol id="sw-checks" class="sw-checks"></ol>
 <button type="button" class="sw-primary" id="sw-verify">Verify ticket requirements</button>
-<p id="sw-guide-result" class="sw-guide-result">Select a console to begin.</p>
+<p id="sw-guide-result" class="sw-guide-result" role="status" aria-live="polite">Select a console to begin.</p>
 <p class="sw-note">Practice only. Use fictional credentials beginning with WII-Lab-. The environment runs entirely in this browser and does not execute real Windows or PowerShell commands. Data is saved on this browser and shared with connected practice devices.</p>
-</aside></div></main>
+</aside></div></div></main>
 
 <div class="wii-page-end">
 <footer class="wii-page-copyright"><span class="wii-footer-copyright">&copy; 2026 Women in IT Support. All rights reserved.</span> <span class="wii-creator-credit">- Created by Julieper Maquiso</span></footer>
@@ -1094,4 +1093,4 @@ if(!solo)window.addEventListener('storage',e=>{if(e.key===virtualManagerKey){con
 
 render()
 })()
-</script><script>if(document.documentElement.classList.contains("wii-server-desktop-mode"))document.getElementById("wii-server-desktop").hidden=false;</script><script src="/server-state.js?v=computer-accounts1"></script><script src="/server-desktop.js?v=ad-properties-popup1"></script><script>if(location.protocol!=="file:"&&new URLSearchParams(location.search).get("embed")!=="1"&&!document.documentElement.classList.contains("wii-client-only")){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>
+</script><script>if(document.documentElement.classList.contains("wii-server-desktop-mode"))document.getElementById("wii-server-desktop").hidden=false;</script><script src="/server-state.js?v=computer-accounts1"></script><script src="/server-desktop.js?v=exercise-button1"></script><script>if(location.protocol!=="file:"&&new URLSearchParams(location.search).get("embed")!=="1"&&!document.documentElement.classList.contains("wii-client-only")){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>
