@@ -120,7 +120,7 @@ body:has(#labConsole.expanded){overflow:hidden}
 #screen.manager .server-identity b{font-size:16px;display:block;margin-bottom:4px}
 #screen.manager .server-identity small{color:#42655c}
 
-</style><script src="directory.js?v=computer-accounts1"></script><script src="/onboarding.js?v=1"></script><script>if(location.protocol!=="file:"&&(!new URLSearchParams(location.search).has("client")&&new URLSearchParams(location.search).get("embed")!=="1"&&new URLSearchParams(location.search).get("view")!=="classic"&&!["#srv01","#lin01"].includes(location.hash))){document.documentElement.classList.add("wii-server-desktop-mode")}</script><link rel="stylesheet" href="/server-desktop.css?v=network-consoles1"><script>const wiiLabParams=new URLSearchParams(location.search);if(wiiLabParams.get("embed")==="1"||location.protocol==="file:"||["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-lab-embed");if(["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-client-only")</script><style>
+</style><script src="directory.js?v=ad-layout1"></script><script>if(location.protocol!=="file:"&&(!new URLSearchParams(location.search).has("client")&&new URLSearchParams(location.search).get("embed")!=="1"&&new URLSearchParams(location.search).get("view")!=="classic"&&!["#srv01","#lin01"].includes(location.hash))){document.documentElement.classList.add("wii-server-desktop-mode")}</script><link rel="stylesheet" href="/server-desktop.css?v=ad-layout1"><script>const wiiLabParams=new URLSearchParams(location.search);if(wiiLabParams.get("embed")==="1"||location.protocol==="file:"||["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-lab-embed");if(["windows","mac","linux"].includes(wiiLabParams.get("client")))document.documentElement.classList.add("wii-client-only")</script><style>
 /* Hide only the nested site navigation, even after the shared nav script applies its styles. */
 
 /* Original WII enterprise access surface — not an operating-system replica. */
@@ -455,9 +455,7 @@ html:not(.wii-client-only) #screen.endpoint-screen,
 </div>
 <aside class="sw-guide" aria-label="Lab guide and training ticket">
 <div class="sw-guide-head"><h2>Lab Guide &amp; Ticket</h2><span class="sw-pill" id="sw-progress">0 / 4 complete</span></div>
-<div class="sw-ticket" id="sw-ticket-detail"><small>Training ticket · SRV-101</small><h3>Prepare IT onboarding</h3><p>Create a fictional employee account, restore access to an existing account, and configure network records.</p></div>
-<button type="button" id="sw-generate-onboarding" style="margin:10px 0">Generate employee onboarding ticket</button>
-<div id="sw-onboarding-links" hidden><details><summary>Practice tools and handoff</summary><p>Open each console in a separate tab. Use the same browser and connected practice, not independent practice.</p><ul style="padding-left:20px;font-size:13px;line-height:1.7"><li><a href="/lab?view=classic#domain-groups" target="_blank" rel="noopener">DC01 · Group membership</a></li><li><a href="/lab?view=classic#group-policy" target="_blank" rel="noopener">DC01 · Group Policy Management</a></li><li><a href="/lab?view=classic#srv01" target="_blank" rel="noopener">SRV01 · File and storage services</a></li><li><a href="/virtualization" target="_blank" rel="noopener">Hyper-V · Connect to PC01</a></li><li><a href="/client-pc?os=windows" target="_blank" rel="noopener">Remote workstation support · PC01</a></li></ul><p>Use PC01 Device settings to join LAB.TEST; sign in with the ticket account. Open Control Panel, Files (Welcome.txt) and Mail to verify the requested permissions. The Mail app models a shared mailbox; no real email is sent.</p></details></div>
+<div class="sw-ticket"><small>Training ticket · SRV-101</small><h3>Prepare IT onboarding</h3><p>Create a fictional employee account, restore access to an existing account, and configure network records.</p></div>
 <ol id="sw-checks" class="sw-checks"></ol>
 <button type="button" class="sw-primary" id="sw-verify">Verify ticket requirements</button>
 <p id="sw-guide-result" class="sw-guide-result">Select a console to begin.</p>
@@ -522,11 +520,11 @@ const profileIP=k=>'192.168.10.'+profiles[k].octet
 const up=i=>s.on[i]&&s.lan[i]
 let sharedAvailable=solo,lastRevision=null,lastData=null,syncIssue='';
 function domainData(){
- return {epoch:s.epoch,ad:{next:s.ad.next,objects:s.ad.objects},...(s.server?{server:s.server}:{}),...(s.onboarding?{onboarding:s.onboarding}:{}),enrolled:s.enrolled,clientNetwork:s.clientNetwork,on:[s.on[0],s.on[1],s.on[3]],lan:[s.lan[0],s.lan[1],s.lan[3]],share:s.share,sharePrincipal:s.sharePrincipal}
+ return {epoch:s.epoch,ad:{next:s.ad.next,objects:s.ad.objects},...(s.server?{server:s.server}:{}),enrolled:s.enrolled,clientNetwork:s.clientNetwork,on:[s.on[0],s.on[1],s.on[3]],lan:[s.lan[0],s.lan[1],s.lan[3]],share:s.share,sharePrincipal:s.sharePrincipal}
 }
 function applyDomain(data){
  const changedEpoch=s.epoch!==data.epoch
- s.epoch=data.epoch;s.ad.next=data.ad.next;s.ad.objects=data.ad.objects;s.server=data.server;s.onboarding=data.onboarding
+ s.epoch=data.epoch;s.ad.next=data.ad.next;s.ad.objects=data.ad.objects;s.server=data.server
  if(![0,...s.ad.objects.map(o=>o.id)].includes(s.ad.folder))s.ad.folder=0
  s.enrolled=data.enrolled;s.clientNetwork=data.clientNetwork
  ;[0,1,3].forEach((i,j)=>{s.on[i]=data.on[j];s.lan[i]=data.lan[j]})
@@ -643,7 +641,6 @@ function updatePCAccountFeedback(){
  if(requestButton){requestButton.disabled=!connected||!account||account.id===4||account.resetRequest==='pending';requestButton.textContent=account?.resetRequest==='pending'?'Reset requested':'Request password reset'}
 }
 const winApps={computer:{name:'Computer',symbol:'▣'},files:{name:'Files',symbol:'▤'},settings:{name:'Device settings',symbol:'⚙'},control:{name:'Control Panel',symbol:'◈'}}
-if(!solo)winApps.mail={name:'Mail',symbol:'✉'}
 function deviceSettings(p,joined,back){
  return '<h3>Device settings</h3><p>'+p.method+'</p>'+tile('Device name',p.device)+tile('Organization','LAB.TEST')+tile('IPv4 address',profileIP(s.endpoint))+'<label class="endpoint-label">Preferred DNS<select id="clientDNS"><option value="192.168.10.10" '+(s.clientNetwork[s.endpoint].dns===ip(0)?'selected':'')+'>192.168.10.10 · DC01</option><option value="192.168.10.99" '+(s.clientNetwork[s.endpoint].dns!==ip(0)?'selected':'')+'>192.168.10.99 · Incorrect DNS</option></select></label>'+btn('dns-test','Test DC01 name resolution')+'<p id="clientDNSResult" role="status"></p>'+tile('Directory connection',joined?'Enrolled in LAB.TEST':'Not enrolled')+(joined?'<p>Enrollment is complete for this training profile.</p>':btn('join',p.enroll,'solid'))+(back?btn('endpoint-access','Back to sign-in'):'')
 }
@@ -652,10 +649,6 @@ function windowsApp(id){
  const user=LabDirectory.user(s.ad,s.who),computer=s.ad.objects.find(o=>o.type==='Computer'&&o.name==='PC01');
  if(id==='computer')return '<h3>Computer</h3>'+tile('Device','PC01 · Windows training profile')+tile('Signed in as',s.who+'@lab.test')+tile('Organization','LAB.TEST')+tile('Domain controller',domainReady()?'DC01 reachable':'DC01 unavailable')+'<h4>Computer policies</h4>'+LabDirectory.result(s.ad,computer)
  if(id==='files')return '<h3>Shared files</h3>'+tile('Network folder','\\\\SRV01\\TeamDocs')+btn('open','Open TeamDocs','solid')+(s.file&&up(1)&&up(2)&&LabDirectory.shareRead(s)?'<p>Welcome.txt · Welcome to the team!</p>':'<p>Access depends on permissions configured in the training domain.</p>')
- if(id==='mail'){
-  const M=window.WIIOnboarding,allowed=domainReady()&&s.login&&M?.authorizedMailbox(domainData(),LabDirectory,s.who);
-  return '<h3>Shared mailbox</h3>'+tile('Mailbox','IT Support · it-support@lab.test')+'<p>Fictional shared mailbox. Access is granted through the IT Support Mailbox Access security group, not a distribution list.</p>'+btn('onboarding-mail','Open mailbox','solid')+(allowed&&s.onboardingMailOpened===s.who?'<div class="pc-auth-notice"><strong>Inbox · 1 message</strong><p>Welcome to the IT support team! Your mailbox access is working.</p></div>':'<p>Open the mailbox to test your access.</p>');
- }
  if(id==='settings')return deviceSettings(profiles.windows,s.joined,false)
  if(id==='control'){
   const blocked=LabDirectory.settings(s.ad,user)['Control Panel access']==='Blocked'
@@ -664,8 +657,7 @@ function windowsApp(id){
  return ''
 }
 function appIcon(id){return '<span class="pc-app-icon" data-icon="'+id+'" aria-hidden="true">'+winApps[id].symbol+'</span>'}
-function onboardingProof(action){if(!solo&&s.endpoint==='windows'&&s.login&&domainReady())window.WIIOnboarding?.record(domainData(),LabDirectory,s.who,action)}
-function openPCApp(id){if(!Object.hasOwn(winApps,id)||!s.login)return;if(!s.pcApps.includes(id))s.pcApps.push(id);s.pcActive=id;if(id==='control')onboardingProof('policy');render()}
+function openPCApp(id){if(!Object.hasOwn(winApps,id)||!s.login)return;if(!s.pcApps.includes(id))s.pcApps.push(id);s.pcActive=id;render()}
 function windowsDesktop(screen){
  const prefs=LabDirectory.settings(s.ad,LabDirectory.user(s.ad,s.who));
  screen.className='desktop endpoint-screen pc-desktop-screen';screen.dataset.platform='windows';screen.dataset.wallpaper=({'Ocean':'ocean','Forest':'forest'}[prefs['Desktop wallpaper']]||'default')
@@ -982,7 +974,7 @@ async function authenticatePC(){
   const attempt=await LabDirectory.attemptSignIn(session.ad,account,password);
   if(s!==session||vm!==2||s.endpoint!==profile)return;
   if(!domainReady()){updatePCAccountFeedback();return say(domainProblem())}
-  s.who=account;s.login=attempt.ok;s.file=false;if(attempt.ok){s.pcApps=[];s.pcActive='';s.pcMax=[];s.onboardingMailOpened='';onboardingProof('signIn')}LabDirectory.syncLab(s);render();say(solo&&LabDirectory.accountStatus(LabDirectory.user(s.ad,account))==='Locked'?'Account locked. Reset this independent workstation session to practise again.':attempt.message)
+  s.who=account;s.login=attempt.ok;s.file=false;if(attempt.ok){s.pcApps=[];s.pcActive='';s.pcMax=[]}LabDirectory.syncLab(s);render();say(solo&&LabDirectory.accountStatus(LabDirectory.user(s.ad,account))==='Locked'?'Account locked. Reset this independent workstation session to practise again.':attempt.message)
   if(!attempt.ok)$('pcPassword')?.focus({preventScroll:true})
  }catch(err){
   if(s===session&&vm===2&&$('pcAuthNotice')){
@@ -997,7 +989,7 @@ function act(a){
  if(vm===2&&s.endpoint==='windows'){
   if(a==='pc-start'&&s.login){const launcher=$('pcLauncher');launcher.hidden=!launcher.hidden;$('pcStart').setAttribute('aria-expanded',String(!launcher.hidden));$('pcSearch').value='';filterPCApps('');return}
   if(a.startsWith('pc-app-'))return openPCApp(a.slice(7))
-  if(s.login&&a.startsWith('pc-task-')){const id=a.slice(8);if(!s.pcApps.includes(id))return;s.pcActive=s.pcActive===id?'':id;if(s.pcActive==='control')onboardingProof('policy');return render()}
+  if(s.login&&a.startsWith('pc-task-')){const id=a.slice(8);if(!s.pcApps.includes(id))return;s.pcActive=s.pcActive===id?'':id;return render()}
   if(s.login&&a==='pc-min'){s.pcActive='';return render()}
   if(s.login&&a==='pc-max'){const id=s.pcActive;if(!id)return;s.pcMax=s.pcMax.includes(id)?s.pcMax.filter(x=>x!==id):[...s.pcMax,id];return render()}
   if(s.login&&a==='pc-close'){const id=s.pcActive;s.pcApps=s.pcApps.filter(x=>x!==id);s.pcMax=s.pcMax.filter(x=>x!==id);s.pcActive='';if(id==='files')s.file=false;return render()}
@@ -1059,11 +1051,7 @@ function act(a){
   $('policyMessage').textContent=LabDirectory.settings(s.ad,u)['Control Panel access']==='Blocked'?'Access blocked by Group Policy.':'Control Panel · System and Security · Devices and Printers'
   return
  }
- if(a==='onboarding-mail'&&vm===2&&s.endpoint==='windows'&&!solo){
-  if(!s.login||!domainReady()||!window.WIIOnboarding?.authorizedMailbox(domainData(),LabDirectory,s.who)){s.onboardingMailOpened='';render();return say('Mailbox access denied. Check domain connectivity and the mailbox security group in DC01.')}
-  s.onboardingMailOpened=s.who;onboardingProof('mailbox');render();return say('IT Support shared mailbox opened. Fictional messages only.')
- }
- if(a==='logout'){s.onboardingMailOpened='';s.login=false;s.file=false;s.pcApps=[];s.pcActive='';s.pcMax=[];render();return say('Signed out of '+profiles[s.endpoint].device+'.')}
+ if(a==='logout'){s.login=false;s.file=false;s.pcApps=[];s.pcActive='';s.pcMax=[];render();return say('Signed out of '+profiles[s.endpoint].device+'.')}
  if(a!=='user'&&!up(0))return say('DC01 is unreachable. Check its power and network adapter.')
  if(vm===2&&a==='join'){if(!domainReady())return say(domainProblem());const p=profiles[s.endpoint];LabDirectory.join(s.ad,p.device);s.enrolled[s.endpoint]=true;s.joined=true;s.endpointSettings=false;render();return say(p.device+' connected to LAB.TEST training directory.')}
  if(a==='login')return authenticatePC()
@@ -1073,7 +1061,7 @@ function act(a){
   if(!up(1))return say('SRV01 is unreachable. Check its power and network adapter.');
   if(!s.share)return say('Publish TeamDocs on SRV01 first.');
   if(!s.login||!LabDirectory.shareRead(s)){s.file=false;render();return say('Access denied. Review the user or security-group permission on SRV01 and DC01.')}
-  s.file=true;onboardingProof('share');render();return say(s.who+' opened Welcome.txt. Reading is authorized in this simulation.')
+  s.file=true;render();return say(s.who+' opened Welcome.txt. Reading is authorized in this simulation.')
  }
 }
 function selectMachine(i){
@@ -1106,4 +1094,4 @@ if(!solo)window.addEventListener('storage',e=>{if(e.key===virtualManagerKey){con
 
 render()
 })()
-</script><script>if(document.documentElement.classList.contains("wii-server-desktop-mode"))document.getElementById("wii-server-desktop").hidden=false;</script><script src="/server-state.js?v=computer-accounts1"></script><script src="/server-desktop.js?v=onboarding1"></script><script>if(location.protocol!=="file:"&&new URLSearchParams(location.search).get("embed")!=="1"&&!document.documentElement.classList.contains("wii-client-only")){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>
+</script><script>if(document.documentElement.classList.contains("wii-server-desktop-mode"))document.getElementById("wii-server-desktop").hidden=false;</script><script src="/server-state.js?v=computer-accounts1"></script><script src="/server-desktop.js?v=ad-layout1"></script><script>if(location.protocol!=="file:"&&new URLSearchParams(location.search).get("embed")!=="1"&&!document.documentElement.classList.contains("wii-client-only")){const audience=document.createElement("script");audience.src="/audience.js";document.body.append(audience)}</script></body></html>

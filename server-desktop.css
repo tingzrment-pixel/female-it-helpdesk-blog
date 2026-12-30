@@ -367,3 +367,41 @@
 .sw-net-status{display:flex;flex-wrap:wrap;gap:7px 12px;border-top:1px solid #c6ded2;background:#f5fbf7;color:#446f64;font-size:10px;padding:8px 10px}
 .sw-net-status span+span{border-left:1px solid #c9dfd4;padding-left:9px}
 @container (max-width:620px){.sw-net-layout{grid-template-columns:1fr}.sw-net-tree{max-height:195px;overflow:auto!important}.sw-net-toolbar button{padding:6px!important}.sw-net-heading h2{font-size:15px!important}}
+
+/* WII directory console: compact mint workspace, original tool strip and tree. */
+.sw-ad-dense{background:#eaf4ef;min-height:100%;color:#164842}
+.sw-ad-menubar{display:flex;align-items:center;gap:3px;padding:3px 8px;background:#f8fcfa;border-bottom:1px solid #c9ded5;position:relative;z-index:3}
+.sw-ad-menu{position:relative}
+#wii-server-desktop .sw-ad-menu>button{border:0;background:transparent;border-radius:5px;font-size:12px;padding:5px 12px;color:#214c46}
+#wii-server-desktop .sw-ad-menu>button:is(:hover,[aria-expanded=true]){background:#d8eee4;color:#104f45}
+.sw-ad-dropdown{position:absolute;min-width:190px;left:0;top:100%;background:#fff;border:1px solid #b8d5c8;box-shadow:0 8px 20px #174c3b23;border-radius:8px;padding:5px;display:grid;gap:2px;z-index:20}
+#wii-server-desktop .sw-ad-dropdown button{border:0;background:white;text-align:left;font-size:12px;color:#204f46;border-radius:5px;padding:7px 9px;white-space:normal}
+#wii-server-desktop .sw-ad-dropdown button:not(:disabled):hover{background:#e6f5ed}
+.sw-ad-dense .sw-toolbar{gap:3px;display:flex;justify-content:flex-start;flex-wrap:wrap;background:#dfeee7;padding:6px 8px;border-bottom:1px solid #c9ded5}
+#wii-server-desktop .sw-ad-dense .sw-toolbar button{gap:5px;padding:5px 7px;min-height:29px;background:#f7fcf9;border:1px solid #c9ded5;color:#174c42;border-radius:5px;font-size:10px;line-height:1.15;white-space:nowrap}
+#wii-server-desktop .sw-ad-dense .sw-toolbar button:hover:not(:disabled){background:#cceadd;border-color:#88bcaa}
+#wii-server-desktop .sw-ad-dense .sw-toolbar button:disabled{opacity:.38}
+.sw-ad-dense .sw-ad-layout{grid-template-columns:minmax(185px,26%) minmax(0,1fr);gap:8px;padding:8px;min-height:330px}
+.sw-ad-dense .sw-ad-layout.ad-tree-hidden{grid-template-columns:minmax(0,1fr)}
+.sw-ad-dense .sw-ad-tree,.sw-ad-dense .sw-ad-objects{border:1px solid #c1d9cc;border-radius:7px;overflow:auto;box-shadow:none}
+.sw-ad-dense .sw-ad-tree{padding-bottom:10px!important}
+.sw-ad-dense .sw-ad-host{font-size:11px;padding:8px 10px;color:#18584e}
+.sw-ad-branch{display:flex;align-items:center;padding:0 4px 0 calc(5px + min(var(--indent),8)*11px);gap:1px;min-height:25px}
+#wii-server-desktop .sw-ad-dense .sw-tree-node{display:flex;align-items:center;gap:5px;flex:1;min-width:0;margin:0;width:auto;padding:4px 5px!important;text-align:left;line-height:1.35;color:#214c46;border:0;border-radius:4px;font-size:11px}
+.sw-ad-dense .sw-tree-node>span{flex:1;overflow-wrap:anywhere}
+.sw-ad-dense .sw-tree-node svg,.sw-ad-dense .sw-ad-query-root svg,.sw-ad-dense .sw-ad-saved svg{width:14px;height:14px;flex:0 0 14px;color:#3a8874}
+.sw-ad-dense .sw-tree-node small{font:600 8px system-ui;color:#55816f;background:#eaf5ee;border-radius:3px;padding:1px 3px}
+#wii-server-desktop .sw-ad-dense .sw-ad-disclosure{flex:none;border:0;background:transparent;color:#42796a;padding:0;width:16px;height:22px;font-size:14px;line-height:22px}
+.sw-ad-disclosure-space{width:16px;flex:none}
+#wii-server-desktop .sw-ad-dense .sw-ad-query-root,#wii-server-desktop .sw-ad-dense .sw-ad-saved{display:flex;align-items:center;gap:7px;width:calc(100% - 12px);text-align:left;margin:1px 6px;padding:5px 9px;border:0;border-radius:5px;background:transparent;color:#245b50;font-size:11px}
+#wii-server-desktop .sw-ad-dense .sw-ad-saved{padding-left:24px}
+#wii-server-desktop .sw-ad-dense .sw-ad-query-root:hover,#wii-server-desktop .sw-ad-dense .sw-ad-saved:hover{background:#e1f2e8}
+.sw-ad-dense .sw-ad-list-heading{padding:8px 10px}
+.sw-ad-dense .sw-ad-list-heading p{margin:0!important}
+.sw-ad-dense .sw-table th{font-size:11px;padding:6px 8px}
+.sw-ad-dense .sw-table td{font-size:11px;padding:5px 8px}
+.sw-ad-dense .sw-table tr:hover td{background:#f1f9f5}
+.sw-ad-dense .sw-object{font-size:11px!important;line-height:1.25;padding:4px 5px!important}
+.sw-ad-query-list{padding:12px}
+.sw-ad-query-list>div{display:flex;gap:8px;margin-bottom:6px}
+@container (max-width:520px){.sw-ad-dense .sw-ad-layout{grid-template-columns:1fr}.sw-ad-dense .sw-ad-tree{max-height:230px}.sw-ad-dense .sw-toolbar button span{display:none}.sw-ad-dense .sw-toolbar button{min-height:30px}}

@@ -14,7 +14,7 @@ const init=()=>ensureComputerLayout({next:30,folder:0,objects:[
 const get=(d,id)=>d.objects.find(o=>o.id===id);
 const user=(d,account)=>d.objects.find(o=>o.type==='User'&&o.account===account);
 const isFolder=o=>o&&['OU','Container'].includes(o.type);
-const protectedObject=o=>o&&o.id<=6;
+const protectedObject=o=>o&&(o.id<=6||o.systemManaged===true);
 // Public, fictional starter password. Custom lab passwords are hashed with a session-only salt.
 // These are training credentials, not a production authentication or password storage system.
 const defaultPracticePassword='WII-Lab-2026!';
@@ -47,6 +47,34 @@ const serverRole=o=>o?.type==='Computer'&&(o.id===5||o.name.toUpperCase()==='DC0
 function ensureComputerLayout(d){
  // Idempotent, additive migration: never delete or rename learner objects, nor enroll endpoints.
  const nextId=()=>{d.next=Math.max(d.next,...d.objects.map(o=>o.id+1));return d.next++};
+ // Default containers are training representations of directory infrastructure.
+ // Preserve existing IDs and names; never replace a learner-created object.
+ const defaults=[
+  ['Builtin','Container','Built-in security group container','builtinDomain'],
+  ['ForeignSecurityPrincipals','Container','Security principals from trusted domains','Container'],
+  ['Keys','Container','Directory-managed key objects','Container'],
+  ['LostAndFound','Container','Orphaned directory objects','lostAndFound'],
+  ['Managed Service Accounts','Container','Managed service account objects','Container'],
+  ['Program Data','Container','Application and program data','Container'],
+  ['System','Container','Built-in directory system settings','Container'],
+  ['NTDS Quotas','Container','Directory quota configuration','msDS-QuotaContainer'],
+  ['TPM Devices','Container','Directory-managed TPM device information','msTPM-InformationContainer'],
+  ['Infrastructure','SystemObject','Infrastructure master role information','infrastructureUpdate']
+ ];
+ for(const [name,type,description,directoryClass] of defaults){
+  if(!d.objects.some(o=>o.parent===0&&o.name.toLowerCase()===name.toLowerCase()))d.objects.push({id:nextId(),type,name,parent:0,description,directoryClass,systemManaged:true});
+ }
+ const users=d.objects.find(o=>o.id===1&&o.type==='Container');
+ // Store a one-time migration marker on the protected Users container; legacy
+ // endpoints preserve object metadata even when serializing the shared data.
+ if(users&&!users.directoryLayoutVersion){
+  users.directoryLayoutVersion=1;
+  for(const name of ['Amsterdam','Houston','Tokyo'])if(!d.objects.some(o=>o.parent===0&&o.name.toLowerCase()===name.toLowerCase()))d.objects.push({id:nextId(),type:'OU',name,parent:0,description:'Training site organizational unit'});
+ }
+ for(const [id,description] of [[1,'Default container for user and group accounts'],[2,'Default container for workstation computer accounts'],[3,'Organizational unit for domain controllers']]){
+  const o=d.objects.find(x=>x.id===id);if(o&&!o.description)o.description=description;
+ }
+
  const dc=d.objects.find(o=>o.type==='Computer'&&o.id===5);
  if(dc){dc.computerRole='Domain controller';if(!dc.operatingSystem)dc.operatingSystem='Windows Server 2022 (simulation)';if(!dc.description)dc.description='Domain controller';if(dc.parent===2)dc.parent=3;}
  for(const o of d.objects.filter(x=>serverRole(x)==='Domain controller'))if(o.parent===2)o.parent=3;
@@ -84,6 +112,7 @@ function saveObject(d,type,data,id=null){
  if(type==='Computer'){name=name.toUpperCase();if(!/^[A-Z0-9][A-Z0-9-]{0,14}$/.test(name)||name.endsWith('-')||/^\d+$/.test(name))throw Error('Use a computer name with up to 15 letters, digits or hyphens.')}
  else if(!/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}$/.test(name))throw Error('Use 1–48 letters, digits, spaces, dots, hyphens or underscores.');
  if(!Number.isInteger(parent)||(parent!==0&&!isFolder(get(d,parent))))throw Error('Choose a valid location.');
+ if(get(d,parent)?.systemManaged)throw Error('This is a system-managed container. Choose Users, Computers or an organizational unit.');
  if(['OU','GPO'].includes(type)&&parent!==0&&get(d,parent)?.type!=='OU')throw Error('Choose the domain or an organizational unit.');
  if(old&&descendant(d,parent,old.id))throw Error('An object cannot be moved into itself or a child location.');
  if(old?.type==='Computer'&&workstationNames.includes(old.name)&&name!==old.name)throw Error('This lab workstation is fixed. You can move its directory object but not rename it.');
@@ -137,7 +166,7 @@ function mount(el,s,render,say,initialMode="folder"){
  // UI-only tree expansion state. Directory objects and account state stay in d.
  const collapsed=new Set();
  const folders=()=>d.objects.filter(isFolder);
- const selector=(id,type,object)=>{const candidates=[{id:0},...folders().filter(f=>!['OU','GPO'].includes(type)||f.type==='OU')].filter(f=>!object||!descendant(d,f.id,object.id));return '<label>Location<select name="parent">'+candidates.map(o=>'<option value="'+o.id+'" '+(o.id===id?'selected':'')+'>'+esc(path(d,o.id))+'</option>').join('')+'</select></label>'};
+ const selector=(id,type,object)=>{const candidates=[{id:0},...folders().filter(f=>!f.systemManaged&&(!['OU','GPO'].includes(type)||f.type==='OU'))].filter(f=>!object||!descendant(d,f.id,object.id));return '<label>Location<select name="parent">'+candidates.map(o=>'<option value="'+o.id+'" '+(o.id===id?'selected':'')+'>'+esc(path(d,o.id))+'</option>').join('')+'</select></label>'};
  const glyphs={
   root:'M3 5h18v14H3z M3 9h18 M7 14h4 M7 17h9',
   folder:'M3 7V4h7l3 3h8v13H3z M3 10h18',
@@ -160,8 +189,8 @@ function mount(el,s,render,say,initialMode="folder"){
   return '<div class="ad-branch" style="--depth:'+Math.min(n,10)+'"><div class="ad-tree-row">'+toggle+action(name,'folder',id,'ad-folder',o?.type==='OU'?'OU':o?'folder':'root')+'</div></div>'+(open?kids.map(child=>treeNode(child,n+1)).join(''):'')
  }
  const typeLabel={User:'New user',Computer:'New computer',OU:'New OU',Group:'New group',GPO:'New GPO'};
- const objectType=o=>o.type==='OU'?'Organizational unit':o.type==='GPO'?'Group Policy Object':o.type==='Group'?o.groupType+' group':o.type;
- const summary=o=>o.type==='User'?o.account+'@lab.test'+(o.resetRequest==='pending'?' · Password reset requested':o.resetRequest==='resolved'?' · Reset completed':''):o.type==='Group'?o.account+' · '+(o.members||[]).length+' member(s)':o.type==='GPO'?o.setting+' = '+o.value:o.type==='Computer'?[o.operatingSystem||'Unspecified',o.description||o.name+'.lab.test'].join(' · '):d.objects.filter(x=>x.parent===o.id).length+' object(s)';
+ const objectType=o=>o.directoryClass|| (o.type==='OU'?'Organizational unit':o.type==='GPO'?'Group Policy Object':o.type==='Group'?o.groupType+' group':o.type);
+ const summary=o=>o.type==='User'?o.account+'@lab.test'+(o.resetRequest==='pending'?' · Password reset requested':o.resetRequest==='resolved'?' · Reset completed':''):o.type==='Group'?o.account+' · '+(o.members||[]).length+' member(s)':o.type==='GPO'?o.setting+' = '+o.value:o.type==='Computer'?[o.operatingSystem||'Unspecified',o.description||o.name+'.lab.test'].join(' · '):o.description||d.objects.filter(x=>x.parent===o.id).length+' object(s)';
  const statusText=o=>o.type==='User'?accountStatus(o):o.type==='GPO'?(o.disabled?'Disabled':'Enabled'):'—';
  function getItems(){
   const q=query.trim().toLowerCase();
@@ -260,5 +289,5 @@ function mount(el,s,render,say,initialMode="folder"){
  };
  list();
 }
-return {init,ensureComputerLayout,workstationProfiles,workstationOS,serverRole,mount,join,result,settings,saveObject,deleteObject,setMember,accountAction,attemptSignIn,shareRead,syncLab,accountStatus,user,get,allowed,makePracticeCredential,defaultPracticePassword,requestPasswordReset};
+return {init,ensureComputerLayout,protectedObject,workstationProfiles,workstationOS,serverRole,mount,join,result,settings,saveObject,deleteObject,setMember,accountAction,attemptSignIn,shareRead,syncLab,accountStatus,user,get,allowed,makePracticeCredential,defaultPracticePassword,requestPasswordReset};
 })();
