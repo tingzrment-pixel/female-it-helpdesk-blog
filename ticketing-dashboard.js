@@ -78,6 +78,22 @@
   function kbLink(label,href,title){
     const a=kbEl('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';if(title)a.title=title;return a;
   }
+  // KB-042 has a dedicated illustrated reader inside the Knowledge Base board.
+  function kbArticleLink(label,guide){
+    const a=kbLink(label,'/reference#'+guide.id);
+    if(guide.id!=='KB-042')return a;
+    a.addEventListener('click',event=>{
+      if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      const reader=$('kb-visual-reader'),frame=$('kb-visual-frame');
+      if(!reader||!frame||typeof reader.showModal!=='function')return;
+      try{reader.showModal()}catch{return}
+      frame.src='/kb-active-directory-visual-reference';
+      event.preventDefault();
+      $('kb-visual-close').focus();
+      reader.addEventListener('close',()=>{frame.removeAttribute('src');a.focus()},{once:true});
+    });
+    return a;
+  }
   function kbMessage(message){
     const row=kbEl('tr'),cell=kbEl('td',message,'kb-empty');cell.colSpan=4;row.append(cell);$('kb-list').replaceChildren(row);$('kb-pages').replaceChildren();$('kb-total').textContent='';
   }
@@ -91,7 +107,7 @@
     $('kb-list').replaceChildren();
     for(const g of rows.slice((kbPage-1)*size,kbPage*size)){
       const row=kbEl('tr'),id=kbEl('td'),subject=kbEl('td'),source=kbEl('td'),author=kbEl('td',g.creator,'kb-author'),labels=kbEl('div',null,'kb-source');
-      const href='/reference#'+g.id;id.append(kbLink(g.id,href));subject.append(kbLink(g.subject,href));
+      id.append(kbArticleLink(g.id,g));subject.append(kbArticleLink(g.subject,g));
       const saved=favorites.has(g.id),star=kbEl('button',saved?'★':'☆','kb-star');
       star.type='button';star.setAttribute('aria-pressed',String(saved));star.setAttribute('aria-label','Favorite '+g.id);star.title=saved?'Remove from Favorites':'Add to Favorites';
       star.addEventListener('click',()=>{toggleFavorite(g.id);paintKb();const buttons=$('kb-list').querySelectorAll('button');const target=[...buttons].find(b=>b.getAttribute('aria-label')==='Favorite '+g.id);if(target)target.focus();else $('kb-heading').focus();});
