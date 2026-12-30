@@ -447,3 +447,33 @@
 .sw-ad-primary p,.sw-ad-membership-note{font-size:11px;line-height:1.4;margin:6px 0!important;color:#536f66}
 .sw-ad-inline-feedback:not([hidden]){background:#fff0e3;color:#92441d;border:1px solid #f1c7ad;border-radius:4px;padding:8px;margin:4px 0 9px!important;font-size:12px}
 @container(max-width:520px){.sw-ad-dense .sw-ad-layout{grid-template-columns:1fr}.sw-ad-membership .sw-table{max-height:180px}}
+
+/* Full-size ADUC operation surfaces. Override public-site section padding,
+   as for the outer desktop windows. The console title bar remains visible.
+   All ADUC operations share this surface, not just object properties. */
+#wii-server-desktop .sw-window[data-window="ad"] .sw-window-content{overflow:hidden}
+#wii-server-desktop .sw-ad-workspace{height:100%;min-height:0;min-width:0;overflow:hidden}
+#wii-server-desktop .sw-ad-workspace>.sw-ad-layout{flex:1 1 0;min-height:0;overflow:hidden}
+#wii-server-desktop .sw-ad-workspace>.sw-ad-layout>.sw-ad-tree,
+#wii-server-desktop .sw-ad-workspace>.sw-ad-layout>.sw-ad-objects{min-height:0;overflow:auto}
+#wii-server-desktop .sw-ad-workspace>.sw-ad-status{flex:0 0 auto}
+#wii-server-desktop .sw-ad-dialog-overlay{position:absolute;inset:0;display:flex;align-items:stretch;justify-content:stretch;padding:0;margin:0;overflow:hidden;background:#eaf4ef}
+#wii-server-desktop .sw-ad-dialog-overlay>.sw-ad-dialog{flex:1 1 0;width:100%;height:100%;max-width:none;max-height:none;min-width:0;min-height:0;padding:0;margin:0;border:0;border-radius:0;box-shadow:none;background:#eaf4ef}
+#wii-server-desktop .sw-ad-dialog>header{flex:0 0 auto;min-width:0;padding:8px 12px}
+#wii-server-desktop .sw-ad-dialog>header strong{min-width:0;overflow-wrap:anywhere}
+#wii-server-desktop .sw-ad-dialog>header button{flex:none}
+#wii-server-desktop .sw-ad-dialog-body{flex:1 1 0;min-width:0;min-height:0;width:100%;padding:8px;display:flex;flex-direction:column;overflow:auto;background:#eaf4ef;overscroll-behavior:contain}
+#wii-server-desktop .sw-ad-dialog-body>.sw-properties,
+#wii-server-desktop .sw-ad-dialog-body>form[data-form]{flex:1 0 auto;display:flex;flex-direction:column;align-items:stretch;min-width:0;width:100%;max-width:none;padding:10px;margin:0!important;border-radius:5px;background:#f5faf7}
+#wii-server-desktop .sw-ad-dialog-body>.sw-properties>form[data-form]{flex:1 0 auto;display:flex;flex-direction:column;min-width:0;width:100%;max-width:none;margin:0!important;padding:10px;border:0;border-radius:3px;background:#edf5f0}
+#wii-server-desktop .sw-ad-dialog-body .sw-fields{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));align-items:start}
+#wii-server-desktop .sw-ad-dialog-body .sw-ad-checkbox input{width:auto;min-width:16px;flex:none}
+#wii-server-desktop .sw-ad-dialog-body form[data-form]>.sw-buttons{margin-top:auto;padding-top:12px}
+#wii-server-desktop .sw-ad-dialog-body .sw-ad-membership{flex:1 0 auto;display:flex;flex-direction:column}
+#wii-server-desktop .sw-ad-dialog-body .sw-ad-membership .sw-table{flex:1 0 auto;max-height:none;min-height:118px}
+@container(max-width:520px){
+  #wii-server-desktop .sw-ad-workspace>.sw-ad-layout{grid-template-rows:minmax(0, min(35%, 180px)) minmax(0, 1fr)}
+  #wii-server-desktop .sw-ad-workspace>.sw-ad-layout.ad-tree-hidden{grid-template-rows:minmax(0,1fr)}
+  #wii-server-desktop .sw-ad-dialog-body{padding:5px}
+  #wii-server-desktop .sw-ad-dialog-body .sw-fields{grid-template-columns:1fr}
+}
