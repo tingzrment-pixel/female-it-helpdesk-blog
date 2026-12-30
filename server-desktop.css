@@ -405,3 +405,45 @@
 .sw-ad-query-list{padding:12px}
 .sw-ad-query-list>div{display:flex;gap:8px;margin-bottom:6px}
 @container (max-width:520px){.sw-ad-dense .sw-ad-layout{grid-template-columns:1fr}.sw-ad-dense .sw-ad-tree{max-height:230px}.sw-ad-dense .sw-toolbar button span{display:none}.sw-ad-dense .sw-toolbar button{min-height:30px}}
+
+/* In-console ADUC dialogs, no separate page or desktop app. */
+.sw-ad-workspace{position:relative}
+.sw-ad-dialog-overlay{position:absolute;inset:0;z-index:30;background:rgba(13,56,51,.33);display:flex;align-items:flex-start;justify-content:center;padding:22px 14px;overflow:auto}
+.sw-ad-dialog{width:min(660px,100%);max-height:100%;border:1px solid #8fb9ab;background:#fbfefa;border-radius:9px;box-shadow:0 14px 45px #103b3b50;display:flex;flex-direction:column;overflow:hidden;color:#173d37}
+.sw-ad-dialog>header{display:flex;align-items:center;justify-content:space-between;background:#15584f;color:white;padding:8px 13px;gap:12px;text-transform:none}
+.sw-ad-dialog>header button{background:transparent!important;color:white!important;border:0!important;font-size:21px;padding:0 8px}
+.sw-ad-dialog-body{overflow:auto;min-height:0;padding:13px}
+.sw-ad-dialog-body form,.sw-ad-dialog-body .sw-properties{margin:0!important;max-width:none;background:#fff}
+.sw-ad-dialog-body .sw-properties form{padding-top:12px;border:0}
+.sw-ad-prop-tabs{display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid #bfd8ce;padding-bottom:6px;margin:12px 0}
+.sw-ad-prop-tabs button{border:1px solid #c4dcd1;background:#eaf5ef;color:#13574c;border-radius:5px;padding:6px 10px;font-size:12px}
+.sw-ad-prop-tabs button[aria-pressed=true]{background:#17695b;color:#fff;border-color:#17695b}
+.sw-ad-checkbox{display:flex;align-items:center;gap:7px;margin:12px 0}
+.sw-ad-dialog .sw-fields{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+@media(max-width:600px){.sw-ad-dialog-overlay{padding:8px}.sw-ad-dialog-body{padding:7px}.sw-ad-dialog .sw-fields{grid-template-columns:1fr}}
+
+/* Compact core AD console: familiar order, original WII iconography and palette. */
+#wii-server-desktop .sw-ad-basic-tools .sw-toolbar{gap:4px;padding:5px 9px;align-items:center}
+#wii-server-desktop .sw-ad-basic-tools .sw-toolbar button{padding:6px;min-width:30px;min-height:30px;width:30px;height:30px;justify-content:center;background:transparent;border-color:transparent}
+#wii-server-desktop .sw-ad-basic-tools .sw-toolbar button span{display:none}
+#wii-server-desktop .sw-ad-basic-tools .sw-toolbar button svg{width:17px;height:17px;flex:0 0 17px}
+#wii-server-desktop .sw-ad-basic-tools .sw-toolbar button:nth-child(4),#wii-server-desktop .sw-ad-basic-tools .sw-toolbar button:nth-child(8),#wii-server-desktop .sw-ad-basic-tools .sw-toolbar button:nth-child(11){margin-right:8px}
+.sw-ad-dense .sw-ad-layout{grid-template-columns:minmax(190px,25%) minmax(0,1fr);gap:5px}
+.sw-ad-dense .sw-ad-tree,.sw-ad-dense .sw-ad-objects{border-radius:3px}
+.sw-ad-dialog-overlay{align-items:center;padding:12px}
+.sw-ad-dialog:has(.sw-ad-object-properties){width:min(740px,100%)}
+.sw-ad-object-properties .sw-ad-prop-tabs{gap:3px;margin:8px 0 12px;align-items:center}
+#wii-server-desktop .sw-ad-object-properties .sw-ad-prop-tabs button{border-radius:4px 4px 0 0;padding:6px 8px;font-size:11px}
+.sw-ad-membership,.sw-ad-primary{margin:12px 0;padding:8px 10px;border:1px solid #c6dcd3;border-radius:5px;min-width:0}
+.sw-ad-membership legend,.sw-ad-primary legend{font-weight:700;font-size:12px;color:#245a4f;padding:0 4px}
+.sw-ad-membership .sw-table{min-height:118px;max-height:210px;overflow:auto}
+.sw-ad-member-choice{display:flex!important;align-items:center;gap:6px!important;margin:0!important;font-size:12px;white-space:normal}
+.sw-ad-member-choice input{width:15px!important;min-width:15px;height:15px;accent-color:#1b7866;flex:none}
+.sw-ad-member-choice svg{width:15px;height:15px;flex:none;color:#448b79}
+.sw-ad-member-actions{display:flex;align-items:end;gap:7px;flex-wrap:wrap}
+.sw-ad-member-actions label{flex:1;min-width:145px;margin:0!important}
+.sw-ad-member-actions select{display:block;width:100%;margin-top:5px}
+.sw-ad-primary>div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sw-ad-primary p,.sw-ad-membership-note{font-size:11px;line-height:1.4;margin:6px 0!important;color:#536f66}
+.sw-ad-inline-feedback:not([hidden]){background:#fff0e3;color:#92441d;border:1px solid #f1c7ad;border-radius:4px;padding:8px;margin:4px 0 9px!important;font-size:12px}
+@container(max-width:520px){.sw-ad-dense .sw-ad-layout{grid-template-columns:1fr}.sw-ad-membership .sw-table{max-height:180px}}

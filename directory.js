@@ -65,11 +65,28 @@ function ensureComputerLayout(d){
   if(!d.objects.some(o=>o.parent===0&&o.name.toLowerCase()===name.toLowerCase()))d.objects.push({id:nextId(),type,name,parent:0,description,directoryClass,systemManaged:true});
  }
  const users=d.objects.find(o=>o.id===1&&o.type==='Container');
- // Store a one-time migration marker on the protected Users container; legacy
- // endpoints preserve object metadata even when serializing the shared data.
- if(users&&!users.directoryLayoutVersion){
-  users.directoryLayoutVersion=1;
-  for(const name of ['Amsterdam','Houston','Tokyo'])if(!d.objects.some(o=>o.parent===0&&o.name.toLowerCase()===name.toLowerCase()))d.objects.push({id:nextId(),type:'OU',name,parent:0,description:'Training site organizational unit'});
+ // Stop adding decorative location OUs. Remove only pristine, empty legacy
+ // seed objects on the one-time migration; preserve modified/populated OUs.
+ if(users&&users.directoryLayoutVersion!==2){
+  if(users.directoryLayoutVersion===1){
+   const seedNames=new Set(['Amsterdam','Houston','Tokyo']);
+   d.objects=d.objects.filter(o=>!(o.type==='OU'&&o.parent===0&&seedNames.has(o.name)&&o.description==='Training site organizational unit'&&Object.keys(o).every(k=>['id','type','name','parent','description'].includes(k))&&!d.objects.some(x=>x.parent===o.id)));
+  }
+  users.directoryLayoutVersion=2;
+  if(d.folder&&!get(d,d.folder))d.folder=0;
+ }
+ // Domain Users is a standard group, not a decorative OU. Represent primary
+ // membership directly on each account and derive group membership by ID.
+ // Preserve existing IDs and learner-created groups when migrating.
+ let domainUsers=d.objects.find(o=>o.type==='Group'&&o.standardGroup==='Domain Users');
+ if(!domainUsers&&!d.objects.some(o=>o.parent===1&&o.name.toLowerCase()==='domain users'||o.account==='domain-users')){
+  domainUsers={id:nextId(),type:'Group',name:'Domain Users',account:'domain-users',parent:1,groupType:'Security',groupScope:'Global',description:'All domain user accounts',members:[],standardGroup:'Domain Users',systemManaged:true};d.objects.push(domainUsers);
+ }
+ if(domainUsers)for(const o of d.objects.filter(x=>x.type==='User')){
+  const current=get(d,o.primaryGroupId);
+  if(!current||current.type!=='Group'||current.groupType!=='Security'||(current.groupScope||'Global')!=='Global')o.primaryGroupId=domainUsers.id;
+  const primary=get(d,o.primaryGroupId);
+  if(primary&&!primary.members?.includes(o.id))primary.members=[...new Set([...(primary.members||[]),o.id])];
  }
  for(const [id,description] of [[1,'Default container for user and group accounts'],[2,'Default container for workstation computer accounts'],[3,'Organizational unit for domain controllers']]){
   const o=d.objects.find(x=>x.id===id);if(o&&!o.description)o.description=description;
@@ -138,12 +155,34 @@ function saveObject(d,type,data,id=null){
  }
  if(type==='User')obj.disabled=data.state==='Disabled';
  if(type==='GPO'){if(!choices[data.setting]?.includes(data.value))throw Error('Choose a valid policy setting and value.');Object.assign(obj,{setting:data.setting,value:data.value,disabled:data.state==='Disabled'})}
- if(type==='Group'){if(!['Security','Distribution'].includes(data.groupType))throw Error('Choose a group type.');Object.assign(obj,{groupType:data.groupType,members:old?.members||[]})}
+ if(type==='Group'){if(old&&d.objects.some(u=>u.type==='User'&&u.primaryGroupId===old.id)&&(data.groupType!=='Security'||(data.groupScope??old.groupScope??'Global')!=='Global'))throw Error('A primary group must remain a global security group.');if(!['Security','Distribution'].includes(data.groupType))throw Error('Choose a group type.');const groupScope=data.groupScope??old?.groupScope??'Global';if(!['Global','Domain Local','Universal'].includes(groupScope))throw Error('Choose a valid group scope.');Object.assign(obj,{groupType:data.groupType,groupScope,members:old?.members||[]})}
  if(old){Object.assign(old,obj);return old}
- const added={id:d.next++,...obj};d.objects.push(added);return added;
+ const added={id:d.next++,...obj};d.objects.push(added);if(type==='User'){const g=d.objects.find(x=>x.standardGroup==='Domain Users');if(g){added.primaryGroupId=g.id;g.members=[...new Set([...(g.members||[]),added.id])]}}return added;
 }
-function deleteObject(d,id){const o=get(d,id);if(!o||protectedObject(o)||o.type==='Computer'&&workstationNames.includes(o.name))throw Error('This lab object is protected.');if(d.objects.some(x=>x.parent===id))throw Error('Move or delete the objects inside this OU first.');d.objects=d.objects.filter(x=>x.id!==id);d.objects.filter(x=>x.type==='Group').forEach(g=>g.members=(g.members||[]).filter(n=>n!==id));if(d.folder===id)d.folder=o.parent;return o}
-function setMember(d,groupId,userId,add){const g=get(d,groupId),u=get(d,userId);if(g?.type!=='Group'||u?.type!=='User'||u.id===4)throw Error('Choose a group and a non-administrator user.');g.members=[...new Set(g.members||[])].filter(x=>x!==u.id);if(add)g.members.push(u.id);return g}
+function updateDirectoryObject(d,id,data,move=false){
+ const o=get(d,id);if(!o||protectedObject(o))throw Error('Choose an editable directory object.');
+ if(move&&o.protectedFromDeletion)throw Error('Remove accidental deletion protection before moving.');
+ const parent=move?Number(data.parent):o.parent;
+ const updated=saveObject(d,o.type,{title:data.name??o.name,parent,account:data.account??o.account,groupType:data.groupType??o.groupType,groupScope:data.groupScope??o.groupScope,state:data.state??(o.disabled?'Disabled':'Enabled'),operatingSystem:data.operatingSystem??o.operatingSystem,description:data.description??o.description,setting:o.setting,value:o.value},o.id);
+ const general=['description','displayName','givenName','initials','surname','office','mail','webPage','street','city','region','postalCode','country','profilePath','logonScript','homeDirectory','telephone','mobile','homePhone','fax','ipPhone','jobTitle','department','company','manager','managedBy'];
+ for(const k of general)if(Object.hasOwn(data,k)){const v=String(data[k]).trim();if(v.length>120)throw Error('Practice property values must be 120 characters or fewer.');updated[k]=v;}
+ if(data.protectionPresent==='1'&&o.type==='OU')updated.protectedFromDeletion=data.protected==='on';
+ return updated;
+}
+function deleteObject(d,id){const o=get(d,id);if(!o||protectedObject(o)||o.type==='Computer'&&workstationNames.includes(o.name))throw Error('This lab object is protected.');if(o.protectedFromDeletion)throw Error('Remove accidental deletion protection in Object properties before deleting.');if(o.type==='Group'&&d.objects.some(u=>u.type==='User'&&u.primaryGroupId===o.id))throw Error('Change the primary group for its members before deleting this group.');if(d.objects.some(x=>x.parent===id))throw Error('Move or delete the objects inside this OU first.');d.objects=d.objects.filter(x=>x.id!==id);d.objects.filter(x=>x.type==='Group').forEach(g=>g.members=(g.members||[]).filter(n=>n!==id));if(d.folder===id)d.folder=o.parent;return o}
+function setMember(d,groupId,userId,add){
+ const g=get(d,groupId),u=get(d,userId);
+ if(g?.type!=='Group'||u?.type!=='User'||u.id===4)throw Error('Choose a group and a non-administrator user.');
+ if(g.systemManaged&&g.standardGroup!=='Domain Users')throw Error('This group is protected.');
+ if(!add&&u.primaryGroupId===g.id)throw Error('A primary group cannot be removed. Set another primary group first.');
+ g.members=[...new Set(g.members||[])].filter(x=>x!==u.id);if(add)g.members.push(u.id);return g;
+}
+function setPrimaryGroup(d,userId,groupId){
+ const u=get(d,userId),g=get(d,groupId);
+ if(u?.type!=='User'||protectedObject(u))throw Error('Choose an editable user.');
+ if(g?.type!=='Group'||g.groupType!=='Security'||(g.groupScope||'Global')!=='Global'||!(g.members||[]).includes(u.id))throw Error('Select a global security group the user already belongs to.');
+ u.primaryGroupId=g.id;return u;
+}
 function accountAction(d,id,action,credential){const o=get(d,id);if(o?.type!=='User'||protectedObject(o))throw Error('Choose an editable lab user.');if(action==='unlock'){o.locked=false;o.failed=0}else if(action==='reset'){if(!credential?.salt||!credential?.digest)throw Error('Set a new fictional practice password first.');o.practiceCredential=credential;o.resetCount=(o.resetCount||0)+1;if(o.resetRequest==='pending')o.resetRequest='resolved'}else if(action==='lock'){o.locked=true;o.failed=3}else throw Error('Unknown account action.');return o}
 async function attemptSignIn(d,account,password){
  const o=user(d,account);if(!o||o.id===4)return {ok:false,message:'Select a fictional employee account.'};
@@ -289,5 +328,5 @@ function mount(el,s,render,say,initialMode="folder"){
  };
  list();
 }
-return {init,ensureComputerLayout,protectedObject,workstationProfiles,workstationOS,serverRole,mount,join,result,settings,saveObject,deleteObject,setMember,accountAction,attemptSignIn,shareRead,syncLab,accountStatus,user,get,allowed,makePracticeCredential,defaultPracticePassword,requestPasswordReset};
+return {init,ensureComputerLayout,protectedObject,workstationProfiles,workstationOS,serverRole,mount,join,result,settings,saveObject,updateDirectoryObject,deleteObject,setMember,setPrimaryGroup,accountAction,attemptSignIn,shareRead,syncLab,accountStatus,user,get,allowed,makePracticeCredential,defaultPracticePassword,requestPasswordReset};
 })();
