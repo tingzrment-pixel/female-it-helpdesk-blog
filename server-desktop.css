@@ -477,3 +477,24 @@
   #wii-server-desktop .sw-ad-dialog-body{padding:5px}
   #wii-server-desktop .sw-ad-dialog-body .sw-fields{grid-template-columns:1fr}
 }
+
+/* Only object properties float above the full-size console.
+   Other administrative operations keep the preceding full-window layout. */
+#wii-server-desktop .sw-ad-property-overlay{align-items:center;justify-content:center;padding:10px;background:rgba(16,58,53,.30)}
+#wii-server-desktop .sw-ad-property-overlay>.sw-ad-property-popup{flex:0 1 auto;width:min(640px,100%);height:auto;max-height:min(520px,100%);min-width:0;padding:0;margin:0;border:1px solid #86b8a8;border-radius:8px;box-shadow:0 12px 32px #0d403a60;background:#eaf4ef}
+#wii-server-desktop .sw-ad-property-popup .sw-ad-dialog-body{flex:0 1 auto;min-height:0;padding:8px;overflow:auto}
+#wii-server-desktop .sw-ad-property-popup .sw-ad-object-properties{padding:8px}
+#wii-server-desktop .sw-ad-property-popup .sw-ad-object-properties>h3{display:none}
+#wii-server-desktop .sw-ad-property-popup .sw-ad-prop-tabs{flex:none;margin:0 0 6px}
+#wii-server-desktop .sw-ad-property-popup .sw-ad-object-properties>form[data-form]{padding:8px}
+#wii-server-desktop .sw-ad-property-popup .sw-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#wii-server-desktop .sw-ad-property-popup .sw-ad-membership .sw-table{max-height:165px;min-height:88px;overflow:auto}
+#wii-server-desktop .sw-ad-property-popup .sw-ad-membership,
+#wii-server-desktop .sw-ad-property-popup .sw-ad-primary{margin:6px 0}
+#wii-server-desktop .sw-ad-property-popup form[data-form]>.sw-buttons{justify-content:flex-end;padding-top:8px}
+#wii-server-desktop .sw-ad-objects tbody tr:has(.sw-object.selected)>td{background:#dcefe5}
+#wii-server-desktop .sw-ad-objects tbody tr{cursor:pointer}
+@container(max-width:520px){
+ #wii-server-desktop .sw-ad-property-overlay{padding:5px}
+ #wii-server-desktop .sw-ad-property-popup .sw-fields{grid-template-columns:1fr}
+}
