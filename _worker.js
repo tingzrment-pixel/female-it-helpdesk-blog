@@ -28,6 +28,7 @@ async function startGuest(req,db,data){
   db.prepare('DELETE FROM guest_sessions WHERE expires_at<=?').bind(ts),
   db.prepare('INSERT INTO guest_sessions(token_hash,created_at,expires_at) VALUES(?,?,?)').bind(await hash(token),ts,ts+GUEST_TTL)
  ]);
+ await logAdminActivity(db,'guest',ts);
  return json(201,{message:'Guest session started.',next:safeNext(data.next),guestRemainingSeconds:GUEST_TTL},guestCookie(token));
 }
 async function session(req,db){const token=readCookie(req);if(!token)return null;return db.prepare('SELECT p.uid FROM auth_sessions s JOIN user_profiles p ON p.uid=s.uid WHERE s.token_hash=? AND s.expires_at>?').bind(await hash(token),now()).first();}
@@ -138,7 +139,8 @@ async function authApi(req,env,url){const db=env.WII_ACCOUNTS;const path=url.pat
   const writes=[db.prepare('INSERT INTO auth_sessions(token_hash,uid,created_at,expires_at) VALUES(?,?,?,?)').bind(await hash(token),user.localId,ts,ts+TTL),db.prepare('UPDATE user_profiles SET last_sign_in=? WHERE uid=?').bind(ts,user.localId)];
   const marker=guestToken(req);if(marker)writes.push(db.prepare('DELETE FROM guest_sessions WHERE token_hash=?').bind(await hash(marker)));
   await db.batch(writes);
-  return json(200,{message:'Signed in.',next:await rememberedScreen(db,user.localId)},cookie(token,TTL));
+  await logAdminActivity(db,'login',ts);
+  return json(200,{message:'Signed in.',next:data.next==='/administration'&&env.WII_ADMIN_UID===user.localId?'/administration':await rememberedScreen(db,user.localId)},cookie(token,TTL));
  }catch(e){if(e.message==='input')return json(400,{message:'Check your email, password and profile fields.'});if(['INVALID_LOGIN_CREDENTIALS','INVALID_PASSWORD','EMAIL_NOT_FOUND','USER_DISABLED','INVALID_EMAIL'].includes(e.code))return json(401,{message:'Unable to sign in with those details.'});if(e.code==='EMAIL_EXISTS')return json(409,{message:'Unable to create account. Try signing in or requesting a password reset.'});if(['TOO_MANY_ATTEMPTS_TRY_LATER','QUOTA_EXCEEDED'].includes(e.code))return json(429,{message:'Please wait before trying again.'});if(e.code==='WEAK_PASSWORD')return json(400,{message:'Choose a stronger password.'});return json(503,{message:'Account service temporarily unavailable. If you already registered, try signing in or resending verification.'});}
 }
 async function gate(req,env){const url=new URL(req.url),p=url.pathname;
@@ -146,6 +148,7 @@ async function gate(req,env){const url=new URL(req.url),p=url.pathname;
  if(PUBLIC_FILES.has(p)&&['GET','HEAD'].includes(req.method))return asset(req,env);
  if(!env.WII_ACCOUNTS||!env.WII_FIREBASE_API_KEY)return json(503,{message:'Account access is temporarily unavailable.'});
  if(!['https://develop.womeninitsupport.pages.dev','https://womeninitsupport.pages.dev'].includes(url.origin))return json(403,{message:'Use the official Women in IT website address.'});
+ if(p==='/administration'||p==='/administration/'||p==='/administration.html')return adminDashboard(req,env,url);
  if(p.startsWith('/auth/'))return authApi(req,env,url);
  if(!['GET','HEAD'].includes(req.method))return json(405,{message:'Method not allowed.'});
  if(/(?:^|\/)(?:\.|_|node_modules)(?:[^/]*)(?:\/|$)/.test(p))return json(404,{message:'Not found.'});
@@ -182,9 +185,7 @@ async function report(request,db,ownerHash){
  if(!key||key.length!==64)return reply(403,'Private report. Use the owner launcher.')
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key))
  if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')!==ownerHash)return reply(403,'Access denied.')
- await init(db)
- const groups=await db.batch([7,30,90].map(days=>db.prepare("SELECT metric,label,sum(n) AS n FROM totals WHERE day>=date('now',?) GROUP BY metric,label ORDER BY n DESC,label").bind('-'+(days-1)+' days')))
- return new Response(render(groups),{headers:{...headers,'Content-Type':'text/html; charset=utf-8'}})
+ return redirect('/administration')
 }
 export default {async fetch(request,env){
  const {pathname,origin:site}=new URL(request.url)
@@ -213,24 +214,108 @@ export default {async fetch(request,env){
  }catch{return reply(503,'Report temporarily unavailable.')}
 }}
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-function render(groups){
- const names=new Intl.DisplayNames(['en'],{type:'region'})
- const panels=groups.map(({results},i)=>{
- const rows=k=>results.filter(x=>x.metric===k)
- const sum=k=>rows(k).reduce((a,x)=>a+x.n,0)
- function chart(k,title,desc){
- const total=sum(k)
- return '<article><h2>'+title+'</h2><p>'+desc+'</p>'+ (rows(k).map(({label,n})=>{
- const share=n/total*100
- return '<div class="line"><span>'+esc(k==='country'&&label.length===2?names.of(label):label)+'</span><strong>'+n+' · '+share.toFixed(1)+'%</strong></div><div class="track"><div style="width:'+share+'%"></div></div>'
- }).join('')||'<p class="empty">No data for this period yet.</p>')+'</article>'
+// One private dashboard, generated server-side. No personal data in static assets.
+// WII_ADMIN_UID must be the owner's verified Firebase UID, configured server-side.
+const ADMIN_VIEWS=['overview','audience','users','logins','guests','demographics','tools','feedback','reports','settings'];
+const ADMIN_LABELS=['Overview','Audience Analytics','Registered Users','Login Activity','Guest Access','Demographics','Tool Usage','Feedback','Reports','Settings'];
+const adminHeaders={...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"};
+const adminHTML=(html,status=200)=>new Response(html,{status,headers:adminHeaders});
+const adminDay=ts=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ts*1000)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;};
+const adminDate=ts=>ts?new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',dateStyle:'medium',timeStyle:'short'}).format(new Date(ts*1000)):'—';
+const adminNum=n=>n==null?'—':Number(n).toLocaleString('en-CA');
+async function logAdminActivity(db,kind,ts){
+ // Best-effort aggregate counters only, never retain identity, addresses or session tokens.
+ try{
+  await db.prepare('CREATE TABLE IF NOT EXISTS admin_activity_daily (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(day,kind))').run();
+  await db.prepare('INSERT INTO admin_activity_daily(day,kind,n) VALUES(?,?,1) ON CONFLICT(day,kind) DO UPDATE SET n=n+1').bind(adminDay(ts),kind).run();
+ }catch{/* A reporting failure must not stop registration, sign-in or the guest trial. */}
+}
+const adminRows=async(db,query,...args)=>(await db.prepare(query).bind(...args).all()).results||[];
+const adminTableExists=async(db,name)=>!!(await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?").bind(name).first());
+const adminCount=async(db,query,...args)=>Number((await db.prepare(query).bind(...args).first())?.n||0);
+function adminLink(view,days,page=0){return '/administration?view='+view+'&amp;days='+days+(page?'&amp;page='+page:'');}
+function adminTile(label,value,detail=''){return '<div class="metric"><div>'+esc(label)+'</div><strong>'+esc(adminNum(value))+'</strong>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</div>';}
+function adminTable(labels,rows,empty='No records yet.'){
+ return '<div class="table-scroll"><table><thead><tr>'+labels.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x??'—')+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+labels.length+'">'+esc(empty)+'</td></tr>')+'</tbody></table></div>';
+}
+function adminBars(rows,empty='No data for this period.'){
+ const max=Math.max(1,...rows.map(r=>Number(r.n)));
+ return rows.length?rows.map(r=>'<div class="bar-label"><span>'+esc(r.label)+'</span><b>'+adminNum(r.n)+'</b></div><div class="track"><i style="width:'+Math.min(100,Math.max(0,Number(r.n)/max*100))+'%"></i></div>').join(''):'<p class="muted">'+esc(empty)+'</p>';
+}
+function adminChart(raw,days){
+ const byDay=new Map(raw.map(r=>[r.day,Number(r.n)]));
+ const end=new Date();end.setUTCHours(0,0,0,0);
+ const data=Array.from({length:days},(_,i)=>{const d=new Date(end);d.setUTCDate(d.getUTCDate()-(days-1-i));const day=d.toISOString().slice(0,10);return {day,n:byDay.get(day)||0};});
+ if(!raw.length)return '<p class="muted">No recorded page views in this period.</p>';
+ const max=Math.max(1,...data.map(x=>x.n)),w=760,h=200;
+ const coords=data.map((x,i)=>[38+i*(w-58)/Math.max(1,days-1),h-23-x.n/max*(h-42)]);
+ const points=coords.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ');
+ return '<svg class="traffic" role="img" aria-label="Daily recorded page views, '+days+' days" viewBox="0 0 '+w+' '+h+'">'+[0,.25,.5,.75,1].map(i=>'<line x1="38" x2="740" y1="'+(h-23-i*(h-42))+'" y2="'+(h-23-i*(h-42))+'" stroke="#d6e6df"/><text x="2" y="'+(h-19-i*(h-42))+'">'+Math.round(max*i)+'</text>').join('')+'<polygon points="38,177 '+points+' 740,177" fill="#cfeadf"/><polyline points="'+points+'" fill="none" stroke="#2d8d79" stroke-width="3" stroke-linejoin="round"/></svg><div class="chart-label"><span>'+data[0].day+'</span><span>'+data.at(-1).day+'</span></div>';
+}
+function adminPanel(title,content,desc=''){return '<section><h2>'+esc(title)+'</h2>'+(desc?'<p class="muted">'+esc(desc)+'</p>':'')+content+'</section>';}
+const ADMIN_ICONS=['▦','▥','♙','↪','◷','◎','▣','▤','⇩','⚙'];
+function adminLayout(view,days,body){
+ const nav=ADMIN_VIEWS.map((v,i)=>'<a href="'+adminLink(v,days)+'"'+(view===v?' aria-current="page"':'')+'><span aria-hidden="true">'+ADMIN_ICONS[i]+'</span>'+ADMIN_LABELS[i]+'</a>').join('');
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WII Administration Dashboard</title><style>'+
+ '*{box-sizing:border-box}body{margin:0;background:#f1f7f4;color:#153e38;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 24px;background:#fff;border-bottom:1px solid #cbded5}header strong{font-size:19px}header small{display:block;color:#48736a}.owner{background:#d9eee5;padding:7px 12px;border-radius:24px;color:#16574c;font-size:13px;font-weight:600}.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;max-width:1500px;margin:auto;padding:20px;align-items:stretch}nav{background:#153c37;color:#fff;border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:8px}nav a{color:#f8fffc;text-decoration:none;padding:12px 10px;border-radius:7px;display:flex;gap:12px;align-items:center;font-weight:500}nav a span{width:19px;text-align:center;color:#b4e5d6;font-size:20px;line-height:1}nav a:hover,nav a[aria-current]{background:#307d70}main{min-width:0;display:flex;flex-direction:column;gap:14px}h1{font-size:26px;line-height:1.2;margin:4px 0}h2{font-size:19px;margin:0 0 12px}p{margin:5px 0 12px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.periods{display:flex;gap:5px;flex-wrap:wrap}.periods a,.action{border:1px solid #a7cfc1;text-decoration:none;color:#1d6459;border-radius:6px;padding:7px 10px;background:#fff;font-weight:600}.periods [aria-current]{background:#2e796b;color:white}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#dcefe6;border-radius:10px;padding:14px 16px;color:#285e54;min-height:98px}.metric strong{display:block;color:#153e38;font-size:34px;line-height:1.3;margin:10px 0 0}.metric small{font-size:12px;display:block}section{background:white;border:1px solid #c3dcd1;border-radius:10px;padding:18px;min-width:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.muted,footer{color:#56756e;font-size:13px}.traffic{width:100%;max-height:275px;display:block}.traffic text{font-size:11px;fill:#52786d}.chart-label,.bar-label{display:flex;justify-content:space-between;gap:12px;font-size:13px}.track{height:8px;background:#e5f0eb;border-radius:10px;margin:5px 0 13px;overflow:hidden}.track i{height:100%;display:block;background:#3b9380;border-radius:10px}.table-scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th,td{padding:10px;border-bottom:1px solid #e1ebe5;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}th{background:#e9f4ef;font-weight:600}a{color:#166b60}a:focus-visible{outline:3px solid #edaf6b;outline-offset:2px}.pagination{display:flex;gap:12px;align-items:center;margin-top:12px}footer{text-align:center;padding:10px 20px 18px}.alert{border:1px solid #c2dbd1;background:#fff;padding:12px;border-radius:8px}@media(max-width:850px){.shell{grid-template-columns:180px minmax(0,1fr);padding:12px;gap:12px}.grid{grid-template-columns:1fr}nav{padding:8px}nav a{font-size:13px;padding:9px 6px}}@media(max-width:560px){header{padding:12px}.shell{grid-template-columns:1fr}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}nav a{padding:7px 5px}.metric{padding:10px}.metric strong{font-size:27px}section{padding:12px}h1{font-size:23px}}'+
+ '</style></head><body><header><div><strong>WII Administration Dashboard</strong><small>Women In IT · Owner workspace</small></div><span class="owner">Private · Owner access</span></header><div class="shell"><nav aria-label="Administration">'+nav+'</nav><main><div class="top"><h1>'+esc(view==='overview'?'Website Overview':ADMIN_LABELS[ADMIN_VIEWS.indexOf(view)])+'</h1><div class="periods">'+[7,30,90].map(d=>'<a href="'+adminLink(view,d)+'"'+(days===d?' aria-current="true"':'')+'>'+d+' days</a>').join('')+'</div></div>'+body+'</main></div><footer>© 2026 Women In IT. All rights reserved. - Created by Julieper Maquiso</footer></body></html>';
+}
+async function adminDashboard(req,env,url){
+ if(!['GET','HEAD'].includes(req.method))return json(405,{message:'Method not allowed.'});
+ const uid=typeof env.WII_ADMIN_UID==='string'?env.WII_ADMIN_UID:'';
+ if(!uid||uid.length>128||uid!==uid.trim())return json(503,{message:'Administration is not configured.'});
+ const db=env.WII_ACCOUNTS,active=await session(req,db);
+ if(!active)return redirect('/account?next=%2Fadministration');
+ if(active.uid!==uid)return json(403,{message:'Access restricted to the website owner.'});
+ if(req.method==='HEAD')return new Response(null,{headers:adminHeaders});
+ const view=ADMIN_VIEWS.includes(url.searchParams.get('view'))?url.searchParams.get('view'):'overview';
+ const days=[7,30,90].includes(Number(url.searchParams.get('days')))?Number(url.searchParams.get('days')):7;
+ const page=Math.min(100000,Math.max(0,Math.floor(Number(url.searchParams.get('page'))||0)));
+ const today=adminDay(now()),midnight=(t=>{let lo=t-36*3600,hi=t;while(lo<hi){const m=Math.floor((lo+hi)/2);if(adminDay(m)<today)lo=m+1;else hi=m;}return lo;})(now());
+ const periodStartDay=new Date(Date.parse(today+'T00:00:00Z')-(days-1)*86400000).toISOString().slice(0,10);
+ const registered=await adminCount(db,'SELECT count(*) n FROM user_profiles');
+ const newAccounts=await adminCount(db,'SELECT count(*) n FROM user_profiles WHERE created_at>=?',now()-days*86400);
+ const todayAccounts=await adminCount(db,'SELECT count(*) n FROM user_profiles WHERE last_sign_in>=?',midnight);
+ const activeGuests=await adminTableExists(db,'guest_sessions')?await adminCount(db,'SELECT count(*) n FROM guest_sessions WHERE expires_at>?',now()):0;
+ const activity=await adminTableExists(db,'admin_activity_daily')?await adminRows(db,'SELECT day,kind,n FROM admin_activity_daily WHERE day>=? ORDER BY day DESC',periodStartDay):[];
+ const activityTotal=k=>activity.filter(r=>r.kind===k).reduce((n,r)=>n+Number(r.n),0);
+ const firstActivity=await adminTableExists(db,'admin_activity_daily')?(await db.prepare('SELECT min(day) AS day FROM admin_activity_daily').first())?.day:null;
+ const eventToday=activity.find(r=>r.day===today&&r.kind==='login')?.n??(firstActivity&&firstActivity<today?0:null);
+ const audience=env.AUDIENCE;let groups=[],traffic=[],audienceAvailable=false;
+ if(audience){try{await init(audience);groups=await adminRows(audience,"SELECT metric,label,sum(n) n FROM totals WHERE day>=date('now',?) GROUP BY metric,label ORDER BY n DESC,label",'-'+(days-1)+' days');traffic=await adminRows(audience,"SELECT day,sum(n) n FROM totals WHERE metric='page' AND day>=date('now',?) GROUP BY day ORDER BY day",'-'+(days-1)+' days');audienceAvailable=true;}catch{/* Display unavailable, never fake zeros. */}}
+ const rows=k=>groups.filter(r=>r.metric===k),sum=k=>audienceAvailable?rows(k).reduce((n,r)=>n+Number(r.n),0):null;
+ const missing=audienceAvailable?'':'<p class="alert">Audience database unavailable. Existing traffic data could not be loaded.</p>';
+ const identity=await adminTableExists(db,'user_identity');
+ const pager=(total)=>'<div class="pagination">'+(page?'<a class="action" href="'+adminLink(view,days,page-1)+'">Previous</a>':'')+'<span>Page '+(page+1)+'</span>'+(total>(page+1)*100?'<a class="action" href="'+adminLink(view,days,page+1)+'">Next</a>':'')+'</div>';
+ const src=adminPanel('Traffic sources',adminBars(rows('source')),'Entries from external or unknown referrers; not unique visitors.');
+ const rolesPanel=adminPanel('Audience survey',adminBars(rows('role')),'Voluntary anonymous answers.');
+ const chart=adminPanel('Website traffic',adminChart(traffic,days),'Recorded page views · UTC dates.');
+ const coverage=firstActivity?'Event counters began recording on '+firstActivity+' (Toronto time); older login and guest events cannot be recovered.':'No new activity events have been recorded since this feature was enabled. Older events cannot be recovered.';
+ const profileJoin=identity?" LEFT JOIN user_identity i ON p.uid=i.uid":'';
+ let body='';
+ if(view==='overview')body='<div class="metrics">'+adminTile('Unique visitors',null,'Not measured by existing site counters')+adminTile('Registered users',registered,'Saved website profiles')+adminTile("Today's logins",eventToday,'Recorded successful sign-in events')+adminTile('Guest sessions',activeGuests,'Currently active')+'</div>'+missing+chart+'<div class="grid">'+adminPanel('Recent activity',adminTable(['Measure','Count'],[['New profiles · rolling '+days+' days',adminNum(newAccounts)],['Distinct accounts signed in today',adminNum(todayAccounts)],['Page views · selected period',adminNum(sum('page'))],['Guest starts · recorded period',firstActivity?adminNum(activityTotal('guest')):'—']]))+src+'</div><p class="muted">'+esc(coverage)+'</p>';
+ if(view==='audience')body=missing+'<div class="metrics">'+adminTile('Estimated visits',sum('source'),'Entries, not unique people')+adminTile('Page views',sum('page'))+adminTile('Survey responses',sum('role'))+adminTile('Unique visitors',null,'Not measured')+'</div>'+chart+'<div class="grid">'+src+rolesPanel+'</div>';
+ if(view==='users'){
+  const data=await adminRows(db,'SELECT '+(identity?"i.full_name,i.email,COALESCE(NULLIF(i.country_of_origin,\'\'),p.country) country":"\'\' full_name,\'\' email,p.country")+',p.job_title,p.created_at,p.last_sign_in FROM user_profiles p'+profileJoin+' ORDER BY p.created_at DESC,p.uid LIMIT 100 OFFSET ?',page*100);
+  body='<div class="metrics">'+adminTile('Registered profiles',registered)+adminTile('New profiles',newAccounts,'Rolling '+days+' days')+'</div>'+adminPanel('Registered users',adminTable(['Name','Email','Job title','Country','Registered','Latest sign-in'],data.map(r=>[r.full_name||'—',r.email||'—',r.job_title,r.country,adminDate(r.created_at),adminDate(r.last_sign_in)]))+pager(registered),'Stored website profiles, including users who have not completed email verification. Dates in Toronto time. Firebase-only accounts may not appear.');
  }
- return '<section id="s'+i+'"><div class="tiles">'+[['source','Estimated visits'],['page','Page views'],['role','Survey answers']].map(([k,label])=>'<div>'+label+'<b>'+sum(k).toLocaleString('en')+'</b></div>').join('')+'</div><div class="grid">'+chart('role','Who answered','Share of voluntary responses. The sample may not represent all visitors.')+chart('source','Where visits started','External referrals and direct entries. Some apps hide the referrer.')+chart('country','Countries','Share of page views by approximate country.')+chart('page','Most viewed pages','Share of page loads, including repeat views.')+'</div></section>'
- }).join('')
- return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Audience · Women in IT</title>
- <style>body{margin:32px auto;width:min(92%,1060px);font:16px/1.45 system-ui;color:#1c3033;background:#faf8f4}h1{margin:6px 0;font-size:clamp(26px,4vw,40px)}small,a,strong{color:#0a6a5e}small{font-weight:700;letter-spacing:1px}h2{font-size:20px;margin:0}p{font-size:14px;color:#4b636a;margin:6px 0 18px}section{display:none}input{position:absolute;opacity:0}label{cursor:pointer;display:inline-block;background:#e3efea;padding:9px 15px;border-radius:10px;margin:0 3px 6px 0}input:focus-visible+label{outline:3px solid orange}input:checked+label{color:white;background:#106c61}#d0:checked~#s0,#d1:checked~#s1,#d2:checked~#s2{display:block}.grid,.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:15px 0}.tiles{grid-template-columns:repeat(3,1fr)}article,.tiles div{padding:22px;background:white;border:1px solid #cfdfdb;border-radius:16px}.tiles div{background:#143e3c;color:white}b{display:block;font-size:30px;color:#a8ebd7}.line{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.track{background:#eaf3ef;margin:5px 0 14px}.track div{height:7px;background:#188377;border-radius:6px}.empty{padding:18px;background:#f4f8f6}@media(max-width:660px){.grid{grid-template-columns:1fr}.tiles div{padding:10px;font-size:13px}b{font-size:22px}}</style>
- <small>WOMEN IN IT · PRIVATE REPORT</small><h1>Website audience</h1><p>Updated ${new Date().toISOString().slice(0,16).replace('T',' ')} UTC · Periods include today. Reopen the private file to refresh.</p>
- <input type="radio" id="d0" name="days" checked><label for="d0">7 days</label><input type="radio" name="days" id="d1"><label for="d1">30 days</label><input type="radio" name="days" id="d2"><label for="d2">90 days</label>
- ${panels}<p>Visits count entries without an internal referrer, excluding reloads. One person can visit several times. These site counters start at deployment and may differ from Cloudflare due to filters, blocked scripts, automated traffic or testing. Survey totals are kept separately from traffic.</p>
- <a rel="noreferrer" href="https://dash.cloudflare.com/">Compare with Cloudflare Web Analytics ↗</a></html>`
+ if(view==='logins')body='<div class="metrics">'+adminTile('Accounts signed in today',todayAccounts,'Distinct saved profiles')+adminTile('Recorded login events',firstActivity?activityTotal('login'):null,'Selected period; not historical')+'</div>'+adminPanel('Daily login activity',adminTable(['Toronto date','Successful sign-ins'],activity.filter(r=>r.kind==='login').map(r=>[r.day,r.n])),coverage);
+ if(view==='guests')body='<div class="metrics">'+adminTile('Active guest sessions',activeGuests)+adminTile('Recorded guest starts',firstActivity?activityTotal('guest'):null,'Selected period')+'</div>'+adminPanel('Guest starts',adminTable(['Toronto date','Sessions started'],activity.filter(r=>r.kind==='guest').map(r=>[r.day,r.n])),coverage+' Guest access remains limited to 30 minutes.');
+ if(view==='demographics'){
+  const countries=await adminRows(db,'SELECT '+(identity?"COALESCE(NULLIF(i.country_of_origin,\'\'),NULLIF(p.country,\'\'),\'Not provided\')":"COALESCE(NULLIF(p.country,\'\'),\'Not provided\')")+' label,count(*) n FROM user_profiles p'+profileJoin+' GROUP BY 1 ORDER BY n DESC LIMIT 100');
+  body='<div class="grid">'+adminPanel('Registered country of origin',adminBars(countries),'Self-reported profile information.')+adminPanel('Visitor geography',adminBars(rows('country')),'Approximate country of recorded page views.')+'</div>'+rolesPanel+missing;
+ }
+ if(view==='tools')body=missing+adminPanel('Most viewed pages',adminBars(rows('page')),'Page loads from the existing analytics system, not completed exercises or time spent.');
+ if(view==='feedback'){
+  const has=await adminTableExists(db,'ticket_feedback'),total=has?await adminCount(db,'SELECT count(*) n FROM ticket_feedback'):0;
+  const data=has?await adminRows(db,'SELECT kind,subject,message,created_at FROM ticket_feedback ORDER BY created_at DESC LIMIT 100 OFFSET ?',page*100):[];
+  body=adminPanel('Help Center feedback',adminTable(['Type','Subject','Message','Received'],data.map(r=>[r.kind,r.subject,r.message,adminDate(r.created_at)]))+pager(total),'Read-only · '+total+' messages. Sender identifiers are not displayed.');
+ }
+ if(view==='reports')body=adminPanel('Download summary','<p>Download aggregate audience, profile and recorded activity statistics. No names, emails or session tokens are included.</p><a class="action" href="/administration?view=reports&amp;days='+days+'&amp;download=1">Download CSV report</a>')+missing;
+ if(view==='settings')body=adminPanel('Access & data',adminTable(['Setting','Status'],[['Owner authorization','Verified website session matched to configured Firebase UID'],['Audience database',audienceAvailable?'Connected':'Unavailable'],['Profile database','Connected'],['Reporting timezone','Toronto for login and guest dates; UTC for existing audience counts'],['Access','Read-only'],['Event coverage',coverage]]));
+ if(view==='reports'&&url.searchParams.get('download')==='1'){
+  const records=[['Metric','Value'],['Period (days)',days],['Saved profiles',registered],['New profiles (rolling period)',newAccounts],['Distinct accounts signed in today',todayAccounts],['Active guests',activeGuests],['Recorded login events',firstActivity?activityTotal('login'):'Unavailable'],['Recorded guest starts',firstActivity?activityTotal('guest'):'Unavailable'],['Estimated visits',sum('source')??'Unavailable'],['Page views',sum('page')??'Unavailable'],['Unique visitors','Not measured']];
+  return new Response(records.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n'),{headers:{...headers,'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="WII-Administration-Report.csv"'}});
+ }
+ return adminHTML(adminLayout(view,days,body));
 }
