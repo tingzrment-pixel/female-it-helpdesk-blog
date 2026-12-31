@@ -28,31 +28,29 @@ nav svg{width:20px;height:20px}
 h1{font-size:clamp(34px,4vw,54px);color:var(--ink);line-height:1.12;letter-spacing:-.035em;margin:14px 0 18px}
 h1 em{color:#1d7269}
 .intro p{color:var(--muted);font-size:15px;margin:0;max-width:75ch}
-.practice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
-.practice-card,.automation-panel{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:22px;color:var(--ink);box-shadow:0 2px 5px #173e3907;transition:box-shadow .18s,border-color .18s}
+.practice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start;margin:0 0 36px}
+.practice-card{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:16px;color:var(--ink);box-shadow:0 2px 5px #173e3907;transition:box-shadow .18s,border-color .18s}
 .practice-card:hover,.practice-card[open]{border-color:#a8c5bc;box-shadow:0 9px 22px #173e3914}
 .practice-card summary{display:block;list-style:none;cursor:pointer;border-radius:5px}
 .practice-card summary::-webkit-details-marker{display:none}
-.practice-art{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1.56;background:var(--wash);border-radius:7px;overflow:hidden;container-type:inline-size}
+.practice-art{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1.7;background:var(--wash);border-radius:7px;overflow:hidden;container-type:inline-size}
 .practice-art svg{display:block;width:100%;height:100%;object-fit:contain}
-.practice-title{display:block;text-align:center;font-size:clamp(15px,1.45vw,20px);line-height:1.25;font-weight:700;letter-spacing:-.02em;text-transform:uppercase;padding:22px 0 19px;border-bottom:1px solid var(--line)}
-.practice-toggle{display:flex;justify-content:center;align-items:center;min-height:42px;color:#426c63}
+.practice-title{display:grid;place-items:center;text-align:center;font-size:clamp(14px,1.2vw,17px);line-height:1.25;font-weight:700;letter-spacing:-.02em;text-transform:uppercase;min-height:66px;padding:10px 0;border-bottom:1px solid var(--line)}
+.practice-toggle{display:flex;justify-content:center;align-items:center;min-height:30px;color:#426c63}
 .practice-toggle::after{content:"";width:9px;height:9px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .18s}
-.practice-card[open] .practice-toggle{min-height:22px}
+.practice-card[open] .practice-toggle{min-height:30px}
 .practice-card[open] .practice-toggle::after{transform:rotate(225deg) translate(-2px,-2px)}
-.practice-card[open] .practice-title{padding-bottom:18px}
-.practice-detail{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:4px}
-.practice-detail p,.automation-content p{font-size:14px;font-weight:400;line-height:1.55;color:var(--muted);margin:0}
+
+.practice-detail{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:2px}
+.practice-detail p{font-size:14px;font-weight:400;line-height:1.55;color:var(--muted);margin:0}
 .practice-detail p{align-self:stretch}
 .practice-action{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 17px;background:#173e39;color:white;line-height:1.35;border:1px solid #173e39;border-radius:999px;font-size:13px;font-weight:650;text-align:center}
 .practice-action:hover{background:#127569;border-color:#127569;color:white}
-.automation-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,32%);gap:24px;align-items:center;margin:20px 0 56px}
-.automation-content{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.terminal-mark{width:46px;height:42px;border-radius:6px;background:linear-gradient(#4b8278 0 23%,#173e39 23%);display:grid;place-items:center;color:#fff;font:700 22px/1 ui-monospace,monospace}
-.automation-content h2{font-size:clamp(17px,1.65vw,22px);text-transform:uppercase;letter-spacing:-.015em;line-height:1.25;margin:5px 0}
-.automation-links{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin-top:5px}
-.study-link{font-size:13px;text-decoration:underline;text-underline-offset:3px}
-.automation-panel .practice-art{aspect-ratio:1.95}
+.automation-links{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.study-link{font-size:13px;text-align:center;text-decoration:underline;text-underline-offset:3px}
+.practice-grid .practice-art .mc-practice-art{min-height:0;aspect-ratio:auto;height:100%;gap:6px}
+.practice-grid .mc-practice-phone{width:clamp(36px,19cqw,64px);height:clamp(36px,19cqw,64px);font-size:clamp(20px,10cqw,34px)}
+.practice-grid .mc-practice-wave{font-size:clamp(10px,5cqw,17px);letter-spacing:2px}
 .vm-art{width:86%;max-width:335px;background:#fff;border:1px solid #b1c9bf;border-radius:6px;overflow:hidden;box-shadow:0 5px 11px #173e3914;color:var(--ink);font-size:3.4cqw;line-height:1.5}
 .vm-head{display:block;background:#17665d;color:#fff;padding:3% 4%;font-weight:700}
 .vm-body{display:grid;grid-template-columns:28% 1fr;gap:3%;padding:4%}
@@ -80,8 +78,8 @@ h1 em{color:#1d7269}
 .os-dot{position:absolute;z-index:5;display:grid;place-items:center;width:11.7%;aspect-ratio:1;background:#fff;border:1px solid #b8cbc4;border-radius:50%;font-size:3cqw;font-weight:800;color:#173e39;box-shadow:0 2px 4px #173e3920}
 .os-mac{top:8%;left:63%}.os-win{top:72%;left:38%;color:#176b9e}.os-linux{top:74%;right:4%;color:#394f45}
 footer{background:#173e39;color:#b9d2ca;text-align:center;padding-block:22px;font-size:12px}
-@media(max-width:900px){.practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.practice-card,.automation-panel{padding:18px}.intro{padding:42px 0 36px}.practice-title{font-size:18px}.automation-panel{grid-template-columns:minmax(0,1fr) minmax(0,35%)}}
-@media(max-width:560px){body{background:linear-gradient(#fff 0 340px,#edf2f0 340px)}body>nav{padding-block:10px;justify-content:center!important}.brand{margin-inline:auto}.intro{padding:30px 0 25px}.intro p{font-size:14px}.practice-grid{grid-template-columns:1fr;gap:14px}.practice-card,.automation-panel{padding:15px}.practice-title{padding:15px 0 13px}.practice-toggle{min-height:34px}.practice-card[open] .practice-title{padding-bottom:13px}.automation-panel{grid-template-columns:1fr;gap:18px;margin:14px 0 34px}.automation-panel .practice-art{grid-row:1}.practice-detail p{font-size:15px}}
+@media(max-width:1050px){.practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.practice-card{padding:16px}.intro{padding:42px 0 36px}.practice-title{font-size:16px}}
+@media(max-width:560px){body{background:linear-gradient(#fff 0 340px,#edf2f0 340px)}body>nav{padding-block:10px;justify-content:center!important}.brand{margin-inline:auto}.intro{padding:30px 0 25px}.intro p{font-size:14px}.practice-grid{grid-template-columns:1fr;gap:12px;margin-bottom:24px}.practice-card{padding:14px}.practice-title{min-height:48px;padding:10px 0}.practice-toggle{min-height:28px}.practice-card[open] .practice-toggle{min-height:28px}}
 @media(prefers-reduced-motion:reduce){.practice-card,.practice-toggle::after{transition:none}}
 </style>
 <script>
@@ -206,7 +204,7 @@ footer{background:#173e39;color:#b9d2ca;text-align:center;padding-block:22px;fon
 <a class="practice-action" href="/virtualization">Open Virtual Tool &rarr;</a>
 </div>
 </details>
-<details class="practice-card" name="practice-module" open>
+<details class="practice-card" name="practice-module">
 <summary>
 <span class="practice-art client-art" aria-hidden="true"><span class="mini-machine mac"><span class="mini-title"><span class="mini-dots">•••</span></span><span class="mini-app"><span class="mini-side"></span><span class="mini-lines"></span></span></span><span class="mini-machine windows"><span class="mini-title"><span class="mini-dots">•••</span></span><span class="mini-app"><span class="mini-side"></span><span class="mini-lines"></span></span></span><span class="mini-machine linux"><span class="mini-title"><span class="mini-dots">•••</span></span><span class="mini-app"><span class="mini-side"></span><span class="mini-lines"></span></span></span><span class="os-dot os-mac">mac</span><span class="os-dot os-win">WIN</span><span class="os-dot os-linux">LNX</span></span>
 <span class="practice-title">Workstation</span>
@@ -300,17 +298,8 @@ footer{background:#173e39;color:#b9d2ca;text-align:center;padding-block:22px;fon
 <a class="practice-action" href="/reference">Browse knowledge base &rarr;</a>
 </div>
 </details>
-</div>
-<section class="automation-panel" aria-labelledby="automation-title">
-<div class="automation-content">
-<span class="terminal-mark" aria-hidden="true">&gt;_</span>
-<h2 id="automation-title">PowerShell &amp; Automation Lab</h2>
-<p>Practise PowerShell commands, review automation scripts and explore sample troubleshooting output.</p>
-<div class="automation-links">
-<a class="practice-action" href="/powershell/">Launch PowerShell Lab &rarr;</a>
-<a class="study-link" href="/tools">Study guide &amp; tools &rarr;</a>
-</div>
-</div>
+<details class="practice-card" name="practice-module">
+<summary>
 <span class="practice-art" aria-hidden="true">
 <svg viewBox="0 0 400 208" aria-hidden="true">
  <rect width="400" height="208" fill="#e5f0e9"/>
@@ -338,7 +327,18 @@ footer{background:#173e39;color:#b9d2ca;text-align:center;padding-block:22px;fon
  </g>
 </svg>
 </span>
-</section>
+<span class="practice-title">PowerShell &amp; Automation Lab</span>
+<span class="practice-toggle" aria-hidden="true"></span>
+</summary>
+<div class="practice-detail">
+<p>Practise PowerShell commands, review automation scripts and explore sample troubleshooting output.</p>
+<div class="automation-links">
+<a class="practice-action" href="/powershell/">Launch PowerShell Lab &rarr;</a>
+<a class="study-link" href="/tools">Study guide &amp; tools &rarr;</a>
+</div>
+</div>
+</details>
+</div>
 </main>
 <div class="wii-page-end">
 <footer class="wii-page-copyright"><span class="wii-footer-copyright">&copy; 2026 Women in IT Support. All rights reserved.</span> <span class="wii-creator-credit">- Created by Julieper Maquiso</span></footer>
