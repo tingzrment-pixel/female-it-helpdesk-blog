@@ -6,7 +6,23 @@ const status=t=>$('status').textContent=t, el=(tag,text,cls)=>{const n=document.
 const active=()=>!!call&&!call.ended;
 function fillTools(id){Object.entries(M.tools).forEach(([key,v])=>{let o=el('option',v[0]);o.value=key;$(id).append(o);});}fillTools('lab-tool');fillTools('custom-tool');
 function lab(tool){if(!Object.hasOwn(M.tools,tool))tool='server';$('lab-tool').value=tool;const src=M.tools[tool][1];if($('lab-frame').getAttribute('src')!==src)$('lab-frame').src=src;$('open-separate').href=src.replace(/[?&]mockCallsEmbed=1/,'').replace('?&','?');}
-$('lab-tool').onchange=()=>lab($('lab-tool').value);$('open-ticket').onclick=()=>lab('ticketing');
+// Keep the embedded practice area free of duplicate global navigation/footer,
+ // including when a same-origin tool navigates to another page within the iframe.
+ $('lab-frame').addEventListener('load',()=>{
+  try{
+   const doc=$('lab-frame').contentDocument;
+   if(!doc||doc.location.origin!==location.origin||!doc.body)return;
+   doc.documentElement.classList.add('wii-mock-embed');
+   doc.body.setAttribute('data-wii-no-resume','');
+   if(!doc.getElementById('wii-embedded-chrome')){
+    const sheet=doc.createElement('style');
+    sheet.id='wii-embedded-chrome';
+    sheet.textContent='html.wii-mock-embed body>nav,html.wii-mock-embed body>footer,html.wii-mock-embed .wii-page-end,html.wii-mock-embed .wii-mock-entry{display:none!important}';
+    doc.head.append(sheet);
+   }
+  }catch{/* External content is not modified. */}
+ });
+ $('lab-tool').onchange=()=>lab($('lab-tool').value);$('open-ticket').onclick=()=>lab('ticketing');
 $('expand').onclick=()=>{const expanded=$('workspace').classList.toggle('expanded');$('expand').textContent=expanded?'Restore layout':'Expand lab';$('expand').setAttribute('aria-expanded',String(expanded));};
 function renderScenarios(){const list=$('scenario-list');list.replaceChildren();for(const s of [...M.scenarios,...custom].filter(s=>filter==='All'||s.tier===filter)){const b=el('button',undefined,'scenario');b.type='button';b.setAttribute('aria-pressed',String(selected?.id===s.id));b.disabled=active();b.append(el('strong',s.title),el('small',s.tier+' · '+M.tools[s.tool]?.[0]));b.onclick=()=>{selected=s;preview();renderScenarios();lab(s.tool);};list.append(b);}if(!list.children.length)list.append(el('p','No scenarios in this category.','help'));}
 $('filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderScenarios();};
