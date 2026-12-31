@@ -41,12 +41,13 @@
             window.alert('Unable to sign out. Please try again.');
         }
     }
-    async function isSignedIn() {
+    async function accountStatus() {
         try {
             const response = await fetch('/auth/status', {credentials:'same-origin', cache:'no-store'});
-            return response.ok ? (await response.json()).signedIn === true : null;
+            return response.ok ? await response.json() : null;
         } catch { return null; }
     }
+    async function isSignedIn() { const status = await accountStatus(); return status ? status.signedIn === true : null; }
     const embedded = window.self !== window.top || document.documentElement.classList.contains('wii-lab-embed');
     const dedicated = document.querySelectorAll('[data-wii-signout]');
     // Full-size website pages get one common header. Embedded workstation views retain their own controls.
@@ -122,10 +123,16 @@
     const action = document.createElement('button');
     action.type = 'button';
     action.className = 'wii-home-account';
-    let accountActive = document.body.dataset.homeAuth === 'signed-in';
+    let accountActive = document.body.dataset.homeAuth === 'signed-in', ownerActive = false;
     action.textContent = accountActive ? 'Sign out' : 'Sign in';
-    action.disabled = !document.body.dataset.homeAuth;
-    action.addEventListener('click', () => {
+    action.disabled = true; // Wait for the server role before allowing the initial action.
+    action.addEventListener('click', async () => {
+        if (ownerActive) {
+            if (!ownerPanel.hidden) { setOwnerOpen(false); return; }
+            const status = await refreshAccount();
+            if (status?.signedIn === true && status.isAdmin === true && ownerActive) setOwnerOpen(true);
+            return;
+        }
         if (accountActive) signOut(action);
         else location.assign('/account');
     });
@@ -160,9 +167,78 @@
     logout.className = 'wii-menu-signout';
     logout.innerHTML = svg('<path d="M10 17l5-5-5-5m5 5H3m9-8h8v16h-8"/>') + '<span>Sign out</span>';
     logout.addEventListener('click', () => signOut(logout));
-    function setAccount(active) {
+    // This detached menu is only mounted after the server confirms the owner UID.
+    // The actual route independently authorizes every request; visibility is not security.
+    const ownerPanel = document.createElement('div');
+    ownerPanel.id = 'wii-owner-menu';
+    ownerPanel.className = 'wii-owner-menu';
+    ownerPanel.hidden = true;
+    ownerPanel.setAttribute('aria-label','Administrator account');
+    const ownerIdentity = document.createElement('div');
+    ownerIdentity.className = 'wii-owner-identity';
+    ownerIdentity.innerHTML = '<span class="wii-owner-avatar" aria-hidden="true">'+svg('<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/>')+'</span><div><strong>My account</strong><small>Website Administrator</small></div>';
+    ownerPanel.appendChild(ownerIdentity);
+    function ownerLink(label,href,icon) {
+        const link=document.createElement('a');
+        link.href=href;
+        link.innerHTML=svg(icon);
+        const text=document.createElement('span');
+        text.textContent=label;
+        link.appendChild(text);
+        link.addEventListener('click',()=>setOwnerOpen(false));
+        ownerPanel.appendChild(link);
+        return link;
+    }
+    ownerLink('My account','/account','<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/>');
+    const adminLink=ownerLink('Administration Dashboard','/administration','<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>');
+    adminLink.className='wii-owner-admin-link';
+    const ownerLogout=document.createElement('button');
+    ownerLogout.type='button';
+    ownerLogout.innerHTML=svg('<path d="M10 17l5-5-5-5m5 5H3m9-8h8v16h-8"/>')+'<span>Sign out</span>';
+    ownerLogout.addEventListener('click',()=>signOut(ownerLogout));
+    ownerPanel.appendChild(ownerLogout);
+    let profileGeneration=0;
+    function resetOwnerIdentity(){
+        ownerIdentity.querySelector('strong').textContent='My account';
+        ownerIdentity.querySelector('.wii-owner-avatar').innerHTML=svg('<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/>');
+    }
+    function loadOwnerIdentity(){
+        const generation=++profileGeneration;
+        fetch('/auth/profile-summary',{credentials:'same-origin',cache:'no-store'}).then(async r=>{
+            if(!r.ok)return;
+            const data=await r.json();
+            if(!ownerActive||generation!==profileGeneration)return;
+            const name=typeof data.profile?.full_name==='string'?data.profile.full_name.trim():'';
+            if(!name)return;
+            ownerIdentity.querySelector('strong').textContent=name;
+            ownerIdentity.querySelector('.wii-owner-avatar').textContent=name.split(/\s+/u).filter(Boolean).slice(0,2).map(w=>Array.from(w)[0].toLocaleUpperCase()).join('');
+        }).catch(()=>{});
+    }
+    function setOwnerOpen(open,focus=false){
+        ownerPanel.hidden=!(open&&ownerActive);
+        if(ownerActive)action.setAttribute('aria-expanded',String(!ownerPanel.hidden));
+        if(!ownerPanel.hidden)setOpen(false);
+        if(focus)action.focus();
+    }
+    function setAccount(active,admin=false) {
         accountActive = active;
-        action.textContent = active ? 'Sign out' : 'Sign in';
+        const wasOwner=ownerActive;
+        ownerActive=active&&admin===true;
+        if(ownerActive){
+            action.innerHTML=svg('<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/>')+'<span>My account</span>'+svg('<path d="m6 9 6 6 6-6"/>');
+            action.setAttribute('aria-controls',ownerPanel.id);
+            action.setAttribute('aria-expanded',String(!ownerPanel.hidden));
+            if(!nav.contains(ownerPanel))nav.appendChild(ownerPanel);
+            if(!wasOwner)loadOwnerIdentity();
+        }else{
+            profileGeneration++;
+            resetOwnerIdentity();
+            setOwnerOpen(false);
+            ownerPanel.remove();
+            action.removeAttribute('aria-controls');
+            action.removeAttribute('aria-expanded');
+            action.textContent=active?'Sign out':'Sign in';
+        }
         if (accountLink) accountLink.querySelector('h4').textContent = active ? 'My account' : 'Login or Sign up';
         if (active) {
             if (!panel.contains(logout)) panel.appendChild(logout);
@@ -173,24 +249,31 @@
         }
     }
 
+    let accountRequest=0;
     async function refreshAccount() {
-        const active = await isSignedIn();
-        if (active !== null) setAccount(active);
+        const request=++accountRequest;
+        const status=await accountStatus();
+        if(request!==accountRequest)return null;
+        if(status)setAccount(status.signedIn===true,status.isAdmin===true);
+        else if(ownerActive)setOwnerOpen(false);
+        return status;
     }
     setAccount(accountActive);
     refreshAccount().finally(() => { action.disabled = false; });
+    window.addEventListener('pageshow',event=>{if(event.persisted)refreshAccount();});
 
     function setOpen(open, focus = false) {
         panel.hidden = !open;
         home.setAttribute('aria-expanded', String(open));
-        if (open) refreshAccount();
+        if (open) { setOwnerOpen(false); refreshAccount(); }
         if (focus) home.focus();
     }
     home.addEventListener('click', () => setOpen(panel.hidden));
     document.addEventListener('click', event => {
-        if (!panel.hidden && !nav.contains(event.target)) setOpen(false);
+        if (!nav.contains(event.target)) { if(!panel.hidden)setOpen(false); if(!ownerPanel.hidden)setOwnerOpen(false); }
     });
     nav.addEventListener('keydown', event => {
+        if(event.key==='Escape'&&!ownerPanel.hidden){event.preventDefault();setOwnerOpen(false,true);return;}
         if (event.key === 'Escape' && !panel.hidden) {
             event.preventDefault();
             setOpen(false, true);
@@ -202,7 +285,7 @@
         }
     });
     nav.addEventListener('focusout', event => {
-        if (event.relatedTarget && !nav.contains(event.relatedTarget)) setOpen(false);
+        if (event.relatedTarget && !nav.contains(event.relatedTarget)) {setOpen(false);setOwnerOpen(false);}
     });
 
     // Original, deterministic geometric mesh. No stock artwork or external request.
@@ -295,6 +378,27 @@
         body > nav.wii-permanent-nav :is(.wii-permanent-links,.wii-home-dropdown) :is(a,button):focus-visible {outline:2px solid #127569;outline-offset:2px;}
         .wii-menu-signout {font:inherit!important;cursor:pointer;border:0;min-width:0!important;}
         .wii-menu-signout:disabled {opacity:.6;cursor:wait;}
+
+        /* Detached, owner-only account menu. Ordinary navigation rules are unchanged. */
+        body > nav.wii-permanent-nav .wii-owner-menu {
+            position:absolute!important;top:100%!important;right:clamp(12px,2.35vw,32px)!important;
+            width:min(300px,calc(100vw - 24px))!important;box-sizing:border-box!important;
+            padding:12px!important;border:1px solid #bad7ca!important;background:#fff!important;
+            border-radius:0 0 12px 12px!important;box-shadow:0 12px 26px #194d4338!important;z-index:60!important;
+            display:flex!important;flex-direction:column!important;gap:4px!important;
+        }
+        body > nav.wii-permanent-nav .wii-owner-menu[hidden]{display:none!important;}
+        body > nav.wii-permanent-nav .wii-owner-menu .wii-owner-identity{display:flex;align-items:center;gap:10px;padding:8px 6px 12px;border-bottom:1px solid #dce8e2;margin-bottom:3px;text-align:left;color:#153d38;}
+        body > nav.wii-permanent-nav .wii-owner-menu .wii-owner-identity strong{font:700 14px/1.3 system-ui,sans-serif;display:block;overflow-wrap:anywhere;}
+        body > nav.wii-permanent-nav .wii-owner-menu .wii-owner-identity small{font:12px/1.3 system-ui,sans-serif;color:#47766c;display:block;margin-top:3px;}
+        body > nav.wii-permanent-nav .wii-owner-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;background:#cce8dc;color:#153d38;font:700 15px system-ui,sans-serif;}
+        body > nav.wii-permanent-nav .wii-owner-menu > :is(a,button){box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;min-height:43px!important;padding:9px 10px!important;margin:0!important;border:0!important;border-radius:7px!important;background:#fff!important;color:#153d38!important;text-decoration:none!important;text-transform:none!important;letter-spacing:normal!important;font:600 14px/1.3 system-ui,sans-serif!important;cursor:pointer!important;text-align:left!important;}
+        body > nav.wii-permanent-nav .wii-owner-menu > .wii-owner-admin-link{background:#dcefe5!important;}
+        body > nav.wii-permanent-nav .wii-owner-menu > :is(a,button):is(:hover,:focus-visible){background:#cce8dc!important;outline-offset:2px;}
+        body > nav.wii-permanent-nav .wii-owner-menu svg,body > nav.wii-permanent-nav .wii-home-account[aria-controls="wii-owner-menu"] svg{width:19px!important;height:19px!important;flex:none;}
+        body > nav.wii-permanent-nav .wii-home-account[aria-controls="wii-owner-menu"] {display:flex!important;align-items:center!important;gap:6px!important;}
+        @media(max-width:420px){body > nav.wii-permanent-nav .wii-home-account[aria-controls="wii-owner-menu"] svg:first-child{display:none!important;}}
+
         @media(min-width:761px) {body > nav.wii-permanent-nav .wii-home-dropdown.wii-signed-in {grid-template-columns:repeat(5,minmax(0,1fr));}}
         @media(max-width:760px) {
             body > nav.wii-permanent-nav .wii-home-dropdown {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}
