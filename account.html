@@ -32,8 +32,8 @@ footer{color:#fff;background:#173e39;padding:18px max(4%,calc((100% - 1280px)/2)
 @media(max-width:620px){.account-options{grid-template-columns:1fr}body>nav{margin-top:12px;padding:9px 8px}.brand{font-size:13px}.brand b{width:33px;height:33px;font-size:12px}.brand small{font-size:7px}}
 </style>
 <link rel="stylesheet" href="/testing-disclaimer.css?v=1"><link rel="stylesheet" href="/page-footer.css?v=footer-single1">
-<link rel="stylesheet" href="/auth.css?v=profile1">
-<script defer src="/profile-ui.js?v=1"></script><script defer src="/auth.js?v=profile1"></script></head>
+<link rel="stylesheet" href="/auth.css?v=guest1">
+<script defer src="/profile-ui.js?v=1"></script><script defer src="/auth.js?v=guest1"></script></head>
 <body>
 <nav class="home-nav" aria-label="Main navigation"><a class="brand" href="/"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="/">Home</a><a href="/reference">Search</a></div></nav>
 <script src="/navigation.js?v=universal-nav1"></script>
@@ -45,7 +45,16 @@ footer{color:#fff;background:#173e39;padding:18px max(4%,calc((100% - 1280px)/2)
 <h4>Sign in</h4><label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
 <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
 <fieldset id="complete-profile" hidden disabled><legend>Complete your registration</legend><label>Full name<input name="full_name" maxlength="100" required autocomplete="name"></label><label>Job title (or Student)<input name="job_title" maxlength="100" required></label><label>Country of origin<input name="country" maxlength="100" required></label><label class="consent"><input name="consent" type="checkbox" required> I agree to the profile data use described below.</label></fieldset>
-<div class="auth-actions"><button type="submit" class="guest" id="login-submit">Sign in</button><button type="button" id="signup-tab" class="auth-switch">Create account</button></div></form>
+<div class="auth-actions"><button type="submit" class="guest" id="login-submit">Sign in</button><button type="button" id="signup-tab" class="auth-switch">Create account</button></div>
+<div id="guest-access-panel" class="guest-access-panel" hidden>
+ <span class="guest-or">or</span>
+ <button type="button" class="auth-switch guest-access-button" id="guest-start">Continue as Guest <span>30 min</span></button>
+ <p>One 30-minute guest visit on this browser. Sign in or create an account to continue afterwards. My Account and account-only features require sign-in.</p>
+ <p>Practice data is stored in this browser. Use fictional data and avoid shared devices for personal recordings.</p>
+</div>
+<div id="guest-running-panel" class="guest-access-panel" hidden><p>Your guest session is still active.</p><a class="guest-access-button" href="/">Return to guest session</a></div>
+<p id="guest-ended" class="guest-ended" role="status" hidden>Your guest access has ended. Sign in or create an account to continue.</p>
+</form>
 <form id="signup-form" hidden>
 <h4>Create an account</h4><label>Full name<input name="full_name" maxlength="100" required autocomplete="name"></label><label>Company or personal email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
 <label>Choose a password (12 or more characters)<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>

@@ -17,6 +17,8 @@ function reset(){const f=$('reset-form');f.elements.email.value=attemptedEmail;s
 function data(form){const d=new FormData(form);return {email:d.get('email')||'',password:d.get('password')||'',full_name:d.get('full_name')||'',job_title:d.get('job_title')||'',country:d.get('country')||'',consent:d.has('consent'),next};}
 async function post(path,body){if(busy)return;busy=true;const buttons=[...document.querySelectorAll('.account-panel button')];buttons.forEach(b=>b.disabled=true);try{
   const r=await fetch('/auth/'+path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();
+  if(r.ok&&path==='guest/start'){clearPasswords();location.assign(d.next||'/');return;}
+  if(path==='guest/start'&&d.guestUsed===true){$('guest-access-panel').hidden=true;$('guest-ended').hidden=false;}
   if(r.ok&&path==='signin'){clearPasswords();location.assign(d.next||'/');return;}
   if(r.ok&&path==='signup'){const email=body.email;$('signup-form').reset();verification(email,true,d.verificationRequested!==false);return;}
   if(r.ok&&path==='logout'){clearPasswords();location.assign('/');return;}
@@ -28,6 +30,7 @@ async function post(path,body){if(busy)return;busy=true;const buttons=[...docume
   message(d.message||'Unable to complete request.');
   clearPasswords();
 }catch{clearPasswords();message('Account service unavailable. Please try again later.');}finally{busy=false;buttons.forEach(b=>b.disabled=false);}}
+$('guest-start').addEventListener('click',()=>post('guest/start',{next}));
 $('login-tab').addEventListener('click',()=>login($('signup-form').elements.email.value||attemptedEmail));
 $('signup-tab').addEventListener('click',()=>signup($('login-form').elements.email.value||attemptedEmail));
 $('login-form').addEventListener('submit',e=>{e.preventDefault();const d=data(e.currentTarget);attemptedEmail=d.email;post('signin',d);});
@@ -42,5 +45,19 @@ $('reset').addEventListener('click',reset);
 $('reset-back').addEventListener('click',()=>login($('reset-form').elements.email.value||attemptedEmail));
 $('reset-form').addEventListener('submit',e=>{e.preventDefault();post('reset',{email:e.currentTarget.elements.email.value});});
 
-fetch('/auth/status',{credentials:'same-origin',cache:'no-store'}).then(async r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{forms.hidden=d.signedIn;$('signed-in').hidden=!d.signedIn;if(d.signedIn){$('account-heading').textContent='My Account';document.title='My Account | Women in IT Support';window.WiiProfile?.loadAccount();}message('');}).catch(()=>message('Account service is not available. Please try again later.'));
+let guestRefreshTimer=null;
+function renderGuestControls(d){
+ clearTimeout(guestRefreshTimer);
+ $('guest-access-panel').hidden=d.guestAvailable!==true;
+ $('guest-running-panel').hidden=d.guestActive!==true;
+ $('guest-ended').hidden=d.signedIn||!d.guestUsed||d.guestActive===true;
+ if(d.guestActive&&Number.isFinite(d.guestRemainingSeconds))guestRefreshTimer=setTimeout(refreshGuestControls,Math.max(250,d.guestRemainingSeconds*1000+250));
+}
+async function refreshGuestControls(){
+ try{const r=await fetch('/auth/status',{credentials:'same-origin',cache:'no-store'});if(r.ok)renderGuestControls(await r.json());}
+ catch{/* Do not grant guest entry on network error; the server decides eligibility. */ $('guest-access-panel').hidden=true;$('guest-running-panel').hidden=true;}
+}
+window.addEventListener('focus',refreshGuestControls);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshGuestControls();});
+fetch('/auth/status',{credentials:'same-origin',cache:'no-store'}).then(async r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{forms.hidden=d.signedIn;$('signed-in').hidden=!d.signedIn;renderGuestControls(d);if(d.signedIn){$('account-heading').textContent='My Account';document.title='My Account | Women in IT Support';window.WiiProfile?.loadAccount();}message('');}).catch(()=>message('Account service is not available. Please try again later.'));
 })();

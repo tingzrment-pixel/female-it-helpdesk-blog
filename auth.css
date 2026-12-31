@@ -18,3 +18,14 @@
 #profile-save-status[data-error=true],#profile-load-status[data-error=true]{color:#9b3329}
 #account-email[readonly]{background:#edf5f1;color:#49655d}
 @media(max-width:440px){.account-avatar{width:64px;height:64px;font-size:23px}.account-profile-head{gap:12px}.account-profile-summary h2{font-size:19px}}
+
+/* One-time guest option under normal sign-in actions. */
+.guest-access-panel{display:grid;gap:8px;padding-top:4px}
+.guest-access-panel[hidden],.guest-ended[hidden]{display:none!important}
+.guest-access-panel p,.guest-ended{font-size:12px;line-height:1.45;color:#526c65;margin:0}
+.guest-or{display:flex;align-items:center;gap:10px;font-size:12px;color:#60736c;text-align:center}
+.guest-or::before,.guest-or::after{content:"";flex:1;height:1px;background:#d9e7e1}
+.account-panel .guest-access-button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:1px solid #9ac9b9;border-radius:8px;background:#e8f5ef;color:#145b4f;font:650 14px/1.3 system-ui,sans-serif;padding:11px 14px;min-height:44px;text-decoration:none;cursor:pointer}
+.account-panel .guest-access-button:hover{background:#d4eee3}
+.guest-access-button span{font-size:12px;font-weight:600;white-space:nowrap}
+.guest-ended{padding:10px 12px;background:#f1f6f3;border:1px solid #d4e3dc;border-radius:7px}

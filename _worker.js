@@ -1,6 +1,7 @@
 // Account access gate. Firebase validates credentials; D1 stores only profiles and hashed sessions.
 const SESSION='__Host-wii_session', TTL=3600;
-const PUBLIC_FILES=new Set(['/favicon.ico','/wii.png','/wii-tab.png','/wii-spaced.svg','/apple-touch-icon.png','/dashboard.css','/home-carousel.css','/testing-disclaimer.css','/page-footer.css','/navigation.js','/auth.js','/auth.css','/profile-ui.js','/robots.txt','/dashboard-hero.webp','/roadmap.png']);
+const GUEST='__Host-wii_guest', GUEST_TTL=30*60, GUEST_MARKER_AGE=365*24*60*60;
+const PUBLIC_FILES=new Set(['/favicon.ico','/wii.png','/wii-tab.png','/wii-spaced.svg','/apple-touch-icon.png','/dashboard.css','/home-carousel.css','/testing-disclaimer.css','/page-footer.css','/navigation.js','/auth.js','/auth.css','/guest-session.js','/profile-ui.js','/robots.txt','/dashboard-hero.webp','/roadmap.png']);
 const publicHome=new Set(['/','/index.html','/welcome','/welcome.html']);
 const accountPaths=new Set(['/account','/account.html']);
 const authHeaders={'Cache-Control':'private, no-store, max-age=0','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Robots-Tag':'noindex, nofollow'};
@@ -10,6 +11,25 @@ const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'
 const hash=async token=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)));
 const cookie=(token,age)=>`${SESSION}=${token}; Path=/; Max-Age=${age}; Secure; HttpOnly; SameSite=Lax`;
 function readCookie(req){const value=(req.headers.get('cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(SESSION+'='))?.slice(SESSION.length+1);return /^[a-f0-9]{64}$/.test(value||'')?value:null;}
+// The guest credential is a separate, persistent browser marker. The token hash
+// is valid for a fixed 30-minute window only; deleting an expired row never renews it.
+function guestToken(req){const value=(req.headers.get('cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(GUEST+'='))?.slice(GUEST.length+1);return /^[a-f0-9]{64}$/.test(value||'')?value:null;}
+const guestCookie=token=>GUEST+'='+token+'; Path=/; Max-Age='+GUEST_MARKER_AGE+'; Secure; HttpOnly; SameSite=Lax';
+async function ensureGuestTable(db){await db.prepare('CREATE TABLE IF NOT EXISTS guest_sessions (token_hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL)').run();}
+async function guestSession(req,db){const token=guestToken(req);if(!token)return null;return db.prepare('SELECT expires_at FROM guest_sessions WHERE token_hash=? AND expires_at>?').bind(await hash(token),now()).first();}
+async function endGuest(req,db){const token=guestToken(req);if(!token)return;await db.prepare('DELETE FROM guest_sessions WHERE token_hash=?').bind(await hash(token)).run();}
+async function startGuest(req,db,data){
+ if(await session(req,db))return json(409,{message:'You are already signed in.'});
+ // A consumed browser marker cannot be reused, even after D1 removes expired rows.
+ if(guestToken(req))return json(403,{message:'This browser has already used the guest trial. Sign in or create an account.',guestUsed:true});
+ await ensureGuestTable(db);
+ const token=hex(crypto.getRandomValues(new Uint8Array(32))),ts=now();
+ await db.batch([
+  db.prepare('DELETE FROM guest_sessions WHERE expires_at<=?').bind(ts),
+  db.prepare('INSERT INTO guest_sessions(token_hash,created_at,expires_at) VALUES(?,?,?)').bind(await hash(token),ts,ts+GUEST_TTL)
+ ]);
+ return json(201,{message:'Guest session started.',next:safeNext(data.next),guestRemainingSeconds:GUEST_TTL},guestCookie(token));
+}
 async function session(req,db){const token=readCookie(req);if(!token)return null;return db.prepare('SELECT p.uid FROM auth_sessions s JOIN user_profiles p ON p.uid=s.uid WHERE s.token_hash=? AND s.expires_at>?').bind(await hash(token),now()).first();}
 function safeNext(value){if(typeof value!=='string'||value.length>1000||!/^\/(?!\/)/.test(value)||/[\\\x00-\x20]/.test(value)||/%(?:2f|5c|00|0a|0d)/i.test(value))return '/';try{const u=new URL(value,'https://local.invalid');if(u.origin!=='https://local.invalid'||/^\/(?:auth(?:\/|$)|account(?:\.html)?(?:\/|$)|counts(?:\/|$)|welcome(?:\.html)?(?:\/|$))/.test(u.pathname))return '/';return u.pathname+u.search+u.hash;}catch{return '/';}}
 // Store a single allowlisted learning screen, never arbitrary URLs or ticket data.
@@ -31,6 +51,14 @@ async function rememberScreen(db,uid,value){const screen=resumeScreen(value);if(
 async function rememberedScreen(db,uid){try{const row=await db.prepare('SELECT screen FROM user_resume WHERE uid=?').bind(uid).first();return resumeScreen(row?.screen)||'/';}catch{return '/';}}
 function redirect(path){return new Response(null,{status:303,headers:{...authHeaders,Location:path}});}
 async function asset(req,env,path){const target=path?new Request(new URL(path,req.url),{method:req.method,headers:req.headers}):req;const r=await env.ASSETS.fetch(target);const h=new Headers(r.headers);for(const [k,v] of Object.entries(authHeaders))h.set(k,v);return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h});}
+// Inject the countdown into every top-level guest HTML response, including pages
+// that do not load the common navigation. Normal account HTML is untouched.
+async function guestAsset(req,env,guest){
+ const response=await asset(req,env);
+ if(req.method!=='GET'||!response.ok||!/^text\/html(?:;|$)/i.test(response.headers.get('Content-Type')||''))return response;
+ const remaining=Math.max(0,Math.min(GUEST_TTL,guest.expires_at-now()));
+ return new HTMLRewriter().on('body',{element(element){element.setAttribute('data-home-auth','guest');element.prepend('<script defer src="/guest-session.js?v=1" data-guest-remaining="'+remaining+'"></script>',{html:true});}}).transform(response);
+}
 async function readJson(req,maxBytes=8192){if(req.headers.get('content-type')?.split(';')[0]!=='application/json')throw Error('input');const stream=req.body?.getReader();if(!stream)throw Error('input');let len=0;const chunks=[];try{while(true){const {done,value}=await stream.read();if(done)break;len+=value.length;if(len>maxBytes){await stream.cancel();throw Error('input');}chunks.push(value);}}finally{stream.releaseLock();}const bytes=new Uint8Array(len);let at=0;for(const c of chunks){bytes.set(c,at);at+=c.length;}const data=JSON.parse(new TextDecoder().decode(bytes));if(!data||typeof data!=='object'||Array.isArray(data))throw Error('input');return data;}
 async function firebase(env,method,data){const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+method+'?key='+encodeURIComponent(env.WII_FIREBASE_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const payload=await r.json();if(!r.ok){const e=Error('firebase');e.code=String(payload.error?.message||'').split(' : ')[0];throw e;}return payload;}
 function credentials(data){const email=typeof data.email==='string'?data.email.trim():'';const password=typeof data.password==='string'?data.password:'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254||!password||password.length>128)throw Error('input');return {email,password};}
@@ -53,10 +81,17 @@ async function verifyEmail(env,idToken,site){await firebase(env,'sendOobCode',{r
 async function authApi(req,env,url){const db=env.WII_ACCOUNTS;const path=url.pathname;
  if(path==='/auth/ticket-settings-key'&&req.method==='GET'){const active=await session(req,db);if(!active)return json(401,{message:'Sign in required.'});return json(200,{key:await hash('wii-ticket-settings:'+active.uid)});}
  if((path==='/auth/profile'||path==='/auth/profile-summary')&&req.method==='GET'){const active=await session(req,db);if(!active)return json(401,{message:'Sign in required.'});const p=await readProfile(db,active.uid,path==='/auth/profile-summary');return p?json(200,{profile:p}):json(404,{message:'Profile not found.'});}
- if(path==='/auth/status'&&req.method==='GET'){const active=await session(req,db);return json(200,{signedIn:!!active,...(active?{resumeTag:await resumeTag(req)}:{})});}
+ if(path==='/auth/status'&&req.method==='GET'){
+  const active=await session(req,db),used=!!guestToken(req);
+  if(active)return json(200,{signedIn:true,resumeTag:await resumeTag(req),guestActive:false,guestAvailable:false,guestUsed:used});
+  const guest=used?await guestSession(req,db):null;
+  return json(200,{signedIn:false,guestActive:!!guest,guestUsed:used,guestAvailable:!used,guestRemainingSeconds:guest?Math.max(0,guest.expires_at-now()):0});
+ }
  if(req.method!=='POST'||req.headers.get('origin')!==url.origin)return json(403,{message:'Request not allowed.'});
  let data;try{data=await readJson(req,path==='/auth/profile'?65536:8192);}catch{return json(400,{message:'Invalid request.'});}
  try{
+  if(path==='/auth/guest/start')return await startGuest(req,db,data);
+  if(path==='/auth/guest/end'){await endGuest(req,db);return json(200,{message:'Guest access ended.'});}
   if(path==='/auth/profile'){const active=await session(req,db);if(!active)return json(401,{message:'Sign in required.'});const p=await editProfile(db,active.uid,data);return p?json(200,{profile:p,message:'Profile saved.'}):json(404,{message:'Profile not found.'});}
   if(path==='/auth/ticket-feedback'){
    const active=await session(req,db);if(!active)return json(401,{message:'Sign in before sending feedback.'});
@@ -74,7 +109,7 @@ async function authApi(req,env,url){const db=env.WII_ACCOUNTS;const path=url.pat
    return json(201,{message:'Your message was received.',reference:id});
   }
   if(path==='/auth/resume'){const active=await session(req,db);if(!active||data.resumeTag!==await resumeTag(req))return json(401,{message:'Sign in required.'});if(!await rememberScreen(db,active.uid,data.screen))return json(400,{message:'Screen not supported.'});return json(200,{saved:true});}
-  if(path==='/auth/logout'){const old=readCookie(req);if(old)await db.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await hash(old)).run();return json(200,{message:'Signed out.'},cookie('',0));}
+  if(path==='/auth/logout'){const old=readCookie(req);if(old)await db.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await hash(old)).run();await endGuest(req,db);return json(200,{message:'Signed out.'},cookie('',0));}
   if(path==='/auth/reset'){const email=typeof data.email==='string'?data.email.trim():'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)throw Error('input');try{await firebase(env,'sendOobCode',{requestType:'PASSWORD_RESET',email,continueUrl:url.origin+'/account'});}catch(e){if(!['EMAIL_NOT_FOUND','USER_NOT_FOUND'].includes(e.code))throw e;}return json(200,{message:'If the account exists, a password reset email has been requested.'});}
   if(!['/auth/signup','/auth/signin','/auth/resend'].includes(path))return json(404,{message:'Not found.'});
   const creds=credentials(data);
@@ -100,7 +135,9 @@ async function authApi(req,env,url){const db=env.WII_ACCOUNTS;const path=url.pat
   await db.prepare('DELETE FROM auth_sessions WHERE expires_at<=?').bind(now()).run();
   const old=readCookie(req);if(old)await db.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await hash(old)).run();
   const token=hex(crypto.getRandomValues(new Uint8Array(32)));const ts=now();
-  await db.batch([db.prepare('INSERT INTO auth_sessions(token_hash,uid,created_at,expires_at) VALUES(?,?,?,?)').bind(await hash(token),user.localId,ts,ts+TTL),db.prepare('UPDATE user_profiles SET last_sign_in=? WHERE uid=?').bind(ts,user.localId)]);
+  const writes=[db.prepare('INSERT INTO auth_sessions(token_hash,uid,created_at,expires_at) VALUES(?,?,?,?)').bind(await hash(token),user.localId,ts,ts+TTL),db.prepare('UPDATE user_profiles SET last_sign_in=? WHERE uid=?').bind(ts,user.localId)];
+  const marker=guestToken(req);if(marker)writes.push(db.prepare('DELETE FROM guest_sessions WHERE token_hash=?').bind(await hash(marker)));
+  await db.batch(writes);
   return json(200,{message:'Signed in.',next:await rememberedScreen(db,user.localId)},cookie(token,TTL));
  }catch(e){if(e.message==='input')return json(400,{message:'Check your email, password and profile fields.'});if(['INVALID_LOGIN_CREDENTIALS','INVALID_PASSWORD','EMAIL_NOT_FOUND','USER_DISABLED','INVALID_EMAIL'].includes(e.code))return json(401,{message:'Unable to sign in with those details.'});if(e.code==='EMAIL_EXISTS')return json(409,{message:'Unable to create account. Try signing in or requesting a password reset.'});if(['TOO_MANY_ATTEMPTS_TRY_LATER','QUOTA_EXCEEDED'].includes(e.code))return json(429,{message:'Please wait before trying again.'});if(e.code==='WEAK_PASSWORD')return json(400,{message:'Choose a stronger password.'});return json(503,{message:'Account service temporarily unavailable. If you already registered, try signing in or resending verification.'});}
 }
@@ -114,9 +151,18 @@ async function gate(req,env){const url=new URL(req.url),p=url.pathname;
  if(/(?:^|\/)(?:\.|_|node_modules)(?:[^/]*)(?:\/|$)/.test(p))return json(404,{message:'Not found.'});
  if(accountPaths.has(p))return asset(req,env,'/account');
  const valid=await session(req,env.WII_ACCOUNTS);
- if(publicHome.has(p)){if(p!=='/')return redirect('/');return asset(req,env,valid?null:'/welcome');}
- if(!valid){if(/\.(?:js|css|json|svg|png|jpg|webp|ico|woff2?|map)$/i.test(p))return json(401,{message:'Sign in required.'});return redirect('/account?next='+encodeURIComponent(safeNext(p+url.search)));}
- return asset(req,env);
+ const used=!!guestToken(req),guest=!valid&&used?await guestSession(req,env.WII_ACCOUNTS):null;
+ if(publicHome.has(p)){
+  if(p!=='/')return redirect('/');
+  if(valid)return asset(req,env);
+  if(guest)return guestAsset(req,env,guest);
+  if(used)return redirect('/account?guest=ended');
+  return asset(req,env,'/welcome');
+ }
+ if(valid)return asset(req,env);
+ if(guest)return guestAsset(req,env,guest);
+ if(/\.(?:js|css|json|svg|png|jpg|webp|ico|woff2?|map)$/i.test(p))return json(401,{message:'Sign in required.'});
+ return redirect('/account?'+(used?'guest=ended&':'')+'next='+encodeURIComponent(safeNext(p+url.search)));
 }
 
 const origin='https://womeninitsupport.pages.dev'
