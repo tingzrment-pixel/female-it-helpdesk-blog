@@ -17,3 +17,15 @@
 #record-audio{display:block;width:100%;height:38px;margin:4px 0}
 @media(max-width:1100px){.mc-lab iframe{flex-basis:600px}}
 @media(max-width:650px){.mc-center #notes{min-height:110px}}
+
+/* Voice studio: compact, aligned controls within the single active-call console. */
+.scenario-search input{min-width:0}
+.voice-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+.voice-controls .section-title{margin-bottom:7px}
+.voice-controls .section-title button{font-size:11px;padding:5px 8px}
+.voice-controls select,.voice-controls input[type=file]{min-width:0;max-width:100%}
+.voice-controls output,.customizer output{float:right;color:var(--teal);font-weight:700}
+#caller-audio{width:100%;height:38px;display:block}
+#caller-file-info{overflow-wrap:anywhere}
+.voice-controls .actions button{padding:6px 8px;font-size:12px}
+@media(max-width:420px){.voice-grid{grid-template-columns:1fr}}

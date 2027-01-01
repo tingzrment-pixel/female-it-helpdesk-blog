@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const M=window.WIIMock,$=id=>document.getElementById(id),C='wii.mock.custom.v1',H='wii.mock.history.v1';
-let custom=M.readList(localStorage,C),history=M.readList(localStorage,H),selected=M.scenarios[0],filter='All',page='practice',call=null,held=false,muted=false,recording=null,pendingMic=false,noise=null,urls=[],previewUrl=null,utterance=null,speechTimer=null,voices=[];
+let custom=M.readList(localStorage,C),history=M.readList(localStorage,H),selected=M.scenarios[0],filter='All',page='practice',call=null,held=false,muted=false,recording=null,pendingMic=false,noise=null,urls=[],previewUrl=null,utterance=null,speechTimer=null,voices=[],callerFileUrl=null,previewPlaying=false,audioRun=0;
 const status=t=>$('status').textContent=t, el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const active=()=>!!call&&!call.ended;
 function fillTools(id){Object.entries(M.tools).forEach(([key,v])=>{let o=el('option',v[0]);o.value=key;$(id).append(o);});}fillTools('lab-tool');fillTools('custom-tool');
@@ -24,76 +24,131 @@ function lab(tool){if(!Object.hasOwn(M.tools,tool))tool='server';$('lab-tool').v
  });
  $('lab-tool').onchange=()=>lab($('lab-tool').value);$('open-ticket').onclick=()=>lab('ticketing');
 $('expand').onclick=()=>{const expanded=$('workspace').classList.toggle('expanded');$('expand').textContent=expanded?'Restore layout':'Expand lab';$('expand').setAttribute('aria-expanded',String(expanded));};
-function renderScenarios(){const list=$('scenario-list');list.replaceChildren();for(const s of [...M.scenarios,...custom].filter(s=>filter==='All'||s.tier===filter)){const b=el('button',undefined,'scenario');b.type='button';b.setAttribute('aria-pressed',String(selected?.id===s.id));b.disabled=active();b.append(el('strong',s.title),el('small',s.tier+' · '+M.tools[s.tool]?.[0]));b.onclick=()=>{selected=s;preview();renderScenarios();lab(s.tool);};list.append(b);}if(!list.children.length)list.append(el('p','No scenarios in this category.','help'));}
+function renderScenarios(){const list=$('scenario-list');list.replaceChildren();for(const s of [...M.scenarios,...custom].filter(s=>(filter==='All'||s.tier===filter)&&[s.title,s.caller,s.tier,M.tools[s.tool]?.[0]].join(' ').toLowerCase().includes($('scenario-search').value.trim().toLowerCase()))){const b=el('button',undefined,'scenario');b.type='button';b.setAttribute('aria-pressed',String(selected?.id===s.id));b.disabled=active();b.append(el('strong',s.title),el('small',s.tier+' · '+M.tools[s.tool]?.[0]));b.onclick=()=>{selected=s;preview();renderScenarios();lab(s.tool);};list.append(b);}if(!list.children.length)list.append(el('p','No scenarios in this category.','help'));}
 $('filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderScenarios();};
+$('scenario-search').oninput=renderScenarios;
 function preview(){const s=page==='personal'?{caller:'Personal practice',title:'Your own training session'}:selected;$('caller-name').textContent=s.caller;$('caller-scenario').textContent=s.title;$('caller-avatar').textContent=s.caller.split(' ').map(x=>x[0]).slice(0,2).join('');$('caller-mode').textContent=page==='personal'?'Self / partner role-play':'Scripted simulated caller';$('voice-controls').hidden=page==='personal';$('hint').textContent=$('hints').checked&&page==='practice'?s.hint||'':'';}
 function setPage(next){if(active()){status('End the call before changing training sections.');return;}if(pendingMic||recording){status('Stop recording before changing sections.');return;}stopSpeech();clearPreview();page=next;document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.page===page)));$('workspace').hidden=!['practice','personal'].includes(page);$('recordings-page').hidden=page!=='recordings';$('history-page').hidden=page!=='history';$('scenario-side').hidden=page==='personal';$('personal-side').hidden=page!=='personal';$('customizer').hidden=page==='personal';$('start').hidden=page==='personal';preview();if(page==='recordings')loadRecordings();if(page==='history')renderHistory();}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
 document.querySelectorAll('[data-pane]').forEach(b=>b.onclick=()=>{if(b.dataset.pane==='transcript'&&!$('transcript-enabled').checked&&page==='practice'){status('Enable the scripted transcript in Call customizer.');return;}document.querySelectorAll('[data-pane]').forEach(x=>{x.setAttribute('aria-selected',String(x===b));$('pane-'+x.dataset.pane).hidden=x!==b;});});
 function assistance(){const exam=$('assistance').value==='exam';for(const k of ['hints','transcript-enabled']){$(k).checked=!exam;$(k).disabled=exam;}updateAssistance();}
 function updateAssistance(){if(!$('transcript-enabled').checked&&page==='practice')document.querySelector('[data-pane=notes]').click();$('hint').textContent=$('hints').checked&&page==='practice'?(call?.scenario||selected).hint||'':'';renderTranscript();}
-$('assistance').onchange=assistance;$('hints').onchange=updateAssistance;$('transcript-enabled').onchange=updateAssistance;$('pace').oninput=()=>$('pace-label').value=Number($('pace').value).toFixed(2)+'×';
+$('assistance').onchange=assistance;$('hints').onchange=updateAssistance;$('transcript-enabled').onchange=updateAssistance;$('pace').oninput=updateAudioLevels;
 $('create-custom').onclick=()=>$('custom-dialog').showModal();$('cancel-custom').onclick=()=>$('custom-dialog').close();
 $('custom-form').onsubmit=e=>{e.preventDefault();try{let s=M.custom($('custom-title').value,$('custom-prompt').value,$('custom-tool').value,$('custom-fault').value);if(s.fault!=='none')s.tool='server';const next=[s,...custom];M.saveList(localStorage,C,next);custom=next;selected=s;filter='Custom';document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter==='Custom')));$('custom-dialog').close();e.target.reset();renderScenarios();preview();lab(s.tool);}catch(err){alert(err.message);}};
 const ticks=()=>active()?Math.floor((Date.now()-call.started)/1000):call?.duration||0;setInterval(()=>$('call-timer').textContent=M.formatTime(ticks()),500);
 const voiceStatus=text=>$('voice-status').textContent=text;
 const micStatus=text=>$('mic-status').textContent=text;
 const synth=window.speechSynthesis;
+const callerAudio=$('caller-audio'),fileMode=()=>$('voice-source').value==='file';
+const prosody={calm:[1,1],stressed:[1.10,1.08],confused:[.88,.96],frustrated:[1.02,1.03],skeptical:[.95,.97]};
+function natural(v){return /natural|neural|enhanced|premium/i.test(v.name);}
+function voiceRank(v){return (natural(v)?20:/google|microsoft online/i.test(v.name)?10:0)+Number(v.localService)*2+Number(v.default);}
 function refreshVoices(){
- if(!synth)return;
- try{
-  const previous=$('caller-voice').value;
-  voices=synth.getVoices().filter(v=>/^en(?:-|_)/i.test(v.lang)||v.lang==='en').sort((a,b)=>Number(b.localService)-Number(a.localService)||Number(b.default)-Number(a.default));
-  $('caller-voice').replaceChildren(el('option','Automatic (prefer local English)'));
-  $('caller-voice').firstChild.value='';
-  for(const v of voices){const opt=el('option',v.name+' · '+v.lang+(v.localService?' (local)':' (browser service)'));opt.value=v.voiceURI;$('caller-voice').append(opt);}
-  if(voices.some(v=>v.voiceURI===previous))$('caller-voice').value=previous;
- }catch{}
+ const previous=$('caller-voice').value,region=$('caller-accent').value;
+ try{voices=synth?synth.getVoices().filter(v=>/^en(?:[-_]|$)/i.test(v.lang)).sort((a,b)=>voiceRank(b)-voiceRank(a)||a.name.localeCompare(b.name)):[];}catch{voices=[];}
+ const eligible=voices.filter(v=>region==='auto'||region==='all'||v.lang.replace('_','-').toLowerCase()===region.toLowerCase());
+ $('caller-voice').replaceChildren();
+ for(const v of eligible){const opt=el('option',v.name+' · '+v.lang+(natural(v)?' (natural/enhanced)':''));opt.value=v.voiceURI;$('caller-voice').append(opt);}
+ if(!eligible.length){const opt=el('option',voices.length?'No matching voice installed':'No English voice detected');opt.value='';$('caller-voice').append(opt);}
+ if(eligible.some(v=>v.voiceURI===previous))$('caller-voice').value=previous;
+ if(!fileMode()&&!utterance)describeVoice();
+}
+function describeVoice(){
+ const v=voices.find(x=>x.voiceURI===$('caller-voice').value);
+ voiceStatus(v?(natural(v)?'Natural/enhanced voice reported by device. ':'Standard device voice; quality varies. ')+v.lang+(v.localService?' · Local voice.':' · May require internet.'):'No voice for this accent. Choose another accent or import an audio recording.');
+}
+function updateAudioLevels(){
+ const pace=Number($('pace').value),volume=Number($('caller-volume').value)/100;
+ $('pace-label').value=pace.toFixed(2)+'×';$('volume-label').value=Math.round(volume*100)+'%';$('noise-label').value=$('noise-level').value+'%';
+ callerAudio.playbackRate=pace;callerAudio.volume=volume;
+ if(noise)noise.gain.gain.setTargetAtTime(noiseLevel(),noise.ctx.currentTime,.04);
+}
+function playing(mark){
+ previewPlaying=mark;
+ document.querySelector('.phone').classList.toggle('speaking',mark);
+ $('stop-voice').disabled=!mark&&!utterance;
+ if(mark&&!noise)startNoise();
+ if(!mark&&!active())stopNoise();
 }
 function stopSpeech(){
- clearTimeout(speechTimer);speechTimer=null;utterance=null;
- document.querySelector('.phone').classList.remove('speaking');
+ audioRun++;clearTimeout(speechTimer);speechTimer=null;utterance=null;
  try{synth?.cancel();}catch{}
+ callerAudio.pause();playing(false);
 }
 function say(text){
- if(held||page==='personal')return;
- if(!synth||typeof window.SpeechSynthesisUtterance!=='function'){
-  voiceStatus('Speech is unavailable in this browser. Caller text is still available.');return;
- }
- stopSpeech();
+ if(held||page==='personal'||fileMode())return;
+ stopSpeech();refreshVoices();
+ const voice=voices.find(v=>v.voiceURI===$('caller-voice').value);
+ if(!synth||typeof window.SpeechSynthesisUtterance!=='function'||!voice){voiceStatus('No matching voice is available. Choose a different accent or local recording. Caller text is still available.');return;}
  try{
-  refreshVoices();
-  const chosen=voices.find(v=>v.voiceURI===$('caller-voice').value);
-  const voice=chosen||voices.find(v=>v.localService)||voices.find(v=>v.default)||voices[0];
-  const u=new SpeechSynthesisUtterance(text);
-  if(voice)u.voice=voice; // With no enumerated voices, allow the browser to select its default.
-  u.lang=voice?.lang||'en-US';u.rate=Number($('pace').value);u.volume=1;utterance=u;
-  voiceStatus('Starting '+(voice?.name||'browser default voice')+'…');
-  const finish=message=>{if(utterance!==u)return;clearTimeout(speechTimer);speechTimer=null;utterance=null;document.querySelector('.phone').classList.remove('speaking');voiceStatus(message);};
-  u.onstart=()=>{if(utterance!==u)return;clearTimeout(speechTimer);document.querySelector('.phone').classList.add('speaking');voiceStatus('Caller speaking · '+(voice?.name||'browser default'));speechTimer=setTimeout(()=>{if(utterance===u){stopSpeech();voiceStatus('Speech timed out. Try Replay caller or select another voice.');}},Math.max(30000,text.length*170));};
-  u.onend=()=>finish('Speech finished. If inaudible, check speaker output or select another voice.');
-  u.onerror=e=>finish('Speech could not play ('+(e.error||'voice error')+'). Try another voice, check system speech settings, or use caller text.');
-  speechTimer=setTimeout(()=>{if(utterance===u){stopSpeech();voiceStatus('No speech start detected. Try Test audio or another voice; check installed speech voices.');}},8000);
+  const u=new SpeechSynthesisUtterance(text),[rate,pitch]=prosody[$('persona').value]||prosody.calm;
+  u.voice=voice;u.lang=voice.lang;u.rate=Math.max(.6,Math.min(1.4,Number($('pace').value)*rate));u.pitch=pitch;u.volume=Number($('caller-volume').value)/100;utterance=u;
+  voiceStatus('Starting '+voice.name+'…');$('stop-voice').disabled=false;
+  const finish=message=>{if(utterance!==u)return;clearTimeout(speechTimer);speechTimer=null;utterance=null;playing(false);voiceStatus(message);};
+  u.onstart=()=>{if(utterance!==u)return;clearTimeout(speechTimer);playing(true);voiceStatus('Caller speaking · '+voice.name);speechTimer=setTimeout(()=>{if(utterance===u){stopSpeech();voiceStatus('Speech timed out. Try replay or another voice.');}},Math.max(30000,text.length*170));};
+  u.onend=()=>finish('Speech finished. Replay to apply new voice, pace or volume settings.');
+  u.onerror=e=>finish('Speech could not play ('+(e.error||'voice error')+'). Choose another voice, test speakers or use caller text.');
+  speechTimer=setTimeout(()=>{if(utterance===u){stopSpeech();voiceStatus('No speech start detected. Try another voice, Test speakers or a local recording.');}},8000);
   synth.resume();synth.speak(u);
  }catch(e){stopSpeech();voiceStatus('Speech unavailable: '+e.message);}
 }
+function sourceChanged(){
+ stopSpeech();const local=fileMode();$('device-voices').hidden=local;$('file-voice').hidden=!local;
+ $('persona').disabled=local;
+ if(local)voiceStatus('Select a local recording. Its original accent and personality are preserved.');else describeVoice();
+ controls();
+}
+function playLocal(){
+ if(held||page==='personal'||!fileMode())return;
+ if(!callerFileUrl){voiceStatus('Choose an audio recording first.');return;}
+ stopSpeech();const token=audioRun;callerAudio.currentTime=0;updateAudioLevels();
+ callerAudio.play().catch(()=>{if(token===audioRun){playing(false);voiceStatus('Playback failed. Try a browser-compatible MP3 or WAV file.');}});
+}
+callerAudio.addEventListener('play',()=>{if(held||page!=='practice'||!fileMode()){callerAudio.pause();return;}playing(true);voiceStatus('Playing your local recording.');});
+callerAudio.addEventListener('pause',()=>{if(fileMode()&&!utterance)playing(false);});
+callerAudio.addEventListener('ended',()=>{playing(false);voiceStatus('Recording finished. Replay or end the call.');});
+callerAudio.addEventListener('error',()=>{if(callerFileUrl){playing(false);voiceStatus('Audio could not be decoded. Choose another file.');}});
+$('caller-file').onchange=()=>{
+ stopSpeech();const f=$('caller-file').files[0];if(callerFileUrl)URL.revokeObjectURL(callerFileUrl);callerFileUrl=null;callerAudio.removeAttribute('src');callerAudio.load();
+ if(!f){$('caller-file-info').textContent='No file selected.';return;}
+ if(f.size>50*1024*1024||!(f.type.startsWith('audio/')||/\.(mp3|wav|m4a|ogg|webm)$/i.test(f.name))){$('caller-file').value='';voiceStatus('Choose an audio file under 50 MB.');return;}
+ callerFileUrl=URL.createObjectURL(f);callerAudio.src=callerFileUrl;$('caller-file-info').textContent=f.name+' · local playback only; no upload.';voiceStatus('Recording ready. Test audio or start the call.');
+};
+$('voice-source').onchange=sourceChanged;
+$('caller-accent').onchange=()=>{stopSpeech();refreshVoices();};
+$('caller-voice').onchange=()=>{stopSpeech();describeVoice();};
+$('caller-volume').oninput=updateAudioLevels;
 refreshVoices();synth?.addEventListener?.('voiceschanged',refreshVoices);
-$('test-voice').onclick=()=>say('Hello, this is a Women in IT practice call. Can you hear me?');
-$('replay-voice').onclick=()=>{if(active()&&!held&&!call.personal)say($('caller-current').textContent);};
-function stopNoise(){if(noise){try{noise.source.stop();noise.ctx.close();}catch{}noise=null;}}
-function startNoise(){stopNoise();if(!active()||held||page==='personal'||$('noise').value==='quiet')return;try{const ctx=new (window.AudioContext||window.webkitAudioContext)(),buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),a=buf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*.6;const source=ctx.createBufferSource(),gain=ctx.createGain(),f=ctx.createBiquadFilter();source.buffer=buf;source.loop=true;f.type=$('noise').value==='static'?'highpass':'lowpass';f.frequency.value=$('noise').value==='static'?1200:400;gain.gain.value=Number($('noise-level').value)/100*.10;source.connect(f).connect(gain).connect(ctx.destination);source.start();noise={ctx,source,gain};}catch{}}
-$('noise').onchange=startNoise;$('noise-level').oninput=()=>{if(noise)noise.gain.gain.value=Number($('noise-level').value)/100*.10;};
+$('test-voice').onclick=()=>fileMode()?playLocal():say('Hello, this is a Women in IT practice call. Can you hear me?');
+$('replay-voice').onclick=()=>{if(active()&&!held&&!call.personal){if(fileMode())playLocal();else say($('caller-current').textContent);}};
+$('stop-voice').onclick=()=>{stopSpeech();voiceStatus('Caller audio stopped.');};
+$('test-speakers').onclick=async()=>{let ctx;try{const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();await ctx.resume();const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.08,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.frequency.value=440;o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.42);o.onended=()=>ctx.close().catch(()=>{});voiceStatus('Short test tone played. If silent, check your system and tab volume.');}catch{ctx?.close().catch(()=>{});voiceStatus('Speaker test unavailable. Check browser audio settings.');}};
+function noiseLevel(){return Number($('noise-level').value)/100*.15;}
+function stopNoise(){if(noise){clearInterval(noise.interval);try{noise.source?.stop();noise.ctx.close().catch(()=>{});}catch{}noise=null;}}
+function startNoise(){
+ stopNoise();const type=$('noise').value;if((!active()&&!previewPlaying)||held||page==='personal'||type==='none')return;
+ let ctx;try{
+  const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();const gain=ctx.createGain();gain.gain.value=noiseLevel();gain.connect(ctx.destination);noise={ctx,gain};ctx.resume().catch(()=>{});
+  if(type==='typing'){noise.interval=setInterval(()=>{if(!noise||noise.ctx!==ctx||ctx.state!=='running')return;const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type='triangle';o.frequency.value=650+Math.random()*1000;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.055);o.connect(g).connect(gain);o.start(t);o.stop(t+.06);o.onended=()=>{o.disconnect();g.disconnect();};},180);return;}
+  const buf=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),a=buf.getChannelData(0);let last=0;
+  for(let i=0;i<a.length;i++){const w=Math.random()*2-1;last=(last+.06*w)/1.06;a[i]=type==='static'?w*.4:last*3;}
+  const source=ctx.createBufferSource(),f=ctx.createBiquadFilter();source.buffer=buf;source.loop=true;
+  f.type=type==='static'?'highpass':type==='office'?'bandpass':'lowpass';f.frequency.value=type==='static'?1300:type==='office'?450:230;f.Q.value=.7;source.connect(f).connect(gain);source.start();noise.source=source;
+ }catch{if(ctx)ctx.close().catch(()=>{});noise=null;}
+}
+$('noise').onchange=startNoise;$('noise-level').oninput=updateAudioLevels;updateAudioLevels();
 function log(who,text){if(!call)return;call.lines.push({who,text,time:M.formatTime(ticks())});renderTranscript();}
 function renderTranscript(){const t=$('transcript');t.replaceChildren();if(page==='practice'&&!$('transcript-enabled').checked){t.append(el('p','Transcript disabled.'));return;}for(const l of call?.lines||[]){const p=el('p');p.append(el('strong',l.time+' · '+l.who+': '),document.createTextNode(l.text));t.append(p);}t.scrollTop=t.scrollHeight;}
-function controls(){const a=active();for(const k of ['mute','hold','transfer','end'])$(k).disabled=!a;$('start').disabled=a;$('personal-start').disabled=a;$('create-custom').disabled=a;$('reply-send').disabled=!a||held;$('next-line').disabled=!a||held||page==='personal'||call?.index>=call?.scenario.lines.length;$('verify').disabled=!call?.faultApplied;$('record').disabled=!a||pendingMic||!!recording||!$('consent').checked;$('stop-record').disabled=!recording||!!recording.stopping;$('replay-voice').disabled=!a||held||page==='personal';$('test-voice').disabled=held||page==='personal';$('call-status').textContent=a?(held?'On hold':'In call'):call?.ended?'Completed':'Ready';$('hold').textContent=held?'Resume':'Hold';$('mute').textContent=muted?'Unmute':'Mute';renderScenarios();}
+function controls(){const a=active();for(const k of ['mute','hold','transfer','end'])$(k).disabled=!a;$('start').disabled=a;$('personal-start').disabled=a;$('create-custom').disabled=a;$('reply-send').disabled=!a||held;$('next-line').disabled=!a||held||page==='personal'||fileMode()||call?.index>=call?.scenario.lines.length;$('verify').disabled=!call?.faultApplied;$('record').disabled=!a||pendingMic||!!recording||!$('consent').checked;$('stop-record').disabled=!recording||!!recording.stopping;$('replay-voice').disabled=!a||held||page==='personal';$('test-voice').disabled=held||page==='personal';$('voice-source').disabled=a;$('caller-file').disabled=a;$('test-speakers').disabled=held||page==='personal';$('call-status').textContent=a?(held?'On hold':'In call'):call?.ended?'Completed':'Ready';$('hold').textContent=held?'Resume':'Hold';$('mute').textContent=muted?'Unmute':'Mute';renderScenarios();}
 $('consent').onchange=controls;
 function store(){return window.WIIServerLab.createStore(localStorage,window.LabDirectory);}
-function start(s,personal=false){if(active()||pendingMic||recording)return;stopSpeech();clearPreview();let applied=false;if(s.fault!=='none'){if(!confirm('Apply this fictional fault to your shared server lab? It will remain until you fix or reset it.'))return;try{applied=M.applyFault(store(),window.WIIServerLab,window.LabDirectory,s.fault);}catch(e){status('Cannot apply fault: '+e.message);return;}}
+function start(s,personal=false){if(active()||pendingMic||recording)return;if(!personal&&fileMode()&&!callerFileUrl){voiceStatus('Choose a caller recording before starting.');return;}stopSpeech();clearPreview();let applied=false;if(s.fault!=='none'){if(!confirm('Apply this fictional fault to your shared server lab? It will remain until you fix or reset it.'))return;try{applied=M.applyFault(store(),window.WIIServerLab,window.LabDirectory,s.fault);}catch(e){status('Cannot apply fault: '+e.message);return;}}
  call={id:M.id(),scenario:s,started:Date.now(),lines:[],index:0,faultApplied:applied,personal,ended:false};held=muted=false;$('notes').value='';$('outcome').value='In progress';$('verification').textContent='';$('call-queue').textContent='Service Desk';$('consent').checked=false;$('rec-status').textContent='Off';$('mic-device').textContent='Microphone off';$('mic-level').value=0;micStatus('Confirm consent, press Record mic, then speak to check the input level.');document.querySelectorAll('#rubric input').forEach(x=>x.checked=false);document.querySelector('[data-pane=notes]').click();status('');preview();
- if(personal){$('caller-name').textContent=s.caller;$('caller-scenario').textContent=s.title;log('Session',s.intro);$('caller-current').textContent=s.intro;}else{lab(s.tool);const opening=M.personas[$('persona').value]+s.intro;log(s.caller,opening);$('caller-current').textContent=opening;say(opening);if(!$('transcript-enabled').checked)status('Caller: '+opening);startNoise();}controls();}
+ if(personal){$('caller-name').textContent=s.caller;$('caller-scenario').textContent=s.title;log('Session',s.intro);$('caller-current').textContent=s.intro;}else{lab(s.tool);if(fileMode()){$('caller-current').textContent='Local caller recording · listen and respond. No automatic transcript.';log('System','Local caller recording selected; speech is not transcribed.');playLocal();}else{const opening=(M.personas[$('persona').value]||'')+s.intro;log(s.caller,opening);$('caller-current').textContent=opening;say(opening);if(!$('transcript-enabled').checked)status('Caller: '+opening);}startNoise();}controls();}
 $('start').onclick=()=>start(selected);
 $('personal-start').onclick=()=>start({id:'personal',title:$('personal-name').value.trim()||'Personal practice',caller:$('personal-mode').value==='partner'?'Partner role-play':'Self practice',intro:$('personal-prompt').value.trim()||'Practise a professional greeting, triage and close.',lines:[],fault:'none',tool:$('lab-tool').value},true);
-function nextLine(){if(!active()||held||call.personal)return;const s=call.scenario;if(call.index>=s.lines.length)return;let msg=s.lines[call.index++];if($('difficulty').value==='Advanced')msg+=' Please explain how you know.';if($('difficulty').value==='Intermediate')msg+=' What is the next step?';log(s.caller,msg);$('caller-current').textContent=msg;say(msg);if(!$('transcript-enabled').checked)status('Caller: '+msg);controls();}
+function nextLine(){if(!active()||held||call.personal||fileMode())return;const s=call.scenario;if(call.index>=s.lines.length)return;let msg=s.lines[call.index++];const prefix={stressed:'I need to get back to work quickly. ',confused:'Could you walk me through this? ',frustrated:'This is really disrupting my work. ',skeptical:'How can we be sure? '};if(call.index===1)msg=(prefix[$('persona').value]||'')+msg;if($('difficulty').value==='Advanced')msg+=' Please explain how you know.';if($('difficulty').value==='Intermediate')msg+=' What is the next step?';log(s.caller,msg);$('caller-current').textContent=msg;say(msg);if(!$('transcript-enabled').checked)status('Caller: '+msg);controls();}
 $('next-line').onclick=nextLine;$('reply-form').onsubmit=e=>{e.preventDefault();if(!active()||held)return;const t=$('reply').value.trim();if(t){log('You',t);$('reply').value='';nextLine();}};
 $('mute').onclick=()=>{if(!active())return;muted=!muted;if(recording)recording.stream.getAudioTracks().forEach(t=>t.enabled=!muted&&!held);controls();};
 $('hold').onclick=()=>{if(!active())return;held=!held;if(recording)recording.stream.getAudioTracks().forEach(t=>t.enabled=!muted&&!held);if(held){stopSpeech();voiceStatus('Caller on hold.');stopNoise();}else{voiceStatus('Call resumed. Replay caller if needed.');startNoise();}log('System',held?'Call placed on hold.':'Call resumed.');controls();};
@@ -192,6 +247,6 @@ function revoke(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];}
 async function loadRecordings(){const list=$('recording-list');revoke();list.replaceChildren();try{const items=await dbOp('readonly',s=>s.getAll());if(page!=='recordings')return;if(!items.length)list.append(el('p','No recordings saved yet.'));for(const x of items.sort((a,b)=>b.date.localeCompare(a.date))){const div=el('div',undefined,'record-item'),u=URL.createObjectURL(x.blob);urls.push(u);const audio=el('audio');audio.controls=true;audio.preload='metadata';audio.src=u;audio.muted=false;audio.volume=1;const playback=el('p',x.signalObserved===false?'No clear microphone signal was detected during capture.':x.signalObserved===true?'Microphone signal detected during capture.':'Audio file · input level not verified.','help');audio.addEventListener('error',()=>playback.textContent='Playback unavailable in this browser. Try downloading the audio file.');const a=el('a','Download');a.href=u;a.download='wii-call-'+x.id+(x.blob.type.includes('mp4')?'.m4a':x.blob.type.includes('wav')?'.wav':x.blob.type.includes('mpeg')?'.mp3':x.blob.type.includes('ogg')?'.ogg':'.webm');const del=el('button','Delete');del.onclick=async()=>{if(confirm('Delete this local recording?')){try{await dbOp('readwrite',s=>s.delete(x.id));loadRecordings();}catch(e){alert(e.message);}}};div.append(el('strong',x.title),el('p',new Date(x.date).toLocaleString()+(x.duration!=null?' · '+M.formatTime(x.duration):'')),audio,playback,a,document.createTextNode('  '),del);list.append(div);}}catch(e){list.append(el('p','Recording storage unavailable: '+e.message));}}
 $('upload').onchange=async()=>{const f=$('upload').files[0];if(!f)return;try{if(!f.type.startsWith('audio/')||f.size>50*1024*1024)throw Error('Choose an audio file under 50 MB.');if(!confirm('Confirm you have consent to store this recording locally.'))return;await saveRecording({id:M.id(),title:f.name,date:new Date().toISOString(),blob:f});loadRecordings();}catch(e){alert(e.message);}finally{$('upload').value='';}};
 function renderHistory(){const list=$('history-list');list.replaceChildren();if(!history.length)list.append(el('p','No completed calls yet.'));for(const x of history){const d=el('details',undefined,'history-item'),s=el('summary',x.title+' · '+M.formatTime(x.duration)+' · '+x.outcome);d.append(s,el('p',new Date(x.date).toLocaleString()),el('p',x.notes||'No notes.'),el('p','Self-assessment: '+x.checked.length+' / '+M.checks.length),el('p',x.verified===null?'Lab result: not verified':x.verified?'Lab result: verified':'Lab result: not resolved'));for(const l of x.lines||[])d.append(el('p',l.time+' · '+l.who+': '+l.text));const b=el('button','Delete history entry');b.onclick=()=>{if(confirm('Delete this history entry?'))try{const next=history.filter(y=>y.id!==x.id);M.saveList(localStorage,H,next);history=next;renderHistory();}catch(e){alert(e.message);}};d.append(b);list.append(d);}}
-window.addEventListener('beforeunload',e=>{if(active()||recording||pendingMic){e.preventDefault();e.returnValue='';}});window.addEventListener('pagehide',()=>{stopSpeech();stopNoise();if(recording){stopMeter(recording);recording.stream.getTracks().forEach(t=>t.stop());}clearPreview();revoke();});
+window.addEventListener('beforeunload',e=>{if(active()||recording||pendingMic){e.preventDefault();e.returnValue='';}});window.addEventListener('pagehide',()=>{stopSpeech();stopNoise();if(recording){stopMeter(recording);recording.stream.getTracks().forEach(t=>t.stop());}clearPreview();revoke();if(callerFileUrl)URL.revokeObjectURL(callerFileUrl);});
 const initial=new URLSearchParams(location.search).get('tool');if(Object.hasOwn(M.tools,initial)){selected=M.scenarios.find(s=>s.tool===initial)||selected;lab(initial);}else lab(selected.tool);preview();controls();
 })();
