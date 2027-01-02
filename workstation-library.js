@@ -75,6 +75,7 @@ function detail(p,assembly=false){
 }
 function heading(title,subtitle){let h=elem('div','ws-section-head'),left=elem('div');left.append(elem('h2','',title),elem('p','',subtitle));h.append(left);return h;}
 function renderHardware(){
+ if(root.WIIHardware){root.WIIHardware.mount(target,art,parts,()=>{mode='assembly';selected='board';renderAssembly();});return;}
  target.replaceChildren();let h=heading('Stage 1 — Hardware components','');
  h.append(button('Open assembly bench','ws-primary',()=>{mode='assembly';selected='board';renderAssembly()}));target.append(h);
  const grid=elem('div','ws-part-grid ws-gallery');
@@ -132,6 +133,6 @@ if(!meta.some(x=>x[0]===requested)){
  for(const [key,title,description,asset] of meta){const a=link('',moduleUrl(key),'ws-module-card');a.append(picture(asset,title),elem('h2','',title),elem('p','',description),elem('span','ws-action','Explore'));overview.append(a);}
 }else{
  overview.hidden=true;target.hidden=false;$('ws-back').href=libraryUrl;$('ws-back').textContent='← Windows modules';$('ws-windows-title').textContent=meta.find(x=>x[0]===requested)[1];$('ws-windows-subtitle').textContent='Windows Workstation · '+meta.find(x=>x[0]===requested)[2];
- if(requested==='hardware'){renderHardware();}else renderLessons(requested);
+ if(requested==='hardware'){renderHardware();}else if(requested==='firmware'&&root.WIIFirmware){root.WIIFirmware.mount(target,art);}else renderLessons(requested);
 }
 })(typeof window==='undefined'?globalThis:window);
