@@ -13,28 +13,31 @@ const devices={ssd:'Internal NVMe SSD',usb:'USB installation media',net:'Network
 const faults={none:'No fault',ram:'Memory not detected',cpu:'CPU fan not detected',disk:'SSD not detected',loader:'Bootloader damaged',os:'OS startup failure'};
 // Context-sensitive guide for the four available POST hardware conditions.
 const postGuides={
- none:{title:'No hardware fault selected',what:'The simulated CPU cooling, RAM and SSD are detected normally. This is the baseline for comparing failed POST checks.',causes:'No hardware fault is injected. An operating-system or bootloader issue may still exist separately.',steps:['Select Power on or Restart / run POST.','Confirm CPU fan, Memory and Storage detection each report OK.'],verify:'Expected result: POST passed. If Windows still does not start, investigate boot device selection and startup.'},
+ none:{title:'No hardware fault selected',what:'No hardware fault is injected. With all device controllers enabled, CPU cooling, RAM and SSD should be detected normally.',causes:'No hardware fault is injected. A disabled storage controller, operating-system or bootloader issue may still exist separately.',steps:['Select Power on or Restart / run POST.','Confirm CPU fan, Memory and Storage detection each report OK.'],verify:'Expected result: POST passed. If Windows still does not start, investigate boot device selection and startup.'},
  ram:{title:'Memory (RAM) not detected',what:'The firmware cannot initialize or recognize the installed RAM. In this simulation POST stops at the memory check.',causes:'A loose or incorrectly seated DIMM, wrong slot, incompatible memory type, failed RAM module or motherboard slot.',steps:['Power off the PC. On real hardware, unplug the power and follow the service manual and ESD precautions.','Reseat compatible RAM in the motherboard’s recommended slot. If necessary test one known-good module at a time.','Power on and rerun POST; if the fault persists, isolate the module or slot and escalate.'],verify:'Memory should report OK and the firmware should show the expected capacity (16 GB in PC01).',action:'Reseat memory (simulation)',source:['ASUS motherboard installation guide','https://dlcdnets.asus.com/pub/ASUS/mb/13MANUAL/Q_MB_Installation_Guide_EM_WEB.pdf']},
  cpu:{title:'CPU fan not detected',what:'Firmware does not receive the expected fan-speed signal. PC01 stops during the CPU fan check to represent a cooling fault; real computers may show a warning instead.',causes:'A loose fan connector, connection to the wrong header, blocked or failed fan, or a fan speed below the detection limit.',steps:['Power off the PC. On real hardware, unplug power and allow components to cool before servicing.','Check the cooler connection to the correct CPU_FAN header and inspect for obstruction or fan damage. Follow the cooler manual for liquid-cooling systems.','Reconnect or replace a faulty fan, then power on and check the fan RPM and CPU temperature in firmware.'],verify:'CPU fan should report OK. Do not continue using a real PC with failed cooling or an overheating warning.',action:'Reconnect CPU fan (simulation)',source:['ASUS CPU fan POST guidance','https://www.asus.com/au/support/faq/1006064/']},
  disk:{title:'SSD not detected',what:'The firmware cannot locate the internal storage device. PC01 can pass POST but reports that no internal drive was detected; the OS may not boot.',causes:'An improperly seated M.2 SSD, loose SATA data/power connector, unsupported slot or interface, or a failed drive.',steps:['Power off the PC. On real hardware, unplug power and follow the service manual and ESD precautions.','Check the SSD’s slot compatibility. Reseat the M.2 drive or check the SATA data and power connections.','Power on, confirm storage detection in UEFI and run diagnostics. If still missing, escalate; protect existing data and do not format the drive as a troubleshooting step.'],verify:'Storage detection should report OK and the drive should appear in BIOS / UEFI. Test booting from the internal SSD.',action:'Reconnect SSD (simulation)',source:['Dell SSD troubleshooting','https://www.dell.com/support/contents/en-bg/article/product-support/self-support-knowledgebase/data-storage-backup-and-recovery/hard-drive-ssd-issues']}
 };
-const defaults=()=>({mode:'UEFI',secure:true,tpm:true,order:['ssd','usb','net'],usb:false,trust:true,network:false,fault:'none',powered:false,post:'',boot:'',trace:[],tests:{},date:'2027-01-02',time:'09:00'});
-function health(s,id){return !(id==='ram'&&s.fault==='ram'||id==='cpu'&&s.fault==='cpu'||id==='disk'&&s.fault==='disk');}
+const defaults=()=>({mode:'UEFI',secure:true,tpm:true,fast:false,numlock:true,logo:true,usbEnabled:true,netEnabled:true,storageEnabled:true,virtualization:true,netProtocol:'IPv4',order:['ssd','usb','net'],usb:false,trust:true,network:false,fault:'none',powered:false,post:'',boot:'',trace:[],tests:{},date:'2027-01-02',time:'09:00'});
+function health(s,id){return !(id==='ram'&&s.fault==='ram'||id==='cpu'&&s.fault==='cpu'||id==='disk'&&(s.fault==='disk'||s.storageEnabled===false));}
 function postCheck(s){const steps=[['CPU fan',health(s,'cpu')],['Memory',health(s,'ram')],['Storage detection',health(s,'disk')]];const fail=steps.find(([label,ok])=>!ok&&label!=='Storage detection');return {steps,ok:!fail,message:fail?'POST stopped: '+fail[0]+' check failed.':steps[2][1]?'POST passed.':'POST passed; no internal drive detected.'};}
 function bootCheck(s,override){
  const p=postCheck(s),trace=[p.message];
  if(!p.ok)return {ok:false,trace,message:p.message};
+ if(s.fast)trace.push('Fast Boot: optional extended checks skipped');
+ trace.push('NumLock: '+(s.numlock?'On':'Off'),'Startup logo: '+(s.logo?'Enabled':'Disabled'));
  const list=override?[override]:s.order;
  let device=null,blocked=false;
  for(const id of list){
-  if(id==='ssd'&&!health(s,'disk')||id==='usb'&&!s.usb||id==='net'&&!s.network){trace.push(devices[id]+': unavailable');continue;}
+  if(id==='ssd'&&!health(s,'disk')||id==='usb'&&(!s.usb||s.usbEnabled===false)||id==='net'&&(!s.network||s.netEnabled===false||s.netProtocol==='IPv6')){trace.push(devices[id]+': unavailable');continue;}
   if(id==='usb'&&s.mode==='UEFI'&&s.secure&&!s.trust){trace.push('USB: signature rejected by Secure Boot');blocked=true;continue;}
+  if(s.mode==='Legacy'&&id==='usb'){trace.push('USB: training installation media requires UEFI');continue;}
   if(s.mode==='Legacy'&&id==='ssd'){trace.push('SSD: this lab image uses UEFI/GPT');continue;}
   device=id;trace.push(devices[id]+': selected');break;
  }
  if(!device)return {ok:false,trace,message:blocked?'Boot blocked: untrusted media.':'No bootable device found.'};
  if(device==='usb'){trace.push('Installer loaded');return {ok:true,device,trace,message:'Installation media started.'};}
- if(device==='net'){trace.push('PXE service answered');return {ok:true,device,trace,message:'Network deployment environment started.'};}
+ if(device==='net'){trace.push('PXE IPv4 service answered');return {ok:true,device,trace,message:'Network deployment environment started.'};}
  if(s.fault==='loader'){trace.push('Boot manager: damaged');return {ok:false,device,trace,message:'Boot manager could not load.'};}
  trace.push('Boot manager loaded');
  if(s.fault==='os'){trace.push('OS initialization failed');return {ok:false,device,trace,message:'Startup repair required.'};}
@@ -62,7 +65,7 @@ function mount(target,art){
  function mini(id){
   const x=el('div','fw-mini fw-mini-'+id);x.setAttribute('aria-hidden','true');
   if(id==='post'){x.append(div('fw-mini-monitor',el('span','','WII • POST'),el('strong','','CPU ✓   RAM ✓'),el('small','','Storage detected')));x.append(pic('case',''));}
-  if(id==='uefi'){x.append(el('strong','','WII Firmware Setup'),div('fw-mini-tabs',el('span','','System'),el('span','','Boot'),el('span','','Security')),readout('Boot mode','UEFI'),readout('Memory','16 GB'),readout('Boot priority','NVMe SSD'));}
+  if(id==='uefi'){x.append(el('strong','','WII Firmware Setup'),div('fw-mini-tabs',el('span','','Main'),el('span','','Advanced'),el('span','','Boot'),el('span','','Security'),el('span','','Exit')),readout('Boot mode','UEFI'),readout('Memory','16 GB'),readout('Boot priority','NVMe SSD'));}
   if(id==='security'){x.append(el('strong','fw-mini-shield','✓'),el('strong','','Secure Boot'),status('Trusted','ok'),readout('TPM','2.0 Ready'));}
   if(id==='boot'){x.append(el('strong','','Boot options'));for(const [i,name] of Object.values(devices).entries())x.append(readout('0'+(i+1),name));}
   if(id==='startup'){x.append(el('span','fw-start-logo','WII'),el('strong','','Starting workstation'),div('fw-mini-progress',el('span')),el('small','','Boot manager → OS'));}
@@ -102,6 +105,9 @@ function mount(target,art){
   controls.append(guide);
  }
  function openUefi(){
+  if(root.WIIUefi){root.WIIUefi.mount(target,{state:s,defaults,bootCheck,health,onCommit:(next,boot)=>{
+   s={...s,...next,order:[...next.order]};s.boot=boot?.message||'';s.trace=boot?.trace||[];if(boot){s.powered=true;s.post=postCheck(s).message;}save();
+  },onExit:msg=>{screen='';draft=null;refresh(msg);}});return;}
   if(!draft)draft={...s,order:[...s.order]};
   const {visual,controls}=shell('BIOS / UEFI setup','Change virtual firmware configuration, then save or discard it.');
   panel(visual,'Firmware Setup',div('fw-firmware-tabs',el('span','','System'),el('span','','Configuration')),readout('Processor','x86-64 training CPU'),readout('Memory',health(s,'ram')?'16 GB':'Not detected'),readout('Storage',health(s,'disk')?'512 GB NVMe':'Not detected'),readout('Boot mode',draft.mode),readout('System date / time',draft.date+' '+draft.time),readout('Secure Boot',draft.mode==='UEFI'&&draft.secure?'Enabled':'Disabled'),readout('Primary boot device',devices[draft.order[0]]));
@@ -127,7 +133,7 @@ function mount(target,art){
  function openStartup(){
   const {visual,controls}=shell('Bootloader and startup','Trace firmware, boot manager and OS initialization; practise repair.');
   const steps=['Power-on','POST','Boot device','Boot manager','Operating system','Sign-in'];
-  const screen=div('fw-start-screen',el('span','fw-start-logo','WII'),el('h3','',s.boot||'Ready to start'),el('p','',s.trace.length?'Startup trace recorded below.':'Select Start workstation to begin.'));
+  const screen=div('fw-start-screen',...(s.logo?[el('span','fw-start-logo','WII')]:[]),el('h3','',s.boot||'Ready to start'),el('p','',s.trace.length?'Startup trace recorded below.':'Select Start workstation to begin.'));
   const completed=[s.powered,s.trace.some(t=>t.startsWith('POST passed')),s.trace.some(t=>t.endsWith(': selected')),s.trace.includes('Boot manager loaded'),s.trace.includes('OS initialized'),s.trace.includes('Sign-in screen ready')];
   const path=el('div','fw-start-steps');steps.forEach((step,i)=>{const e=el('span','',(completed[i]?'✓ ':'')+step);e.dataset.done=String(Boolean(completed[i]));path.append(e);});panel(visual,'Startup monitor',screen,path,div('fw-log',...s.trace.map(x=>el('small','',x))));
   controls.append(field('Startup fault',select([['none','No fault'],['loader','Damaged boot manager'],['os','OS startup failure'],['disk','Missing SSD']],['none','loader','os','disk'].includes(s.fault)?s.fault:'none',v=>{s.fault=v;s.tests={};s.boot='';s.trace=[];refresh('Scenario set. Start the workstation.');})),btn('Start workstation',()=>runBoot(),'ws-primary'),btn('Repair boot manager',()=>{if(s.fault==='loader'){s.fault='none';s.tests={};s.boot='';s.trace=[];refresh('Boot manager repaired. Restart to verify.');}else refresh('No boot manager fault to repair.');}),btn('Run startup repair',()=>{if(s.fault==='os'){s.fault='none';s.tests={};s.boot='';s.trace=[];refresh('Startup issue repaired. Restart to verify.');}else refresh('Startup repair found no OS initialization fault.');}),btn('Reconnect internal SSD',()=>{if(s.fault==='disk'){s.fault='none';s.tests={};s.boot='';s.trace=[];refresh('Internal SSD detected. Restart to verify.');}else refresh('SSD already detected.');}));
