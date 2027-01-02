@@ -11,6 +11,13 @@ const definitions=[
 ];
 const devices={ssd:'Internal NVMe SSD',usb:'USB installation media',net:'Network (PXE)'};
 const faults={none:'No fault',ram:'Memory not detected',cpu:'CPU fan not detected',disk:'SSD not detected',loader:'Bootloader damaged',os:'OS startup failure'};
+// Context-sensitive guide for the four available POST hardware conditions.
+const postGuides={
+ none:{title:'No hardware fault selected',what:'The simulated CPU cooling, RAM and SSD are detected normally. This is the baseline for comparing failed POST checks.',causes:'No hardware fault is injected. An operating-system or bootloader issue may still exist separately.',steps:['Select Power on or Restart / run POST.','Confirm CPU fan, Memory and Storage detection each report OK.'],verify:'Expected result: POST passed. If Windows still does not start, investigate boot device selection and startup.'},
+ ram:{title:'Memory (RAM) not detected',what:'The firmware cannot initialize or recognize the installed RAM. In this simulation POST stops at the memory check.',causes:'A loose or incorrectly seated DIMM, wrong slot, incompatible memory type, failed RAM module or motherboard slot.',steps:['Power off the PC. On real hardware, unplug the power and follow the service manual and ESD precautions.','Reseat compatible RAM in the motherboard’s recommended slot. If necessary test one known-good module at a time.','Power on and rerun POST; if the fault persists, isolate the module or slot and escalate.'],verify:'Memory should report OK and the firmware should show the expected capacity (16 GB in PC01).',action:'Reseat memory (simulation)',source:['ASUS motherboard installation guide','https://dlcdnets.asus.com/pub/ASUS/mb/13MANUAL/Q_MB_Installation_Guide_EM_WEB.pdf']},
+ cpu:{title:'CPU fan not detected',what:'Firmware does not receive the expected fan-speed signal. PC01 stops during the CPU fan check to represent a cooling fault; real computers may show a warning instead.',causes:'A loose fan connector, connection to the wrong header, blocked or failed fan, or a fan speed below the detection limit.',steps:['Power off the PC. On real hardware, unplug power and allow components to cool before servicing.','Check the cooler connection to the correct CPU_FAN header and inspect for obstruction or fan damage. Follow the cooler manual for liquid-cooling systems.','Reconnect or replace a faulty fan, then power on and check the fan RPM and CPU temperature in firmware.'],verify:'CPU fan should report OK. Do not continue using a real PC with failed cooling or an overheating warning.',action:'Reconnect CPU fan (simulation)',source:['ASUS CPU fan POST guidance','https://www.asus.com/au/support/faq/1006064/']},
+ disk:{title:'SSD not detected',what:'The firmware cannot locate the internal storage device. PC01 can pass POST but reports that no internal drive was detected; the OS may not boot.',causes:'An improperly seated M.2 SSD, loose SATA data/power connector, unsupported slot or interface, or a failed drive.',steps:['Power off the PC. On real hardware, unplug power and follow the service manual and ESD precautions.','Check the SSD’s slot compatibility. Reseat the M.2 drive or check the SATA data and power connections.','Power on, confirm storage detection in UEFI and run diagnostics. If still missing, escalate; protect existing data and do not format the drive as a troubleshooting step.'],verify:'Storage detection should report OK and the drive should appear in BIOS / UEFI. Test booting from the internal SSD.',action:'Reconnect SSD (simulation)',source:['Dell SSD troubleshooting','https://www.dell.com/support/contents/en-bg/article/product-support/self-support-knowledgebase/data-storage-backup-and-recovery/hard-drive-ssd-issues']}
+};
 const defaults=()=>({mode:'UEFI',secure:true,tpm:true,order:['ssd','usb','net'],usb:false,trust:true,network:false,fault:'none',powered:false,post:'',boot:'',trace:[],tests:{},date:'2027-01-02',time:'09:00'});
 function health(s,id){return !(id==='ram'&&s.fault==='ram'||id==='cpu'&&s.fault==='cpu'||id==='disk'&&s.fault==='disk');}
 function postCheck(s){const steps=[['CPU fan',health(s,'cpu')],['Memory',health(s,'ram')],['Storage detection',health(s,'disk')]];const fail=steps.find(([label,ok])=>!ok&&label!=='Storage detection');return {steps,ok:!fail,message:fail?'POST stopped: '+fail[0]+' check failed.':steps[2][1]?'POST passed.':'POST passed; no internal drive detected.'};}
@@ -34,7 +41,7 @@ function bootCheck(s,override){
  trace.push('OS initialized','Sign-in screen ready');return {ok:true,device,trace,message:'Windows training sign-in is ready.'};
 }
 function move(order,id,dir){const i=order.indexOf(id),j=i+dir;if(i<0||j<0||j>=order.length)return order.slice();const arr=order.slice();[arr[i],arr[j]]=[arr[j],arr[i]];return arr;}
-const api={definitions,defaults,postCheck,bootCheck,move,health};
+const api={definitions,defaults,postCheck,bootCheck,move,health,postGuides};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
 const el=(tag,cls,content)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(content!==undefined)x.textContent=content;return x;};
 const btn=(label,fn,cls='ws-secondary')=>{const x=el('button',cls,label);x.type='button';x.onclick=fn;return x;};
@@ -78,7 +85,21 @@ function mount(target,art){
   const p=postCheck(s),screenBody=div('fw-monitor',el('strong','','PC01 · POST'),el('p','',s.powered?s.post||'Power applied.':'System powered off'));
   if(s.powered&&s.post)for(const [label,ok] of p.steps){if(!p.ok&&label!=='CPU fan'&&!health(s,'cpu'))break;screenBody.append(readout(label,ok?'OK':'FAULT'));if(!ok&&label==='Memory')break;}
   panel(visual,'Workstation',div('fw-machine',screenBody,pic('case','Desktop tower')));
-  controls.append(el('h3','','Power controls'),btn(s.powered?'Power off':'Power on',()=>{s.powered=!s.powered;s.post=s.powered?postCheck(s).message:'';s.boot='';s.trace=[];refresh(s.powered?s.post:'System powered off.');},'ws-primary'),btn('Restart / run POST',()=>{s.powered=true;s.post=postCheck(s).message;s.boot='';s.trace=[];refresh(s.post);}),el('h3','','Practice fault'),field('Hardware condition',select(Object.entries(faults).slice(0,4),s.fault in faults&&['none','ram','cpu','disk'].includes(s.fault)?s.fault:'none',v=>{s.fault=v;s.tests={};s.powered=false;s.post='';s.boot='';s.trace=[];refresh('Fault configured. Power on to test.');})),el('p','ws-help','A missing SSD does not necessarily stop POST; it can prevent OS boot.'));
+  const condition=Object.hasOwn(postGuides,s.fault)?s.fault:'none';
+  controls.append(el('h3','','Power controls'),btn(s.powered?'Power off':'Power on',()=>{s.powered=!s.powered;s.post=s.powered?postCheck(s).message:'';s.boot='';s.trace=[];refresh(s.powered?s.post:'System powered off.');},'ws-primary'),btn('Restart / run POST',()=>{s.powered=true;s.post=postCheck(s).message;s.boot='';s.trace=[];refresh(s.post);}),el('h3','','Practice fault'),field('Hardware condition',select(Object.entries(faults).slice(0,4),condition,v=>{s.fault=v;s.tests={};s.powered=false;s.post='';s.boot='';s.trace=[];refresh('Fault configured. Power on to test.');})));
+  const g=postGuides[condition],guide=el('section','fw-fault-guide');
+  guide.setAttribute('aria-label','Troubleshooting guidance for '+g.title);
+  guide.append(div('fw-fault-title',el('h3','',g.title),status(condition==='none'?'Normal':'Fault',condition==='none'?'ok':'bad')));
+  const block=(label,body)=>div('fw-fault-block',el('h4','',label),el('p','',body));
+  guide.append(block('What this means',g.what),block('Possible causes',g.causes));
+  const steps=el('ol');g.steps.forEach(step=>steps.append(el('li','',step)));
+  guide.append(div('fw-fault-block',el('h4','','Suggested resolution'),steps),block('Verify the fix',g.verify));
+  if(g.action){
+   const fix=btn(g.action,()=>{if(s.powered||s.fault!==condition)return;s.fault='none';s.tests={};s.post='';s.boot='';s.trace=[];refresh('Simulated repair applied. Power on and run POST to verify the fix.');});
+   fix.disabled=s.powered;guide.append(fix,el('small','fw-fault-hint',s.powered?'Power off before applying the simulated hardware repair.':'Apply the simulated repair, then power on to verify.'));
+  }
+  if(g.source){const a=el('a','fw-fault-source',g.source[0]);a.href=g.source[1];a.target='_blank';a.rel='noopener noreferrer';guide.append(a);}
+  controls.append(guide);
  }
  function openUefi(){
   if(!draft)draft={...s,order:[...s.order]};
