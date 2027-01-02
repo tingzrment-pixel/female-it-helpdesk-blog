@@ -4,38 +4,78 @@ const M=window.WIIMock,$=id=>document.getElementById(id),C='wii.mock.custom.v1',
 let custom=M.readList(localStorage,C),history=M.readList(localStorage,H),selected=M.scenarios[0],filter='All',page='practice',call=null,held=false,muted=false,recording=null,pendingMic=false,noise=null,urls=[],previewUrl=null,utterance=null,speechTimer=null,voices=[],callerFileUrl=null,previewPlaying=false,audioRun=0;
 const status=t=>$('status').textContent=t, el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const active=()=>!!call&&!call.ended;
-function fillTools(id){Object.entries(M.tools).forEach(([key,v])=>{let o=el('option',v[0]);o.value=key;$(id).append(o);});}fillTools('lab-tool');fillTools('custom-tool');
-function lab(tool){if(!Object.hasOwn(M.tools,tool))tool='server';$('lab-tool').value=tool;const src=M.tools[tool][1];if($('lab-frame').getAttribute('src')!==src)$('lab-frame').src=src;}
-// Keep the embedded practice area free of duplicate global navigation/footer,
- // including when a same-origin tool navigates to another page within the iframe.
- $('lab-frame').addEventListener('load',()=>{
-  try{
-   const doc=$('lab-frame').contentDocument;
-   if(!doc||doc.location.origin!==location.origin||!doc.body)return;
-   doc.documentElement.classList.add('wii-mock-embed');
-   doc.body.setAttribute('data-wii-no-resume','');
-   if(!doc.getElementById('wii-embedded-chrome')){
-    const sheet=doc.createElement('style');
-    sheet.id='wii-embedded-chrome';
-    sheet.textContent='html.wii-mock-embed body>nav,html.wii-mock-embed body>footer,html.wii-mock-embed .wii-page-end,html.wii-mock-embed .wii-mock-entry{display:none!important}';
-    doc.head.append(sheet);
-   }
-  }catch{/* External content is not modified. */}
+function fillTools(id){Object.entries(M.tools).forEach(([key,v])=>{let o=el('option',v[0]);o.value=key;$(id).append(o);});}fillTools('custom-tool');
+function toolUrl(tool){return ({ticketing:'/ticketing#tickets',server:'/lab',virtual:'/virtualization',workstation:'/client-pc?os=windows',network:'/network'})[tool]||'/lab';}
+function openExternal(url){window.open(url,'_blank','noopener,noreferrer');}
+$('open-ticket').onclick=()=>openExternal(toolUrl('ticketing'));
+let kbMode='local',kbSerial=0,kbArticles=null;
+function kbAllowed(){return page==='personal'||$('assistance').value!=='exam';}
+function kbVisibility(){
+ const allow=kbAllowed();$('kb-guided').hidden=!allow;$('kb-exam').hidden=allow;
+ if(!allow){kbSerial++;$('kb-results').hidden=true;}
+ $('kb-recommendation').hidden=!$('kb-results').hidden||(page==='practice'&&!$('hints').checked);
+}
+function kbSource(mode){
+ kbSerial++;kbMode=mode;const web=mode==='web';
+ $('kb-local').setAttribute('aria-pressed',String(!web));$('kb-web').setAttribute('aria-pressed',String(web));
+ $('kb-local-pane').hidden=web;$('kb-web-pane').hidden=!web;$('kb-results').hidden=true;
+ $('kb-status').textContent='';kbVisibility();
+}
+function updateKnowledge(s){
+ const g=M.guideFor(s);$('kb-query').value=g.query;$('kb-rec-title').textContent=g.title;
+ $('kb-rec-label').textContent=s&&M.scenarios.some(x=>x.id===s.id)?'Recommended for this scenario':'General troubleshooting guide';
+ $('kb-rec-link').href='/reference#'+g.id;
+ $('kb-steps').replaceChildren(...g.steps.map(t=>el('li',t)));
+ const related=$('kb-secondary');related.replaceChildren();
+ if(g.related){const a=el('a','Related guide · '+g.related+' ↗');a.href='/reference#'+g.related;a.target='_blank';a.rel='noopener noreferrer';related.append(a);}
+ kbSource('local');
+}
+async function loadKb(){
+ if(kbArticles)return kbArticles;
+ const r=await fetch('/reference',{credentials:'same-origin'});
+ if(!r.ok)throw Error('Knowledge Base is unavailable.');
+ const doc=new DOMParser().parseFromString(await r.text(),'text/html');
+ const entries=[...doc.querySelectorAll('details[id]')].filter(n=>/^KB-\d+$/.test(n.id)).map(n=>{
+  const summary=n.querySelector('summary')?.textContent||n.id;
+  const category=n.querySelector('summary strong')?.textContent||'';
+  return {id:n.id,title:summary.replace(category,'').trim()||n.id,tags:n.dataset.tags||'',body:n.querySelector('.steps')?.textContent||''};
  });
- $('lab-tool').onchange=()=>lab($('lab-tool').value);$('open-ticket').onclick=()=>lab('ticketing');
-$('expand').onclick=()=>{const expanded=$('workspace').classList.toggle('expanded');$('expand').textContent=expanded?'Restore layout':'Expand lab';$('expand').setAttribute('aria-expanded',String(expanded));};
-function renderScenarios(){const list=$('scenario-list');list.replaceChildren();for(const s of [...M.scenarios,...custom].filter(s=>(filter==='All'||s.tier===filter)&&[s.title,s.caller,s.tier,M.tools[s.tool]?.[0]].join(' ').toLowerCase().includes($('scenario-search').value.trim().toLowerCase()))){const b=el('button',undefined,'scenario');b.type='button';b.setAttribute('aria-pressed',String(selected?.id===s.id));b.disabled=active();b.append(el('strong',s.title),el('small',s.tier+' · '+M.tools[s.tool]?.[0]));b.onclick=()=>{selected=s;preview();renderScenarios();lab(s.tool);};list.append(b);}if(!list.children.length)list.append(el('p','No scenarios in this category.','help'));}
+ if(!entries.length)throw Error('No guides found. Sign in or open the main Knowledge Base.');
+ kbArticles=entries;return entries;
+}
+async function searchKb(){
+ if(!kbAllowed())return;
+ const q=$('kb-query').value.trim();if(!q){$('kb-status').textContent='Enter a troubleshooting topic.';return;}
+ if(kbMode==='web'){research('web');return;}
+ const token=++kbSerial;$('kb-results').hidden=false;$('kb-recommendation').hidden=true;$('kb-result-list').replaceChildren();$('kb-result-status').textContent='Searching the WII Knowledge Base…';
+ try{
+  const entries=await loadKb();if(token!==kbSerial||!kbAllowed())return;
+  const results=M.searchGuides(entries,q);
+  $('kb-result-status').textContent=results.length?'Showing '+Math.min(results.length,8)+' of '+results.length+' matching guides.':'No matching guides. Try different keywords or broader web research.';
+  for(const g of results.slice(0,8)){const a=el('a',undefined,'kb-result');a.href='/reference#'+g.id;a.target='_blank';a.rel='noopener noreferrer';a.append(el('small',g.id),el('strong',g.title),el('span','Open guide ↗'));$('kb-result-list').append(a);}
+ }catch(e){if(token===kbSerial)$('kb-result-status').textContent=e.message+' Use Browse all WII guides to try again.';}
+}
+function research(provider){
+ if(!kbAllowed())return;const query=$('kb-query').value.trim();
+ if(!query){$('kb-status').textContent='Enter generic issue keywords first.';return;}
+ if(!confirm('Search the internet for these keywords? Remove names, account IDs, passwords, internal hostnames and ticket details before continuing.\n\n'+query))return;
+ openExternal(M.researchUrl(provider,query));$('kb-status').textContent='Research opened in a new tab. Verify source and date before using a proposed fix.';
+}
+$('kb-form').onsubmit=e=>{e.preventDefault();searchKb();};
+$('kb-local').onclick=()=>kbSource('local');$('kb-web').onclick=()=>kbSource('web');
+$('kb-reset').onclick=()=>kbSource('local');$('web-learn').onclick=()=>research('learn');$('web-all').onclick=()=>research('web');
+function renderScenarios(){const list=$('scenario-list');list.replaceChildren();for(const s of [...M.scenarios,...custom].filter(s=>(filter==='All'||s.tier===filter)&&[s.title,s.caller,s.tier,M.tools[s.tool]?.[0]].join(' ').toLowerCase().includes($('scenario-search').value.trim().toLowerCase()))){const b=el('button',undefined,'scenario');b.type='button';b.setAttribute('aria-pressed',String(selected?.id===s.id));b.disabled=active();b.append(el('strong',s.title),el('small',s.tier+' · '+M.tools[s.tool]?.[0]));b.onclick=()=>{selected=s;preview();renderScenarios();};list.append(b);}if(!list.children.length)list.append(el('p','No scenarios in this category.','help'));}
 $('filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderScenarios();};
 $('scenario-search').oninput=renderScenarios;
-function preview(){const s=page==='personal'?{caller:'Personal practice',title:'Your own training session'}:selected;$('caller-name').textContent=s.caller;$('caller-scenario').textContent=s.title;$('caller-avatar').textContent=s.caller.split(' ').map(x=>x[0]).slice(0,2).join('');$('caller-mode').textContent=page==='personal'?'Self / partner role-play':'Scripted simulated caller';$('voice-controls').hidden=page==='personal';$('hint').textContent=$('hints').checked&&page==='practice'?s.hint||'':'';}
+function preview(){const s=page==='personal'?{caller:'Personal practice',title:'Your own training session'}:selected;$('caller-name').textContent=s.caller;$('caller-scenario').textContent=s.title;$('caller-avatar').textContent=s.caller.split(' ').map(x=>x[0]).slice(0,2).join('');$('caller-avatar').classList.toggle('sarah-photo',s.id==='locked');$('caller-mode').textContent=page==='personal'?'Self / partner role-play':'Scripted simulated caller';$('voice-controls').hidden=page==='personal';$('hint').textContent=$('hints').checked&&page==='practice'?s.hint||'':'';$('fault-option').hidden=page!=='practice'||s.fault==='none';if(!active())$('apply-lab-fault').checked=false;$('open-practice-tool').href=toolUrl(s.tool);updateKnowledge(page==='personal'?null:s);}
 function setPage(next){if(active()){status('End the call before changing training sections.');return;}if(pendingMic||recording){status('Stop recording before changing sections.');return;}stopSpeech();clearPreview();page=next;document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.page===page)));$('workspace').hidden=!['practice','personal'].includes(page);$('recordings-page').hidden=page!=='recordings';$('history-page').hidden=page!=='history';$('scenario-side').hidden=page==='personal';$('personal-side').hidden=page!=='personal';$('customizer').hidden=page==='personal';$('start').hidden=page==='personal';preview();if(page==='recordings')loadRecordings();if(page==='history')renderHistory();}
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>setPage(b.dataset.page));
 document.querySelectorAll('[data-pane]').forEach(b=>b.onclick=()=>{if(b.dataset.pane==='transcript'&&!$('transcript-enabled').checked&&page==='practice'){status('Enable the scripted transcript in Call customizer.');return;}document.querySelectorAll('[data-pane]').forEach(x=>{x.setAttribute('aria-selected',String(x===b));$('pane-'+x.dataset.pane).hidden=x!==b;});});
 function assistance(){const exam=$('assistance').value==='exam';for(const k of ['hints','transcript-enabled']){$(k).checked=!exam;$(k).disabled=exam;}updateAssistance();}
-function updateAssistance(){if(!$('transcript-enabled').checked&&page==='practice')document.querySelector('[data-pane=notes]').click();$('hint').textContent=$('hints').checked&&page==='practice'?(call?.scenario||selected).hint||'':'';renderTranscript();}
+function updateAssistance(){if(!$('transcript-enabled').checked&&page==='practice')document.querySelector('[data-pane=notes]').click();$('hint').textContent=$('hints').checked&&page==='practice'?(call?.scenario||selected).hint||'':'';renderTranscript();kbVisibility();}
 $('assistance').onchange=assistance;$('hints').onchange=updateAssistance;$('transcript-enabled').onchange=updateAssistance;$('pace').oninput=updateAudioLevels;
 $('create-custom').onclick=()=>$('custom-dialog').showModal();$('cancel-custom').onclick=()=>$('custom-dialog').close();
-$('custom-form').onsubmit=e=>{e.preventDefault();try{let s=M.custom($('custom-title').value,$('custom-prompt').value,$('custom-tool').value,$('custom-fault').value);if(s.fault!=='none')s.tool='server';const next=[s,...custom];M.saveList(localStorage,C,next);custom=next;selected=s;filter='Custom';document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter==='Custom')));$('custom-dialog').close();e.target.reset();renderScenarios();preview();lab(s.tool);}catch(err){alert(err.message);}};
+$('custom-form').onsubmit=e=>{e.preventDefault();try{let s=M.custom($('custom-title').value,$('custom-prompt').value,$('custom-tool').value,$('custom-fault').value);if(s.fault!=='none')s.tool='server';const next=[s,...custom];M.saveList(localStorage,C,next);custom=next;selected=s;filter='Custom';document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter==='Custom')));$('custom-dialog').close();e.target.reset();renderScenarios();preview();}catch(err){alert(err.message);}};
 const ticks=()=>active()?Math.floor((Date.now()-call.started)/1000):call?.duration||0;setInterval(()=>$('call-timer').textContent=M.formatTime(ticks()),500);
 const voiceStatus=text=>$('voice-status').textContent=text;
 const micStatus=text=>$('mic-status').textContent=text;
@@ -140,14 +180,14 @@ function startNoise(){
 $('noise').onchange=startNoise;$('noise-level').oninput=updateAudioLevels;updateAudioLevels();
 function log(who,text){if(!call)return;call.lines.push({who,text,time:M.formatTime(ticks())});renderTranscript();}
 function renderTranscript(){const t=$('transcript');t.replaceChildren();if(page==='practice'&&!$('transcript-enabled').checked){t.append(el('p','Transcript disabled.'));return;}for(const l of call?.lines||[]){const p=el('p');p.append(el('strong',l.time+' · '+l.who+': '),document.createTextNode(l.text));t.append(p);}t.scrollTop=t.scrollHeight;}
-function controls(){const a=active();for(const k of ['mute','hold','transfer','end'])$(k).disabled=!a;$('start').disabled=a;$('personal-start').disabled=a;$('create-custom').disabled=a;$('reply-send').disabled=!a||held;$('next-line').disabled=!a||held||page==='personal'||fileMode()||call?.index>=call?.scenario.lines.length;$('verify').disabled=!call?.faultApplied;$('record').disabled=!a||pendingMic||!!recording||!$('consent').checked;$('stop-record').disabled=!recording||!!recording.stopping;$('replay-voice').disabled=!a||held||page==='personal';$('test-voice').disabled=held||page==='personal';$('voice-source').disabled=a;$('caller-file').disabled=a;$('test-speakers').disabled=held||page==='personal';$('call-status').textContent=a?(held?'On hold':'In call'):call?.ended?'Completed':'Ready';$('hold').textContent=held?'Resume':'Hold';$('mute').textContent=muted?'Unmute':'Mute';renderScenarios();}
+function controls(){const a=active();for(const k of ['mute','hold','transfer','end'])$(k).disabled=!a;$('start').disabled=a;$('personal-start').disabled=a;$('create-custom').disabled=a;$('apply-lab-fault').disabled=a;$('reply-send').disabled=!a||held;$('next-line').disabled=!a||held||page==='personal'||fileMode()||call?.index>=call?.scenario.lines.length;$('verify').disabled=!call?.faultApplied;$('record').disabled=!a||pendingMic||!!recording||!$('consent').checked;$('stop-record').disabled=!recording||!!recording.stopping;$('replay-voice').disabled=!a||held||page==='personal';$('test-voice').disabled=held||page==='personal';$('voice-source').disabled=a;$('caller-file').disabled=a;$('test-speakers').disabled=held||page==='personal';$('call-status').textContent=a?(held?'On hold':'In call'):call?.ended?'Completed':'Ready';$('hold').textContent=held?'Resume':'Hold';$('mute').textContent=muted?'Unmute':'Mute';renderScenarios();}
 $('consent').onchange=controls;
 function store(){return window.WIIServerLab.createStore(localStorage,window.LabDirectory);}
-function start(s,personal=false){if(active()||pendingMic||recording)return;if(!personal&&fileMode()&&!callerFileUrl){voiceStatus('Choose a caller recording before starting.');return;}stopSpeech();clearPreview();let applied=false;if(s.fault!=='none'){if(!confirm('Apply this fictional fault to your shared server lab? It will remain until you fix or reset it.'))return;try{applied=M.applyFault(store(),window.WIIServerLab,window.LabDirectory,s.fault);}catch(e){status('Cannot apply fault: '+e.message);return;}}
+function start(s,personal=false){if(active()||pendingMic||recording)return;if(!personal&&fileMode()&&!callerFileUrl){voiceStatus('Choose a caller recording before starting.');return;}stopSpeech();clearPreview();let applied=false;if(s.fault!=='none'&&$('apply-lab-fault').checked&&confirm('Apply this fictional fault to your shared server lab? It will remain until you fix or reset it.')){try{applied=M.applyFault(store(),window.WIIServerLab,window.LabDirectory,s.fault);}catch(e){status('Cannot apply fault: '+e.message);return;}}
  call={id:M.id(),scenario:s,started:Date.now(),lines:[],index:0,faultApplied:applied,personal,ended:false};held=muted=false;$('notes').value='';$('outcome').value='In progress';$('verification').textContent='';$('call-queue').textContent='Service Desk';$('consent').checked=false;$('rec-status').textContent='Off';$('mic-device').textContent='Microphone off';$('mic-level').value=0;micStatus('Confirm consent, press Record mic, then speak to check the input level.');document.querySelectorAll('#rubric input').forEach(x=>x.checked=false);document.querySelector('[data-pane=notes]').click();status('');preview();
- if(personal){$('caller-name').textContent=s.caller;$('caller-scenario').textContent=s.title;log('Session',s.intro);$('caller-current').textContent=s.intro;}else{lab(s.tool);if(fileMode()){$('caller-current').textContent='Local caller recording · listen and respond. No automatic transcript.';log('System','Local caller recording selected; speech is not transcribed.');playLocal();}else{const opening=(M.personas[$('persona').value]||'')+s.intro;log(s.caller,opening);$('caller-current').textContent=opening;say(opening);if(!$('transcript-enabled').checked)status('Caller: '+opening);}startNoise();}controls();}
+ if(personal){$('caller-name').textContent=s.caller;$('caller-scenario').textContent=s.title;log('Session',s.intro);$('caller-current').textContent=s.intro;}else{if(fileMode()){$('caller-current').textContent='Local caller recording · listen and respond. No automatic transcript.';log('System','Local caller recording selected; speech is not transcribed.');playLocal();}else{const opening=(M.personas[$('persona').value]||'')+s.intro;log(s.caller,opening);$('caller-current').textContent=opening;say(opening);if(!$('transcript-enabled').checked)status('Caller: '+opening);}startNoise();}controls();}
 $('start').onclick=()=>start(selected);
-$('personal-start').onclick=()=>start({id:'personal',title:$('personal-name').value.trim()||'Personal practice',caller:$('personal-mode').value==='partner'?'Partner role-play':'Self practice',intro:$('personal-prompt').value.trim()||'Practise a professional greeting, triage and close.',lines:[],fault:'none',tool:$('lab-tool').value},true);
+$('personal-start').onclick=()=>start({id:'personal',title:$('personal-name').value.trim()||'Personal practice',caller:$('personal-mode').value==='partner'?'Partner role-play':'Self practice',intro:$('personal-prompt').value.trim()||'Practise a professional greeting, triage and close.',lines:[],fault:'none',tool:selected.tool},true);
 function nextLine(){if(!active()||held||call.personal||fileMode())return;const s=call.scenario;if(call.index>=s.lines.length)return;let msg=s.lines[call.index++];const prefix={stressed:'I need to get back to work quickly. ',confused:'Could you walk me through this? ',frustrated:'This is really disrupting my work. ',skeptical:'How can we be sure? '};if(call.index===1)msg=(prefix[$('persona').value]||'')+msg;if($('difficulty').value==='Advanced')msg+=' Please explain how you know.';if($('difficulty').value==='Intermediate')msg+=' What is the next step?';log(s.caller,msg);$('caller-current').textContent=msg;say(msg);if(!$('transcript-enabled').checked)status('Caller: '+msg);controls();}
 $('next-line').onclick=nextLine;$('reply-form').onsubmit=e=>{e.preventDefault();if(!active()||held)return;const t=$('reply').value.trim();if(t){log('You',t);$('reply').value='';nextLine();}};
 $('mute').onclick=()=>{if(!active())return;muted=!muted;if(recording)recording.stream.getAudioTracks().forEach(t=>t.enabled=!muted&&!held);controls();};
@@ -248,5 +288,5 @@ async function loadRecordings(){const list=$('recording-list');revoke();list.rep
 $('upload').onchange=async()=>{const f=$('upload').files[0];if(!f)return;try{if(!f.type.startsWith('audio/')||f.size>50*1024*1024)throw Error('Choose an audio file under 50 MB.');if(!confirm('Confirm you have consent to store this recording locally.'))return;await saveRecording({id:M.id(),title:f.name,date:new Date().toISOString(),blob:f});loadRecordings();}catch(e){alert(e.message);}finally{$('upload').value='';}};
 function renderHistory(){const list=$('history-list');list.replaceChildren();if(!history.length)list.append(el('p','No completed calls yet.'));for(const x of history){const d=el('details',undefined,'history-item'),s=el('summary',x.title+' · '+M.formatTime(x.duration)+' · '+x.outcome);d.append(s,el('p',new Date(x.date).toLocaleString()),el('p',x.notes||'No notes.'),el('p','Self-assessment: '+x.checked.length+' / '+M.checks.length),el('p',x.verified===null?'Lab result: not verified':x.verified?'Lab result: verified':'Lab result: not resolved'));for(const l of x.lines||[])d.append(el('p',l.time+' · '+l.who+': '+l.text));const b=el('button','Delete history entry');b.onclick=()=>{if(confirm('Delete this history entry?'))try{const next=history.filter(y=>y.id!==x.id);M.saveList(localStorage,H,next);history=next;renderHistory();}catch(e){alert(e.message);}};d.append(b);list.append(d);}}
 window.addEventListener('beforeunload',e=>{if(active()||recording||pendingMic){e.preventDefault();e.returnValue='';}});window.addEventListener('pagehide',()=>{stopSpeech();stopNoise();if(recording){stopMeter(recording);recording.stream.getTracks().forEach(t=>t.stop());}clearPreview();revoke();if(callerFileUrl)URL.revokeObjectURL(callerFileUrl);});
-const initial=new URLSearchParams(location.search).get('tool');if(Object.hasOwn(M.tools,initial)){selected=M.scenarios.find(s=>s.tool===initial)||selected;lab(initial);}else lab(selected.tool);preview();controls();
+const initial=new URLSearchParams(location.search).get('tool');if(Object.hasOwn(M.tools,initial)){selected=M.scenarios.find(s=>s.tool===initial)||selected;}preview();controls();
 })();
