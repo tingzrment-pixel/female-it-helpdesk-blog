@@ -1,7 +1,10 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id),status=$('auth-status'),forms=$('auth-forms');
-const next=new URLSearchParams(location.search).get('next')||'/';
+const requested=new URLSearchParams(location.search).get('next');
+// When the access gate redirects an expired page, browsers may retain its fragment.
+// Only carry it forward for an explicitly requested destination.
+const next=requested?(requested.includes('#')?requested:requested+location.hash):'/';
 const stages=['login-form','signup-form','verification-stage','signin-failed','reset-stage'];
 const message=s=>{status.textContent=s;status.hidden=!s;};
 let busy=false, attemptedEmail='';

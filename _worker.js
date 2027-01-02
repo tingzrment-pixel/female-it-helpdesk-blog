@@ -50,7 +50,14 @@ function resumeScreen(value){
 }
 const resumeTag=async req=>{const token=readCookie(req);return token?await hash('wii-resume:'+token):null;};
 async function rememberScreen(db,uid,value){const screen=resumeScreen(value);if(!screen)return false;await db.prepare('INSERT INTO user_resume(uid,screen,updated_at) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET screen=excluded.screen,updated_at=excluded.updated_at').bind(uid,screen,now()).run();return true;}
-async function rememberedScreen(db,uid){try{const row=await db.prepare('SELECT screen FROM user_resume WHERE uid=?').bind(uid).first();return resumeScreen(row?.screen)||'/';}catch{return '/';}}
+// A fresh sign-in starts at Home. An explicit local destination (for example,
+ // an expired session on a practice page) takes priority over old saved activity.
+ function signInDestination(value,active,env){
+  const next=safeNext(value);
+  const route=new URL(next,'https://local.invalid').pathname;
+  if(/^\/administration(?:\.html|\/)?$/.test(route)&&!isOwner(active,env))return '/';
+  return next;
+ }
 function redirect(path){return new Response(null,{status:303,headers:{...authHeaders,Location:path}});}
 async function asset(req,env,path){const target=path?new Request(new URL(path,req.url),{method:req.method,headers:req.headers}):req;const r=await env.ASSETS.fetch(target);const h=new Headers(r.headers);for(const [k,v] of Object.entries(authHeaders))h.set(k,v);return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h});}
 // Inject the countdown into every top-level guest HTML response, including pages
@@ -141,7 +148,7 @@ async function authApi(req,env,url){const db=env.WII_ACCOUNTS;const path=url.pat
   const marker=guestToken(req);if(marker)writes.push(db.prepare('DELETE FROM guest_sessions WHERE token_hash=?').bind(await hash(marker)));
   await db.batch(writes);
   await logAdminActivity(db,'login',ts);
-  return json(200,{message:'Signed in.',next:data.next==='/administration'&&isOwner({uid:user.localId},env)?'/administration':await rememberedScreen(db,user.localId)},cookie(token,TTL));
+  return json(200,{message:'Signed in.',next:signInDestination(data.next,{uid:user.localId},env)},cookie(token,TTL));
  }catch(e){if(e.message==='input')return json(400,{message:'Check your email, password and profile fields.'});if(['INVALID_LOGIN_CREDENTIALS','INVALID_PASSWORD','EMAIL_NOT_FOUND','USER_DISABLED','INVALID_EMAIL'].includes(e.code))return json(401,{message:'Unable to sign in with those details.'});if(e.code==='EMAIL_EXISTS')return json(409,{message:'Unable to create account. Try signing in or requesting a password reset.'});if(['TOO_MANY_ATTEMPTS_TRY_LATER','QUOTA_EXCEEDED'].includes(e.code))return json(429,{message:'Please wait before trying again.'});if(e.code==='WEAK_PASSWORD')return json(400,{message:'Choose a stronger password.'});return json(503,{message:'Account service temporarily unavailable. If you already registered, try signing in or resending verification.'});}
 }
 async function gate(req,env){const url=new URL(req.url),p=url.pathname;
