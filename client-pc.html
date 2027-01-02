@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Client PC Practice | Women in IT Support</title>
-<meta name="description" content="Practise Windows, macOS and Linux workstation support using independent fictional client sessions.">
+<title>Workstations | Women in IT Support</title>
+<meta name="description" content="Explore three major computer platforms and their components. Learn PC hardware and software, and practise workstation support.">
 <link rel="canonical" href="https://womeninitsupport.pages.dev/client-pc">
 <link rel="icon" type="image/x-icon" href="/favicon.ico?v=4">
 <link rel="stylesheet" href="/client-monitors.css?v=1">
+<link rel="stylesheet" href="/workstation-library.css?v=1">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f9f7f2;color:#202330;font:16px/1.55 system-ui,sans-serif}
@@ -36,15 +37,23 @@ footer{text-align:center;background:#173e39;color:#b9d2ca;padding-block:23px;fon
 <nav><a class="brand" href="/"><b>WII</b><span>Women In IT<small>LEARN · GROW · BELONG</small></span></a><div class="row"><a href="/#dashboard">Dashboard</a><a href="/practice" aria-current="page">Practice</a><a href="/learning">Learning Path</a><a href="/mission-vision">Mission &amp; Vision</a></div></nav>
 <script src="/navigation.js?v=universal-nav1"></script>
 <main>
-<section id="choose">
-<a href="/practice">← Back to Practice</a>
-<h1>Client PCs</h1>
-<p class="intro">Choose a workstation to practise.</p>
-<div class="wii-pc-grid"><a class="wii-pc-card" href="/client-pc?os=windows" target="_blank" rel="noopener" aria-label="Open PC01 · Windows workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display windows" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span></span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">PC01 · Windows</span><span class="wii-pc-open">Open workstation</span></a><a class="wii-pc-card" href="/client-pc?os=mac" target="_blank" rel="noopener" aria-label="Open MAC01 · macOS workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display mac" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span></span><span class="wii-mini-top">◉ &nbsp;10:24</span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">MAC01 · macOS</span><span class="wii-pc-open">Open workstation</span></a><a class="wii-pc-card" href="/client-pc?os=linux" target="_blank" rel="noopener" aria-label="Open LNX01 · Linux workstation"><span class="wii-monitor" aria-hidden="true"><span class="wii-bezel"><span class="wii-display linux" style="display:block"><span class="wii-mini-icons"><span class="wii-mini-brand">WII</span><span class="wii-mini-icon"><i class="computer"></i>Computer</span><span class="wii-mini-icon"><i class="files"></i>Files</span><span class="wii-mini-icon"><i class="settings">⚙</i>Settings</span><span class="wii-mini-rail-footer">◉<br>10:24</span></span><span class="wii-mini-bar"><span class="wii-mini-brand">WII</span><i class="computer"></i><i class="files"></i><i class="settings">⚙</i><span class="wii-mini-clock">◉ &nbsp;10:24</span></span></span></span><span class="wii-neck"></span><span class="wii-foot"></span></span><span class="wii-pc-name">LNX01 · Linux</span><span class="wii-pc-open">Open workstation</span></a></div>
-<p class="session-note"><span id="modeNote">Connected practice · Share DC01 and DNS with Server Practice Environment in this browser.</span> <a id="modeSwitch" href="/client-pc?mode=solo">Use independent practice instead</a>. Use fictional accounts and passwords only.</p>
+<section id="choose" class="ws-library">
+<a href="/practice" class="ws-back">← Back to Practice</a>
+<header class="ws-heading"><h1>Workstations</h1><p>Explore three major computer platforms and their components.</p></header>
+<div class="ws-platform-grid">
+<a id="ws-windows" class="ws-platform" href="/client-pc?explore=windows"><img data-art="windows" alt="Windows PC desktop monitor and tower" width="520" height="398"><div class="ws-platform-copy"><h2>Windows</h2><p>PC01 · Windows 11 concepts</p><span class="ws-action">Explore workstation</span></div></a>
+<a id="ws-mac" class="ws-platform" href="/client-pc?os=mac"><img data-art="mac" alt="Mac desktop computer and monitor" width="520" height="398"><div class="ws-platform-copy"><h2>Mac Desktop</h2><p>MAC01 · macOS concepts</p><span class="ws-action">Explore workstation</span></div></a>
+<a id="ws-linux" class="ws-platform" href="/client-pc?os=linux"><img data-art="linux" alt="Linux desktop computer and terminal" width="520" height="398"><div class="ws-platform-copy"><h2>Linux Desktop</h2><p>LNX01 · Ubuntu concepts</p><span class="ws-action">Explore workstation</span></div></a>
+</div>
+<p class="session-note"><span id="modeNote">Connected practice sessions share DC01 and DNS in this browser.</span> <a id="modeSwitch" href="/client-pc?mode=solo">Use independent practice instead</a>. Use fictional accounts and passwords only.</p>
+</section>
+<section id="windows-library" class="ws-library" hidden>
+<div class="ws-library-header"><div><a id="ws-back" href="/client-pc">← Workstations</a><h1 id="ws-windows-title">Windows Workstation</h1><p id="ws-windows-subtitle" class="ws-subtitle">Explore the complete PC, from hardware to operating system.</p></div><a id="ws-open-desktop" class="ws-secondary" href="/client-pc?os=windows" hidden>Open Windows practice desktop ↗</a></div>
+<section id="ws-overview" class="ws-module-cards"></section>
+<section id="ws-module" aria-live="polite"></section>
 </section>
 <section id="client" hidden>
-<div class="client-heading"><h1 id="clientTitle">Client PC</h1><a href="/client-pc">← All client PCs</a></div>
+<div class="client-heading"><h1 id="clientTitle">Client PC</h1><a href="/client-pc">← Workstations</a></div>
 <p class="session-note" id="clientNote">Connected practice · This workstation shares LAB.TEST directory accounts, DNS and permissions with Server Practice Environment in the same browser and site. <a href="/lab" target="_blank" rel="noopener">Open domain controller</a> in another tab. Use only fictional accounts and passwords. Enrollment persists; sign-in sessions do not.</p>
 <iframe id="workstation" title="Client PC practice" allowfullscreen></iframe>
 </section>
@@ -62,8 +71,10 @@ footer{text-align:center;background:#173e39;color:#b9d2ca;padding-block:23px;fon
  if(solo){
   document.getElementById('modeNote').textContent='Independent practice · Each workstation starts a separate fictional domain session.'
   const modeSwitch=document.getElementById('modeSwitch');modeSwitch.href='/client-pc';modeSwitch.textContent='Use connected practice instead'
-  document.querySelectorAll('.wii-pc-card').forEach(a=>a.href+='&mode=solo')
+  document.querySelectorAll('.ws-platform').forEach(a=>a.href+='&mode=solo')
+  document.getElementById('ws-back').href='/client-pc?mode=solo';document.getElementById('ws-open-desktop').href='/client-pc?os=windows&mode=solo'
  }
+ if(os===null&&params.get('explore')==='windows'){document.getElementById('choose').hidden=true;document.getElementById('windows-library').hidden=false;document.title='Windows Workstation | Women in IT Support';return}
  if(!Object.hasOwn(profiles,os))return
  if(solo){
   document.getElementById('clientNote').textContent='Independent practice session. Account and enrollment changes are not shared with Server Practice Environment or other workstations. Reset or refresh to start over. Use only fictional accounts and passwords.'
@@ -109,6 +120,8 @@ footer{text-align:center;background:#173e39;color:#b9d2ca;padding-block:23px;fon
  frame.src='/lab?embed=1&client='+os+(solo?'&mode=solo':'')
 })()
 </script>
+<script defer src="/workstation-art.js?v=2"></script>
+<script defer src="/workstation-library.js?v=1"></script>
 <script defer src="/audience.js?v=2"></script>
 </body>
 </html>
